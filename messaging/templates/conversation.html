@@ -1,118 +1,293 @@
 {% extends "base.html" %}
+{% block title %}{{ other_user.username }} · {{ advert.title }}{% endblock %}
+
 {% block content %}
-<div class="chat-header flex items-center space-x-2">
-    <a href="{% url 'inbox' %}" class="back-btn text-xl">
-        <i class="fa fa-arrow-left"></i>
-    </a>
-    <h2 class="text-lg font-semibold">Chat with {{ other_user.username }}</h2>
-</div>
-<!-- Product being discussed -->
-<div class="mb-3 p-2 border rounded bg-light d-flex align-items-center">
-    {% if advert.image %}
-    <img src="{{ advert.image.url }}"
-         alt="{{ advert.title }}"
-         style="width:60px;height:60px;object-fit:cover;border-radius:8px;margin-right:10px;">
-    {% endif %}
-    <div>
-        <strong>{{ advert.title }}</strong><br>
-        <small class="text-muted">Ksh {{ advert.price }}</small>
+
+{% if self_chat %}
+<div class="container py-4" style="max-width:600px;">
+    <div class="alert alert-warning">
+        This is your own listing — you can't message yourself.
+        <a href="{% url 'product_detail' advert.id %}" class="alert-link">Back to listing</a>.
     </div>
 </div>
-
-<div class="chat-box">
-    {% for msg in messages %}
-    <div class="message {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
-        <p>{{ msg.content }}</p>
-        <small>{{ msg.timestamp|date:"H:i" }}</small>
-    </div>
-    {% endfor %}
-</div>
-
-<form method="post" class="chat-input">
-    {% csrf_token %}
-    <textarea name="content" rows="2" placeholder="Type your message..."></textarea>
-    <button type="submit">Send</button>
-</form>
-
+{% else %}
 
 <style>
-    .chat-box {
-        border: 1px solid #ddd;
-        padding: 10px;
-        max-height: 400px;
-        overflow-y: auto;
-        background: #f9f9f9;
-    }
+  /* ── Layout ── */
+  .chat-shell {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 70px);   /* fill viewport minus navbar */
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border-left: 1px solid #e5e5e5;
+    border-right: 1px solid #e5e5e5;
+  }
 
-    .message {
-        margin: 5px 0;
-        padding: 8px 12px;
-        border-radius: 12px;
-        max-width: 60%;
-    }
+  /* ── Top bar ── */
+  .chat-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #198754;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .chat-topbar .back-btn {
+    color: #fff;
+    font-size: 1.1rem;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .chat-topbar .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem; flex-shrink: 0;
+  }
+  .chat-topbar .info { flex: 1; min-width: 0; }
+  .chat-topbar .info .name { font-weight: 600; font-size: .95rem; line-height: 1.2; }
+  .chat-topbar .info .sub  { font-size: .75rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .message.sent {
-        background: #007bff;
-        color: white;
-        margin-left: auto;
-        text-align: right;
-    }
+  /* ── Advert context strip ── */
+  .advert-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: #f0faf4;
+    border-bottom: 1px solid #c3e6cb;
+    flex-shrink: 0;
+  }
+  .advert-strip img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .advert-strip .no-img {
+    width: 44px; height: 44px; border-radius: 6px; background: #dee2e6;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .advert-strip .title { font-size: .82rem; font-weight: 600; line-height: 1.3; }
+  .advert-strip .price { font-size: .82rem; color: #198754; font-weight: 700; }
+  .advert-strip .variant-tag { font-size: .72rem; color: #6c757d; }
+  .advert-strip .view-btn {
+    margin-left: auto; flex-shrink: 0;
+    font-size: .75rem; padding: 3px 10px;
+  }
 
-    .message.received {
-        background: #e5e5ea;
-        color: black;
-        margin-right: auto;
-    }
+  /* ── Message feed ── */
+  .chat-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px;
+    background: #ece5dd;   /* WhatsApp-style warm background */
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 
-    .chat-input {
-        display: flex;
-        margin-top: 10px;
-    }
+  /* Date divider */
+  .date-divider {
+    text-align: center;
+    margin: 10px 0 6px;
+  }
+  .date-divider span {
+    background: rgba(255,255,255,.75);
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-size: .72rem;
+    color: #555;
+  }
 
-    .chat-input textarea {
-        flex: 1;
-        resize: none;
-        padding: 8px;
-    }
+  /* Bubble */
+  .bubble-row { display: flex; }
+  .bubble-row.mine  { justify-content: flex-end; }
+  .bubble-row.theirs { justify-content: flex-start; }
 
-    .chat-input button {
-        margin-left: 5px;
-    }
+  .bubble {
+    max-width: 72%;
+    padding: 8px 12px 6px;
+    border-radius: 12px;
+    font-size: .9rem;
+    line-height: 1.45;
+    position: relative;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,.12);
+  }
+  .bubble.mine   { background: #dcf8c6; border-bottom-right-radius: 3px; }
+  .bubble.theirs { background: #fff;    border-bottom-left-radius: 3px; }
 
-    .back-btn {
-        font-size: 22px;
-        color: #333;
-        margin-right: 12px;
-        text-decoration: none;
-    }
+  .bubble .variant-badge {
+    font-size: .68rem; color: #198754; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .bubble .meta {
+    display: flex; justify-content: flex-end; align-items: center;
+    gap: 4px; margin-top: 3px;
+    font-size: .68rem; color: #888;
+  }
+  .bubble.mine .meta { color: #6aaf6a; }
 
-    .back-btn:hover {
-        color: #007bff;
-    }
-
-    .chat-header {
-        display: flex;
-        align-items: center;
-        background: #fff;
-        padding: 8px 12px;
-        border-bottom: 1px solid #ddd;
-    }
-
-    .back-btn {
-        font-size: 1.2rem;
-        color: #333;
-        text-decoration: none;
-        margin-right: 10px;
-    }
-
-    .back-btn:hover {
-        color: #007bff;
-    }
-
-    .chat-title {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: #5a2d0c; /* matches your brown theme */
-    }
+  /* ── Input bar ── */
+  .chat-inputbar {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f0f0f0;
+    border-top: 1px solid #ddd;
+    flex-shrink: 0;
+  }
+  .chat-inputbar textarea {
+    flex: 1;
+    border-radius: 22px;
+    border: 1px solid #ccc;
+    padding: 10px 16px;
+    resize: none;
+    font-size: .9rem;
+    max-height: 120px;
+    overflow-y: auto;
+    background: #fff;
+    outline: none;
+    line-height: 1.4;
+  }
+  .chat-inputbar textarea:focus { border-color: #198754; }
+  .chat-inputbar .send-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #198754; border: none; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0; cursor: pointer;
+    transition: background .15s;
+  }
+  .chat-inputbar .send-btn:hover { background: #157347; }
 </style>
+
+<div class="chat-shell">
+
+  <!-- Top bar -->
+  <div class="chat-topbar">
+    <a href="{% url 'inbox' %}" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+    <div class="avatar">{{ other_user.username|first|upper }}</div>
+    <div class="info">
+      <div class="name">{{ other_user.username }}</div>
+      <div class="sub">{{ advert.title }}</div>
+    </div>
+    <a href="{% url 'product_detail' advert.id %}" style="color:#fff;font-size:.8rem;opacity:.85;">
+      <i class="fas fa-external-link-alt"></i>
+    </a>
+  </div>
+
+  <!-- Advert context strip -->
+  <div class="advert-strip">
+    {% if display_image %}
+    <img src="{{ display_image }}" alt="{{ advert.title }}">
+    {% else %}
+    <div class="no-img"><i class="fas fa-image text-muted"></i></div>
+    {% endif %}
+    <div style="min-width:0;">
+      <div class="title text-truncate">{{ advert.title }}</div>
+      {% if variant_label %}
+      <div class="variant-tag"><i class="fas fa-tag me-1"></i>{{ variant_label }}</div>
+      {% endif %}
+      <div class="price">KSh {{ display_price }}</div>
+    </div>
+    <a href="{% url 'product_detail' advert.id %}" class="btn btn-sm btn-outline-success view-btn">View</a>
+  </div>
+
+  <!-- Message feed -->
+  <div class="chat-feed" id="chat-feed">
+
+    {% if not messages %}
+    <div style="text-align:center;margin:auto;">
+      <div style="background:rgba(255,255,255,.7);border-radius:12px;padding:16px 24px;display:inline-block;">
+        <i class="fas fa-lock" style="color:#888;font-size:.85rem;"></i>
+        <span style="font-size:.8rem;color:#666;margin-left:6px;">
+          Messages are private between you and {{ other_user.username }}.
+        </span>
+      </div>
+    </div>
+    {% endif %}
+
+    {% regroup messages by timestamp|date:"Y-m-d" as day_groups %}
+    {% for day in day_groups %}
+
+    <div class="date-divider">
+      <span>{{ day.grouper|date:"N j, Y" }}</span>
+    </div>
+
+    {% for msg in day.list %}
+    <div class="bubble-row {% if msg.sender == request.user %}mine{% else %}theirs{% endif %}">
+      <div class="bubble {% if msg.sender == request.user %}mine{% else %}theirs{% endif %}">
+
+        {% if msg.variant %}
+        <div class="variant-badge">
+          <i class="fas fa-tag"></i>
+          {% if msg.variant.size %}{{ msg.variant.size }}{% endif %}
+          {% if msg.variant.color %} · {{ msg.variant.color }}{% endif %}
+          {% if msg.variant.type %} · {{ msg.variant.type }}{% endif %}
+          — KSh {{ msg.variant.price }}
+        </div>
+        {% endif %}
+
+        {{ msg.content }}
+
+        <div class="meta">
+          {{ msg.timestamp|date:"H:i" }}
+          {% if msg.sender == request.user %}
+            {% if msg.is_read %}
+            <i class="fas fa-check-double"></i>
+            {% else %}
+            <i class="fas fa-check"></i>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+
+  </div>
+
+  <!-- Input bar -->
+  <form method="post" class="chat-inputbar" id="chat-form">
+    {% csrf_token %}
+    {% if selected_variant %}
+    <input type="hidden" name="variant_id" value="{{ selected_variant.id }}">
+    {% endif %}
+    <textarea name="content" id="chat-input" rows="1"
+              placeholder="Message…" autofocus></textarea>
+    <button type="submit" class="send-btn">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Scroll feed to bottom
+  const feed = document.getElementById('chat-feed');
+  if (feed) feed.scrollTop = feed.scrollHeight;
+
+  // Focus input
+  const ta = document.getElementById('chat-input');
+  if (ta) {
+    ta.focus();
+    // Auto-grow textarea
+    ta.addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+    // Send on Enter (Shift+Enter for newline)
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (this.value.trim()) document.getElementById('chat-form').submit();
+      }
+    });
+  }
+});
+</script>
+
+{% endif %}
 {% endblock %}

@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect
+from django.db.models import Q
 from sellers.models import Advert
 from django.conf import settings
 from products.models import Product
@@ -74,10 +75,7 @@ def search_results(request):
     # Category filter
     category_id = request.GET.get("category")
     if category_id:
-        results = results.filter(category_id=category_id)
-
-    # Remove adverts without images
-    results = results.exclude(image="")
+        results = results.filter(subcategory_id=category_id)
 
     categories = Category.objects.all()
 

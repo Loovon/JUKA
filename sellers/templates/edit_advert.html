@@ -6,30 +6,143 @@
   <h2 class="mb-3">✏ Edit Advert</h2>
 
   <div class="card shadow-sm">
-    <div class="card-header bg-primary text-white">
-      {{ advert.title }}
-    </div>
+    <div class="card-header bg-primary text-white">{{ advert.title }}</div>
     <div class="card-body">
-      <!-- Small preview of advert -->
+
       <div class="mb-3 d-flex align-items-center">
         {% if advert.image %}
-          <img src="{{ advert.image.url }}"
-               alt="{{ advert.title }}"
-               class="rounded me-3"
-               style="width:80px; height:80px; object-fit:cover;">
+          <img src="{{ advert.image.url }}" alt="{{ advert.title }}"
+               class="rounded me-3" style="width:80px; height:80px; object-fit:cover;">
         {% else %}
           <div class="bg-light border rounded d-flex align-items-center justify-content-center"
-               style="width:80px; height:80px;">
-            <span class="text-muted">No image</span>
-          </div>
+               style="width:80px; height:80px;"><span class="text-muted">No image</span></div>
         {% endif %}
         <span class="fw-bold">{{ advert.title }}</span>
       </div>
 
-      <!-- Edit form -->
       <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {{ form.as_p }}
+
+        {% if form.errors %}
+        <div class="alert alert-danger">
+            <strong>Please fix the following errors:</strong>
+            {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- All fields except categories -->
+        <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
+        <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
+        <div class="row mb-3">
+          <div class="col-md-4">{{ form.price.label_tag }}{{ form.price }}</div>
+          <div class="col-md-4">{{ form.type.label_tag }}{{ form.type }}</div>
+          <div class="col-md-4">{{ form.size.label_tag }}{{ form.size }}</div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4">{{ form.thickness.label_tag }}{{ form.thickness }}</div>
+          <div class="col-md-4">{{ form.color.label_tag }}{{ form.color }}</div>
+          <div class="col-md-4">{{ form.weight.label_tag }}{{ form.weight }}</div>
+        </div>
+        <div class="mb-3">{{ form.shape.label_tag }}{{ form.shape }}</div>
+        <div class="mb-3">{{ form.attributes.label_tag }}{{ form.attributes }}</div>
+        <div class="mb-3">{{ form.image.label_tag }}{{ form.image }}</div>
+        <div class="mb-3">{{ form.active.label_tag }}{{ form.active }}</div>
+
+        <!-- Categories with add-new subcategory -->
+        <div class="row mb-3">
+          <div class="col-md-6">
+            {{ form.parent_category.label_tag }}
+            {{ form.parent_category }}
+          </div>
+          <div class="col-md-6">
+            {{ form.subcategory.label_tag }}
+            {{ form.subcategory }}
+            <div class="mt-1">
+              <a href="#" class="small text-success" id="show-new-subcategory-input">+ Add new subcategory</a>
+            </div>
+            <div id="new-subcategory-input" class="mt-2" style="display:none;">
+              <div class="input-group input-group-sm">
+                <input type="text" id="new-subcategory-name" class="form-control" placeholder="New subcategory name">
+                <button type="button" class="btn btn-success" id="save-subcategory-btn">Save</button>
+                <button type="button" class="btn btn-outline-secondary" id="cancel-subcategory-btn">Cancel</button>
+              </div>
+              <div id="subcategory-feedback" class="small mt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gallery Images -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Gallery Images</label>
+          {% if advert.images.all %}
+          <div class="row g-2 mb-2">
+            {% for img in advert.images.all %}
+            <div class="col-auto">
+              <img src="{{ img.image.url }}" alt="{{ img.alt_text }}"
+                   style="width:80px; height:80px; object-fit:cover;" class="rounded border">
+              <div class="form-check mt-1">
+                <input class="form-check-input" type="checkbox"
+                       name="delete_gallery_image" value="{{ img.id }}" id="del_img_{{ img.id }}">
+                <label class="form-check-label text-danger small" for="del_img_{{ img.id }}">Remove</label>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <input type="file" name="gallery_images" multiple class="form-control">
+          <small class="text-muted">Select multiple images to add more.</small>
+        </div>
+
+        <!-- Variants -->
+        <hr class="my-4">
+        <h5>Variants</h5>
+
+        {% if advert.variants.all %}
+        <div class="mb-3">
+          <label class="form-label text-muted small">Existing Variants</label>
+          {% for variant in advert.variants.all %}
+          <div class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="small">
+              {% if variant.size %}<span class="badge bg-secondary me-1">{{ variant.size }}</span>{% endif %}
+              {% if variant.color %}<span class="badge bg-secondary me-1">{{ variant.color }}</span>{% endif %}
+              {% if variant.type %}<span class="badge bg-secondary me-1">{{ variant.type }}</span>{% endif %}
+              <span class="text-success fw-semibold">KSh {{ variant.price }}</span>
+              <span class="text-muted ms-2">Stock: {{ variant.stock }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              {% if variant.image %}
+              <img src="{{ variant.image.url }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
+              {% endif %}
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="delete_variant"
+                       value="{{ variant.id }}" id="del_var_{{ variant.id }}">
+                <label class="form-check-label text-danger small" for="del_var_{{ variant.id }}">Remove</label>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <label class="form-label text-muted small">Add New Variants</label>
+        <div id="variant-container">
+          <div class="variant-row border rounded p-3 mb-3">
+            <div class="row">
+              <div class="col-md-3"><input type="text" name="variant_size[]" placeholder="Size" class="form-control"></div>
+              <div class="col-md-3"><input type="text" name="variant_color[]" placeholder="Color" class="form-control"></div>
+              <div class="col-md-3"><input type="text" name="variant_type[]" placeholder="Type" class="form-control"></div>
+              <div class="col-md-3"><input type="number" name="variant_price[]" placeholder="Price" class="form-control"></div>
+            </div>
+            <div class="row mt-2">
+              <div class="col-md-4"><input type="number" name="variant_stock[]" placeholder="Stock" class="form-control"></div>
+              <div class="col-md-8">
+                <label class="form-label small text-muted mb-1">Images (select multiple)</label>
+                <input type="file" name="variant_images_0[]" multiple class="form-control">
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="add-variant" class="btn btn-outline-primary btn-sm mb-3">➕ Add Another Variant</button>
 
         <div class="d-flex justify-content-between">
           <a href="{% url 'my_adverts' %}" class="btn btn-outline-secondary">⬅ Back</a>
@@ -39,4 +152,103 @@
     </div>
   </div>
 </div>
+
+<script>
+const parentCategory = document.getElementById("id_parent_category");
+const subcategorySelect = document.getElementById("id_subcategory");
+const showInputLink = document.getElementById("show-new-subcategory-input");
+const newInputDiv = document.getElementById("new-subcategory-input");
+const newNameInput = document.getElementById("new-subcategory-name");
+const saveBtn = document.getElementById("save-subcategory-btn");
+const cancelBtn = document.getElementById("cancel-subcategory-btn");
+const feedback = document.getElementById("subcategory-feedback");
+
+if (parentCategory) {
+    parentCategory.addEventListener("change", function() {
+        const parentId = this.value;
+        subcategorySelect.innerHTML = '<option value="">---------</option>';
+        if (!parentId) return;
+        fetch(`/seller/get-subcategories/${parentId}/`)
+            .then(r => r.json())
+            .then(data => {
+                data.forEach(item => {
+                    const opt = document.createElement("option");
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+                    subcategorySelect.appendChild(opt);
+                });
+            });
+    });
+}
+
+showInputLink.addEventListener("click", function(e) {
+    e.preventDefault();
+    newInputDiv.style.display = "block";
+    newNameInput.focus();
+});
+
+cancelBtn.addEventListener("click", function() {
+    newInputDiv.style.display = "none";
+    newNameInput.value = "";
+    feedback.textContent = "";
+});
+
+saveBtn.addEventListener("click", function() {
+    const name = newNameInput.value.trim();
+    const parentId = parentCategory.value;
+    if (!name || !parentId) {
+        feedback.textContent = !name ? "Enter a name." : "Select a parent category first.";
+        feedback.className = "small mt-1 text-danger";
+        return;
+    }
+    saveBtn.disabled = true;
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("parent_id", parentId);
+    formData.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+    fetch("/seller/create-subcategory/", { method: "POST", body: formData })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                feedback.textContent = data.error;
+                feedback.className = "small mt-1 text-danger";
+            } else {
+                if (!subcategorySelect.querySelector(`option[value="${data.id}"]`)) {
+                    const opt = document.createElement("option");
+                    opt.value = data.id;
+                    opt.textContent = data.name;
+                    subcategorySelect.appendChild(opt);
+                }
+                subcategorySelect.value = data.id;
+                feedback.textContent = data.created ? "Subcategory added." : "Already exists, selected.";
+                feedback.className = "small mt-1 text-success";
+                newNameInput.value = "";
+                setTimeout(() => { newInputDiv.style.display = "none"; feedback.textContent = ""; }, 1500);
+            }
+        })
+        .finally(() => { saveBtn.disabled = false; });
+});
+
+document.getElementById('add-variant').addEventListener('click', function () {
+    const container = document.getElementById('variant-container');
+    const idx = container.querySelectorAll('.variant-row').length;
+    container.insertAdjacentHTML('beforeend', `
+        <div class="variant-row border rounded p-3 mb-3">
+            <div class="row">
+                <div class="col-md-3"><input type="text" name="variant_size[]" placeholder="Size" class="form-control"></div>
+                <div class="col-md-3"><input type="text" name="variant_color[]" placeholder="Color" class="form-control"></div>
+                <div class="col-md-3"><input type="text" name="variant_type[]" placeholder="Type" class="form-control"></div>
+                <div class="col-md-3"><input type="number" name="variant_price[]" placeholder="Price" class="form-control"></div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-4"><input type="number" name="variant_stock[]" placeholder="Stock" class="form-control"></div>
+                <div class="col-md-8">
+                    <label class="form-label small text-muted mb-1">Images (select multiple)</label>
+                    <input type="file" name="variant_images_${idx}[]" multiple class="form-control">
+                </div>
+            </div>
+        </div>
+    `);
+});
+</script>
 {% endblock %}

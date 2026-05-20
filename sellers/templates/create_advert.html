@@ -2,33 +2,299 @@
 {% block content %}
 <div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
+        <div class="col-md-8 col-lg-7">
             <div class="card shadow-lg border-0 rounded-3">
                 <div class="card-header bg-success text-white text-center">
                     <h4 class="mb-0">Create New Advert</h4>
                 </div>
+
                 <div class="card-body p-4">
+
                     <form method="POST" enctype="multipart/form-data">
                         {% csrf_token %}
 
                         {% if form.errors %}
-                        <ul class="text-danger">
+                        <div class="alert alert-danger">
+                            <strong>Please fix the following errors:</strong>
                             {% for field in form %}
-                            {% for error in field.errors %}
-                            <li>{{ error }}</li>
-                            {% endfor %}
+                                {% for error in field.errors %}
+                                <div>{{ field.label }}: {{ error }}</div>
+                                {% endfor %}
                             {% endfor %}
                             {% for error in form.non_field_errors %}
-                            <li>{{ error }}</li>
+                                <div>{{ error }}</div>
                             {% endfor %}
-                        </ul>
+                        </div>
                         {% endif %}
-                        {{ form.as_p }}
-                        <button type="submit" class="btn btn-success w-100">Publish Advert</button>
+
+                        <!-- MAIN PRODUCT SECTION -->
+                        <h5 class="mb-3">Main Product Information</h5>
+
+                        <div class="mb-3">
+                            {{ form.title.label_tag }}
+                            {{ form.title }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.description.label_tag }}
+                            {{ form.description }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.parent_category.label_tag }}
+                                {{ form.parent_category }}
+                            </div>
+
+                            <div class="col-md-6">
+                                {{ form.subcategory.label_tag }}
+                                {{ form.subcategory }}
+                                <a href="#" class="small text-success d-block mt-1" id="show-new-subcategory-input">
+                                    + Add new subcategory
+                                </a>
+                                <div id="new-subcategory-input" class="mt-2" style="display:none;">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="new-subcategory-name" class="form-control"
+                                               placeholder="New subcategory name">
+                                        <button type="button" class="btn btn-success" id="save-subcategory-btn">Save</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="cancel-subcategory-btn">Cancel</button>
+                                    </div>
+                                    <div id="subcategory-feedback" class="small mt-1"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                {{ form.price.label_tag }}
+                                {{ form.price }}
+                            </div>
+
+                            <div class="col-md-4">
+                                {{ form.type.label_tag }}
+                                {{ form.type }}
+                            </div>
+
+                            <div class="col-md-4">
+                                {{ form.size.label_tag }}
+                                {{ form.size }}
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                {{ form.thickness.label_tag }}
+                                {{ form.thickness }}
+                            </div>
+
+                            <div class="col-md-4">
+                                {{ form.color.label_tag }}
+                                {{ form.color }}
+                            </div>
+
+                            <div class="col-md-4">
+                                {{ form.weight.label_tag }}
+                                {{ form.weight }}
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            {{ form.shape.label_tag }}
+                            {{ form.shape }}
+                        </div>
+
+                        <div class="mt-3">
+                            {{ form.image.label_tag }}
+                            {{ form.image }}
+                        </div>
+
+                        <div class="mt-3">
+                            <label>Gallery Images</label>
+                            <input type="file" name="gallery_images" multiple class="form-control">
+                        </div>
+
+                        <div class="mt-3 form-check">
+                            {{ form.active }}
+                            <label class="form-check-label" for="{{ form.active.id_for_label }}">
+                                Publish immediately (uncheck to save as draft)
+                            </label>
+                        </div>
+
+                        <!-- VARIANT SECTION -->
+                        <hr class="my-4">
+
+                        <h5>Variants</h5>
+
+                        <div id="variant-container">
+
+                            <div class="variant-row border rounded p-3 mb-3">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <input type="text" name="variant_size[]" placeholder="Size" class="form-control">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" name="variant_color[]" placeholder="Color" class="form-control">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" name="variant_type[]" placeholder="Type" class="form-control">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="variant_price[]" placeholder="Price" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-4">
+                                        <input type="number" name="variant_stock[]" placeholder="Stock" class="form-control">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label small text-muted mb-1">Images (select multiple)</label>
+                                        <input type="file" name="variant_images_0[]" multiple class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <button type="button" id="add-variant" class="btn btn-outline-primary btn-sm mb-3">
+                            ➕ Add Variant
+                        </button>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Publish Advert
+                        </button>
+
                     </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const parentCategory = document.getElementById("id_parent_category");
+    const subcategorySelect = document.getElementById("id_subcategory");
+    const showInputLink = document.getElementById("show-new-subcategory-input");
+    const newInputDiv = document.getElementById("new-subcategory-input");
+    const newNameInput = document.getElementById("new-subcategory-name");
+    const saveBtn = document.getElementById("save-subcategory-btn");
+    const cancelBtn = document.getElementById("cancel-subcategory-btn");
+    const feedback = document.getElementById("subcategory-feedback");
+
+    // Load subcategories when parent changes
+    parentCategory.addEventListener("change", function () {
+        const parentId = this.value;
+        subcategorySelect.innerHTML = '<option value="">---------</option>';
+        newInputDiv.style.display = "none";
+        if (!parentId) return;
+
+        fetch(`/seller/get-subcategories/${parentId}/`)
+            .then(r => r.json())
+            .then(data => {
+                data.forEach(item => {
+                    const opt = document.createElement("option");
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+                    subcategorySelect.appendChild(opt);
+                });
+            })
+            .catch(err => console.error("Subcategory fetch error:", err));
+    });
+
+    // Show the add-new input
+    showInputLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        newInputDiv.style.display = newInputDiv.style.display === "none" ? "block" : "none";
+        if (newInputDiv.style.display === "block") newNameInput.focus();
+    });
+
+    // Cancel
+    cancelBtn.addEventListener("click", function () {
+        newInputDiv.style.display = "none";
+        newNameInput.value = "";
+        feedback.textContent = "";
+    });
+
+    // Save new subcategory
+    saveBtn.addEventListener("click", function () {
+        const name = newNameInput.value.trim();
+        const parentId = parentCategory.value;
+
+        if (!name) {
+            feedback.textContent = "Please enter a subcategory name.";
+            feedback.className = "small mt-1 text-danger";
+            return;
+        }
+        if (!parentId) {
+            feedback.textContent = "Select a parent category first.";
+            feedback.className = "small mt-1 text-danger";
+            return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        const formData = new FormData();
+        formData.append("name", name);
+        formData.append("parent_id", parentId);
+        formData.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+
+        fetch("/seller/create-subcategory/", { method: "POST", body: formData })
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) {
+                    feedback.textContent = data.error;
+                    feedback.className = "small mt-1 text-danger";
+                } else {
+                    if (!subcategorySelect.querySelector(`option[value="${data.id}"]`)) {
+                        const opt = document.createElement("option");
+                        opt.value = data.id;
+                        opt.textContent = data.name;
+                        subcategorySelect.appendChild(opt);
+                    }
+                    subcategorySelect.value = data.id;
+                    feedback.textContent = data.created ? "✓ Subcategory added." : "✓ Already exists, selected.";
+                    feedback.className = "small mt-1 text-success";
+                    newNameInput.value = "";
+                    setTimeout(() => {
+                        newInputDiv.style.display = "none";
+                        feedback.textContent = "";
+                    }, 1500);
+                }
+            })
+            .catch(() => {
+                feedback.textContent = "Something went wrong. Try again.";
+                feedback.className = "small mt-1 text-danger";
+            })
+            .finally(() => {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save";
+            });
+    });
+
+    // Add variant row
+    let variantIndex = 1;
+    document.getElementById('add-variant').addEventListener('click', function () {
+        const container = document.getElementById('variant-container');
+        const idx = variantIndex++;
+        container.insertAdjacentHTML('beforeend', `
+            <div class="variant-row border rounded p-3 mb-3">
+                <div class="row">
+                    <div class="col-md-3"><input type="text" name="variant_size[]" placeholder="Size" class="form-control"></div>
+                    <div class="col-md-3"><input type="text" name="variant_color[]" placeholder="Color" class="form-control"></div>
+                    <div class="col-md-3"><input type="text" name="variant_type[]" placeholder="Type" class="form-control"></div>
+                    <div class="col-md-3"><input type="number" name="variant_price[]" placeholder="Price" class="form-control"></div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-4"><input type="number" name="variant_stock[]" placeholder="Stock" class="form-control"></div>
+                    <div class="col-md-8">
+                        <label class="form-label small text-muted mb-1">Images (select multiple)</label>
+                        <input type="file" name="variant_images_${idx}[]" multiple class="form-control">
+                    </div>
+                </div>
+            </div>
+        `);
+    });
+});
+</script>
+
 {% endblock %}

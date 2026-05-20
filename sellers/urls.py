@@ -15,4 +15,6 @@ urlpatterns = [
     path("shop/image/<int:image_id>/delete/", views.delete_shop_image, name="delete_shop_image"),
     path("shop/image/<int:image_id>/edit/", views.edit_shop_image, name="edit_shop_image"),
     path("adverts/<int:pk>/delete/", views.delete_advert, name="delete_advert"),
+    path('get-subcategories/<int:parent_id>/', views.get_subcategories, name='get_subcategories'),
+    path('create-subcategory/', views.create_subcategory, name='create_subcategory'),
 ]

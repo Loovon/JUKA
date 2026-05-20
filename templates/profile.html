@@ -54,7 +54,7 @@
                         <div class="col-md-4 mb-3">
                          <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
                             <div class="card product-card h-100">
-                                <img src="{{ advert.image.url }}" class="card-img-top" alt="{{ advert.title }}">
+                                <img src="{% if advert.image %}{{ advert.image.url }}{% elif advert.images.first %}{{ advert.images.first.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}" class="card-img-top" alt="{{ advert.title }}">
                                 <div class="card-body">
                                     <h6 class="card-title">{{ advert.title }}</h6>
                                     <p class="card-price">KSh {{ advert.price }}</p>

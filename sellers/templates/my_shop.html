@@ -1,168 +1,337 @@
 {% extends "base.html" %}
-{% block title %}{{ shop.shop_name }}{% endblock %}
+{% block title %}{{ shop.shop_name }} — JUKA{% endblock %}
 
 {% block content %}
-<div class="container my-4">
 
-    <!-- Shop Header -->
-    <div class="card shadow-lg p-4 mb-4">
-        <div class="d-flex align-items-center">
-            {% if shop.images.all %}
-            <img src="{{ shop.images.first.image.url }}"
-                 class="rounded me-3" width="80" height="80" alt="{{ shop.shop_name }}">
-            {% else %}
-            <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle me-3"
-                 style="width:80px;height:80px;">
-                <h3>{{ shop.shop_name|slice:":1" }}</h3>
+<!-- ── HERO BANNER ─────────────────────────────────────────────── -->
+<div class="position-relative mb-0" style="min-height:200px;">
+
+    {% if shop.banner %}
+    <img src="{{ shop.banner.url }}" alt="{{ shop.shop_name }} banner"
+         class="w-100" style="height:240px;object-fit:cover;display:block;">
+    {% elif shop.images.first %}
+    <img src="{{ shop.images.first.image.url }}" alt="{{ shop.shop_name }} banner"
+         class="w-100" style="height:240px;object-fit:cover;display:block;filter:brightness(0.75);">
+    {% else %}
+    <div style="height:240px;background:linear-gradient(135deg,#198754 0%,#0d6e45 60%,#145c38 100%);"></div>
+    {% endif %}
+
+    <!-- Dark scrim so text is always readable -->
+    <div class="position-absolute top-0 start-0 w-100 h-100"
+         style="background:rgba(0,0,0,0.35);"></div>
+
+    <!-- Shop identity card sitting on the banner -->
+    <div class="position-absolute bottom-0 start-0 w-100 px-3 px-md-5 pb-0">
+        <div class="d-flex align-items-end gap-3">
+
+            <!-- Logo / Avatar -->
+            <div class="flex-shrink-0" style="margin-bottom:-30px;z-index:2;">
+                {% if shop.logo %}
+                <img src="{{ shop.logo.url }}" alt="{{ shop.shop_name }}"
+                     class="rounded-circle border border-4 border-white shadow"
+                     style="width:90px;height:90px;object-fit:cover;">
+                {% elif shop.images.first %}
+                <img src="{{ shop.images.first.image.url }}" alt="{{ shop.shop_name }}"
+                     class="rounded-circle border border-4 border-white shadow"
+                     style="width:90px;height:90px;object-fit:cover;">
+                {% else %}
+                <div class="rounded-circle border border-4 border-white shadow d-flex align-items-center
+                            justify-content-center bg-success text-white fw-bold"
+                     style="width:90px;height:90px;font-size:2rem;">
+                    {{ shop.shop_name|slice:":1"|upper }}
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
-            {% if shop.banner %}
-            <div class="position-relative">
-                <img src="{{ shop.banner.url }}" class="w-100 rounded-top" style="height:120px;object-fit:cover;"
-                     alt="{{ shop.shop_name }} banner">
-                <div class="position-absolute bottom-0 start-0 p-3 d-flex align-items-center bg-dark bg-opacity-50 rounded-end">
-                    {% if shop.logo %}
-                    <img src="{{ shop.logo.url }}" class="rounded-circle border border-white me-3"
-                         width="25" height="25" alt="{{ shop.shop_name }} logo"
-                         style="object-fit:cover;">
+
+            <!-- Name + rank on the banner -->
+            <div class="pb-2 text-white" style="text-shadow:0 1px 4px rgba(0,0,0,.7);">
+                <h2 class="mb-0 fw-bold">{{ shop.shop_name }}</h2>
+                <div class="mt-1">
+                    {% if shop.rank == "pro" %}
+                    <span class="badge bg-success"><i class="fas fa-star me-1"></i>Pro Seller</span>
+                    {% elif shop.rank == "verified" %}
+                    <span class="badge bg-info text-dark"><i class="fas fa-check-circle me-1"></i>Verified</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark"><i class="fas fa-fire me-1"></i>Hustler</span>
                     {% endif %}
-                    <div>
-                        <h2 class="mb-0">{{ shop.shop_name }}</h2>
-                        <small class="text-muted">{{ shop.description }}</small>
-                        <div class="mt-2">
-                            {% if shop.rank == "verified" %}
-                            <span class="badge bg-info"><i class="fas fa-check-circle"></i> Verified</span>
-                            {% elif shop.rank == "pro" %}
-                            <span class="badge bg-success"><i class="fas fa-star"></i> Pro</span>
-                            {% else %}
-                            <span class="badge bg-warning"><i class="fas fa-user"></i> Hustler</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── INFO BAR ────────────────────────────────────────────────── -->
+<div class="bg-white border-bottom shadow-sm px-3 px-md-5 pt-5 pb-3 mb-4">
+    <div class="row align-items-start g-3">
+
+        <!-- Description + meta -->
+        <div class="col-md-7">
+            {% if shop.description %}
+            <p class="text-muted mb-2">{{ shop.description }}</p>
+            {% endif %}
+            <div class="d-flex flex-wrap gap-3 small text-muted">
+                {% if shop.location %}
+                <span><i class="fas fa-map-marker-alt text-success me-1"></i>{{ shop.location }}</span>
+                {% endif %}
+                {% if shop.phone %}
+                <span><i class="fas fa-phone text-success me-1"></i>{{ shop.phone }}</span>
+                {% endif %}
+                {% if shop.email %}
+                <span><i class="fas fa-envelope text-success me-1"></i>{{ shop.email }}</span>
+                {% endif %}
+                {% if shop.delivery_areas %}
+                <span><i class="fas fa-truck text-success me-1"></i>Delivers to: {{ shop.delivery_areas }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Owner action buttons -->
+        {% if is_owner %}
+        <div class="col-md-5 d-flex flex-wrap gap-2 justify-content-md-end">
+            <a href="{% url 'create_advert' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>New Advert
+            </a>
+            <a href="{% url 'upload_shop_images' shop.id %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-images me-1"></i>Shop Photos
+            </a>
+            <a href="{% url 'settings' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-cog me-1"></i>Settings
+            </a>
+            <a href="{% url 'performance' seller_id=request.user.id %}" class="btn btn-outline-dark btn-sm">
+                <i class="fas fa-chart-line me-1"></i>Analytics
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Stats strip -->
+    <div class="row g-2 mt-3">
+        <div class="col-4 col-md-2">
+            <div class="text-center p-2 rounded bg-light">
+                <div class="fw-bold text-success fs-5">{{ adverts.count }}</div>
+                <div class="small text-muted">Listings</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="text-center p-2 rounded bg-light">
+                <div class="fw-bold text-success fs-5">{{ reviews.count }}</div>
+                <div class="small text-muted">Reviews</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="text-center p-2 rounded bg-light">
+                <div class="fw-bold text-success fs-5">
+                    {% if reviews %}
+                        {% with total=0 %}
+                        {{ reviews|length }}
+                        {% endwith %}
+                    {% else %}—{% endif %}
+                </div>
+                <div class="small text-muted">Rating</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-3 px-md-5">
+
+    <!-- ── SHOP PHOTO GALLERY ──────────────────────────────────── -->
+    {% if shop.images.all %}
+    <div class="mb-5">
+        <h5 class="fw-semibold mb-3 text-success">
+            <i class="fas fa-store me-2"></i>Shop Gallery
+        </h5>
+        <div id="shopCarousel" class="carousel slide rounded shadow-sm overflow-hidden"
+             data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% for img in shop.images.all %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <img src="{{ img.image.url }}" class="d-block w-100"
+                         style="max-height:380px;object-fit:cover;" alt="Shop photo">
+                    {% if is_owner %}
+                    <div class="carousel-caption d-flex justify-content-end gap-2 pb-3">
+                        <a href="{% url 'edit_shop_image' img.id %}"
+                           class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form action="{% url 'delete_shop_image' img.id %}" method="post"
+                              onsubmit="return confirm('Remove this photo?');" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% if shop.images.count > 1 %}
+            <button class="carousel-control-prev" type="button"
+                    data-bs-target="#shopCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon bg-dark rounded-circle p-2"></span>
+            </button>
+            <button class="carousel-control-next" type="button"
+                    data-bs-target="#shopCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon bg-dark rounded-circle p-2"></span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── ADVERTS GRID ───────────────────────────────────────── -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold text-success mb-0">
+                <i class="fas fa-tag me-2"></i>Listings
+            </h5>
+            {% if is_owner %}
+            <a href="{% url 'create_advert' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>Add Listing
+            </a>
+            {% endif %}
+        </div>
+
+        {% if adverts %}
+        <div class="row g-3">
+            {% for advert in adverts %}
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm border-0 product-card">
+                        {% with advert.images.first as gf %}
+                        <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}"
+                             class="card-img-top"
+                             alt="{{ advert.title }}"
+                             style="height:140px;object-fit:cover;">
+                        {% endwith %}
+                        <div class="card-body p-2">
+                            <p class="mb-0 small fw-semibold text-truncate">{{ advert.title }}</p>
+                            <p class="mb-0 text-success fw-bold small">KSh {{ advert.price }}</p>
+                            {% if not advert.active %}
+                            <span class="badge bg-secondary" style="font-size:.65rem;">Draft</span>
                             {% endif %}
+                        </div>
+                        {% if is_owner %}
+                        <div class="card-footer bg-white border-0 p-1 d-flex gap-1">
+                            <a href="{% url 'edit_advert' advert.pk %}"
+                               class="btn btn-outline-secondary btn-sm flex-fill" style="font-size:.7rem;">
+                                Edit
+                            </a>
+                            <a href="{% url 'toggle_advert_status' advert.pk %}"
+                               class="btn btn-sm flex-fill {% if advert.active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                               style="font-size:.7rem;">
+                                {% if advert.active %}Draft{% else %}Publish{% endif %}
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-box-open fa-3x mb-3 text-success opacity-50"></i>
+            <p class="mb-2">No listings yet.</p>
+            {% if is_owner %}
+            <a href="{% url 'create_advert' %}" class="btn btn-success btn-sm">
+                Post your first advert
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── MAP ───────────────────────────────────────────────── -->
+    {% if shop.location and shop.rank != "hustler" %}
+    <div class="mb-5">
+        <h5 class="fw-semibold text-success mb-3">
+            <i class="fas fa-map-marker-alt me-2"></i>Location
+        </h5>
+        <div class="rounded overflow-hidden shadow-sm">
+            <iframe width="100%" height="280" style="border:0;"
+                    src="https://www.google.com/maps?q={{ shop.location|urlencode }}&output=embed"
+                    allowfullscreen loading="lazy">
+            </iframe>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── POLICIES ──────────────────────────────────────────── -->
+    {% if shop.refund_policy or shop.delivery_policy %}
+    <div class="row g-3 mb-5">
+        {% if shop.delivery_policy %}
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-success fw-semibold">
+                        <i class="fas fa-truck me-2"></i>Delivery Policy
+                    </h6>
+                    <p class="small text-muted mb-0">{{ shop.delivery_policy }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if shop.refund_policy %}
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-success fw-semibold">
+                        <i class="fas fa-undo me-2"></i>Refund Policy
+                    </h6>
+                    <p class="small text-muted mb-0">{{ shop.refund_policy }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ── REVIEWS ───────────────────────────────────────────── -->
+    <div class="mb-5">
+        <h5 class="fw-semibold text-success mb-3">
+            <i class="fas fa-star me-2"></i>Customer Reviews
+        </h5>
+        {% if reviews %}
+        <div class="row g-3">
+            {% for review in reviews %}
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex gap-3">
+                        {% with review.advert.images.first as gf %}
+                        <img src="{% if review.advert.image %}{{ review.advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/60x60?text=?{% endif %}"
+                             class="rounded flex-shrink-0"
+                             style="width:55px;height:55px;object-fit:cover;"
+                             alt="{{ review.advert.title }}">
+                        {% endwith %}
+                        <div class="flex-grow-1">
+                            <a href="{% url 'product_detail' review.advert.id %}"
+                               class="fw-semibold text-dark text-decoration-none small">
+                                {{ review.advert.title }}
+                            </a>
+                            <div class="text-warning small">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="small text-muted mb-1">{{ review.comment }}</p>
+                            <small class="text-muted">
+                                {{ review.user.username }} · {{ review.created_at|date:"M d, Y" }}
+                            </small>
                         </div>
                     </div>
                 </div>
             </div>
-            {% else %}
-            <div class="d-flex align-items-center p-4">
-                {% if shop.logo %}
-                <img src="{{ shop.logo.url }}" class="rounded-circle me-3"
-                     width="80" height="80" alt="{{ shop.shop_name }} logo">
-                {% endif %}
-                <div>
-                    <h2 class="mb-0">{{ shop.shop_name }}</h2>
-                    <small class="text-muted">{{ shop.description }}</small>
-                </div>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Sidebar (only for shop owner) -->
-
-    {% if is_owner %}
-    <div class="mb-4">
-        <a href="{% url 'create_advert' %}" class="btn btn-primary">+ Add New Advert</a>
-        <a href="{% url 'upload_shop_images' shop.id %}" class="btn btn-outline-secondary">
-            Upload Shop Images
-        </a>
-        <a href="{% url 'performance' seller_id=request.user.id %}" class="btn btn-outline-dark">
-            View Analytics
-        </a>
-    </div>
-    {% endif %}
-
-    <!-- Shop Images Carousel -->
-    {% if shop.images.all %}
-    <div id="shopCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
-        <div class="carousel-inner">
-            {% for img in shop.images.all %}
-            <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                <img src="{{ img.image.url }}" class="d-block w-100 rounded"
-                     style="max-height:400px;object-fit:cover;">
-
-                {% if is_owner %}
-                <div class="mt-2 text-center">
-                    <a href="{% url 'edit_shop_image' img.id %}" class="btn btn-sm btn-warning">Edit</a>
-                    <form action="{% url 'delete_shop_image' img.id %}" method="post" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                    </form>
-                </div>
-                {% endif %}
-            </div>
             {% endfor %}
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#shopCarousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon"></span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#shopCarousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon"></span>
-        </button>
-    </div>
-    {% endif %}
-
-    <!-- Google Maps (only visible if shop has location & rank allows) -->
-    {% if shop.location and shop.rank != "hustler" %}
-    <iframe width="100%" height="300" style="border:0"
-            src="https://www.google.com/maps?q={{ shop.location|urlencode }}&output=embed">
-    </iframe>
-    {% endif %}
-
-    <!-- Shop Adverts -->
-    <hr>
-    <h4 class="mt-4">Shop Adverts</h4>
-    <div class="row">
-        {% for advert in shop.adverts.all %}
-        <div class="col-md-4">
-            <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
-                <div class="card mb-3 shadow-sm">
-                    <img src="{{ advert.image.url }}" class="card-img-top" alt="{{ advert.title }}">
-                    <div class="card-body">
-                        <h5>{{ advert.title }}</h5>
-                        <p class="text-danger fw-bold">KSh {{ advert.price }}</p>
-                        <a href="{% url 'product_detail' advert.pk %}" class="btn btn-sm btn-danger">View</a>
-                    </div>
-                </div>
-            </a>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="fas fa-comment-slash fa-2x mb-2 opacity-50"></i>
+            <p class="mb-0 small">No reviews yet for this shop.</p>
         </div>
-        {% empty %}
-        <p>No adverts yet.</p>
-        {% endfor %}
+        {% endif %}
     </div>
-    <hr>
-    <h4 class="mt-4">Customer Reviews</h4>
-
-    {% if reviews %}
-    {% for review in reviews %}
-    <div class="card mb-3 shadow-sm">
-        <div class="card-body d-flex">
-            <!-- Small advert image -->
-            {% if review.advert.image %}
-            <img src="{{ review.advert.image.url }}" alt="{{ review.advert.title }}"
-                 class="me-3 rounded" style="width:60px; height:60px; object-fit:cover;">
-            {% endif %}
-
-            <div>
-                <h5 class="card-title mb-1">
-                    <a href="{% url 'product_detail' review.advert.id %}" class="text-decoration-none">
-                        {{ review.advert.title }}
-                    </a>
-                </h5>
-                <h6 class="text-muted mb-1">
-                    By {{ review.user.username }} on {{ review.created_at|date:"M d, Y" }}
-                </h6>
-                <p class="text-warning mb-1">
-                    {% for i in "12345"|make_list %}
-                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
-                    {% endfor %}
-                </p>
-                <p class="mb-0">{{ review.comment }}</p>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-    {% else %}
-    <p>No reviews yet for this shop.</p>
-    {% endif %}
 
 </div>
 {% endblock %}

@@ -70,7 +70,9 @@
                             <div class="col-6 col-sm-4 col-md-3 col-lg-2">
                                 <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
                                     <div class="card product-card h-100">
-                                        <img src="{{ advert.image.url }}" alt="{{ advert.title }}" class="card-img-top">
+                                        {% with advert.images.first as gallery_first %}
+                                        <img src="{% if advert.image %}{{ advert.image.url }}{% elif gallery_first %}{{ gallery_first.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}" alt="{{ advert.title }}" class="card-img-top">
+                                        {% endwith %}
                                         <div class="card-body">
                                             <h5 class="card-title">{{ advert.title }}</h5>
                                             <p class="card-price text-danger">Ksh {{ advert.price }}</p>

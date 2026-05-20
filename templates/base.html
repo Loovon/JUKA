@@ -246,34 +246,15 @@
     <!-- Sidebar -->
     {% if request.resolver_match.url_name == "my_shop" and request.user == shop.seller %}
     <div class="category-sidebar">
-        <h4>My Shop</h4>
-        <p><strong>{{ shop.name }}</strong></p>
-
-        <a href="{% url 'settings' %}">⚙️ Shop Settings</a>
-        <br>
-        <a href="{% url 'performance' shop.seller.id %}">📊 Performance</a>
-        <br>
-        <a href="{% url 'feedback' %}" class="btn btn-sm btn-outline-primary w-100">See Reviews</a>
-
-        <hr>
-
-        <h5>My Adverts</h5>
-        {% if adverts %}
-        <ul>
-            {% for advert in adverts %}
-            <li>
-                <a href="{% url 'product_detail' advert.id %}">
-                    {{ advert.title }}
-                </a>
-            </li>
-            {% endfor %}
+        <h5 class="category-sidebar-title">My Shop</h5>
+        <ul class="category-sidebar-list">
+            <li><a href="{% url 'create_advert' %}">➕ New Advert</a></li>
+            <li><a href="{% url 'my_adverts' %}">📋 My Adverts</a></li>
+            <li><a href="{% url 'feedback' %}">⭐ Reviews</a></li>
+            <li><a href="{% url 'performance' seller_id=request.user.id %}">📊 Analytics</a></li>
+            <li><a href="{% url 'upload_shop_images' shop.id %}">🖼 Shop Photos</a></li>
+            <li><a href="{% url 'settings' %}">⚙️ Settings</a></li>
         </ul>
-        {% else %}
-        <p>No adverts yet.</p>
-        <a href="{% url 'create_advert' %}">+ Add Advert</a>
-        {% endif %}
-        <hr>
-
     </div>
 
 
@@ -319,11 +300,28 @@
     {% if request.resolver_match.url_name == "home" %}
     <div class="category-sidebar">
         <h5 class="category-sidebar-title">Categories</h5>
+
         <ul class="category-sidebar-list">
             {% for category in categories %}
-            <li>
-                <a href="{% url 'product_list_by_category' category.slug %}">{{ category.name }}</a>
+            {% if not category.parent %}
+            <li class="parent-category">
+
+                <div class="parent-toggle" onclick="toggleCategory('cat-{{ category.id }}')">
+                    {{ category.name }}
+                </div>
+
+                <ul id="cat-{{ category.id }}" class="subcategory-list">
+                    {% for sub in category.children.all %}
+                    <li>
+                        <a href="{% url 'product_list_by_category' sub.slug %}">
+                            {{ sub.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+
             </li>
+            {% endif %}
             {% endfor %}
         </ul>
     </div>
@@ -404,6 +402,16 @@
     {% endif %}
 
     <div class="main-content container">
+        {% if messages %}
+        <div class="mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         <div class="row">
             {% block content %}{% endblock %}
         </div>
@@ -465,6 +473,16 @@
             });
         });
     });
+</script>
+<script>
+function toggleCategory(id) {
+    const el = document.getElementById(id);
+    if (el.style.display === "block") {
+        el.style.display = "none";
+    } else {
+        el.style.display = "block";
+    }
+}
 </script>
 
 </body>

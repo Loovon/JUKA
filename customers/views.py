@@ -60,13 +60,32 @@ def update_cart(request):
 
 @login_required
 def save_item(request, advert_id):
+    from django.http import JsonResponse
+    from django.db import models as django_models
+
     advert = get_object_or_404(Advert, id=advert_id)
     saved, created = SavedItem.objects.get_or_create(user=request.user, advert=advert)
 
     if not created:
-        # Already saved -> unsave
         saved.delete()
-    return redirect(request.META.get('HTTP_REFERER', '/'))  # return to previous page
+        try:
+            Advert.objects.filter(id=advert_id, saves__gt=0).update(saves=django_models.F('saves') - 1)
+        except Exception:
+            pass
+        is_saved = False
+    else:
+        try:
+            Advert.objects.filter(id=advert_id).update(saves=django_models.F('saves') + 1)
+        except Exception:
+            pass
+        is_saved = True
+
+    # AJAX request — return JSON
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'saved': is_saved})
+
+    # Normal request — redirect back
+    return redirect(request.META.get('HTTP_REFERER', '/'))
 
 @login_required
 def saved_items(request):

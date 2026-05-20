@@ -25,10 +25,16 @@ GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
 SECRET_KEY = os.environ.get('SECRET_KEY', 'fallback-key-for-local')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+#DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DEBUG = True
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
-
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    'juka.co.ke',
+    'www.juka.co.ke',
+    'juka-1.onrender.com',
+]
 # Application definition
 
 INSTALLED_APPS = [
@@ -151,8 +157,8 @@ from django.conf import settings
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SITE_ID = 1
-LOGIN_URL = '/login/'
-LOGOUT_URL = '/logout/'
+LOGIN_URL = '/accounts/login/'
+LOGOUT_URL = '/accounts/logout/'
 LOGIN_REDIRECT_URL = '/home/'  # Or your home page path
 LOGOUT_REDIRECT_URL = '/home/'  # Optional, sends user home after logout
 
@@ -188,7 +194,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 SOCIALACCOUNT_AUTO_SIGNUP = True
 ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
@@ -200,3 +206,12 @@ EMAIL_HOST_USER = "979006001@smtp-brevo.com"  # this must be literally the word 
 EMAIL_HOST_PASSWORD = "9asShB8vrNY5C0PK"  # paste your real API key here
 
 DEFAULT_FROM_EMAIL = "tumaininjuki@gmail.com"
+
+from django.contrib.messages import constants as message_constants
+MESSAGE_TAGS = {
+    message_constants.DEBUG: 'secondary',
+    message_constants.INFO: 'info',
+    message_constants.SUCCESS: 'success',
+    message_constants.WARNING: 'warning',
+    message_constants.ERROR: 'danger',
+}
