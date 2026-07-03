@@ -19,9 +19,9 @@
   <div class="carousel-inner hero-carousel-inner">
     <div class="carousel-item active">
       <img src="{% static 'slide1.png' %}" class="hero-slide-img" alt="JUKA Marketplace" fetchpriority="high">
-      <div class="carousel-caption d-none d-md-block hero-caption">
+      <div class="carousel-caption d-block hero-caption">
         <h2>Kenya's Artisan Marketplace</h2>
-        <p>Buy and sell with confidence from verified local sellers</p>
+        <p class="d-none d-sm-block">Buy and sell with confidence from verified local sellers</p>
         <a href="{% url 'search' %}" class="btn btn-juka-amber fw-bold px-4">Browse Products</a>
       </div>
     </div>
@@ -47,10 +47,10 @@
     <span class="visually-hidden">Next</span>
   </button>
 </div>
-{% endif %}{# end carousel page 1 only #}
+{% endif %}
 
 <!-- ── Trust strip ── -->
-<div class="trust-strip mb-4 py-2 px-3 d-flex flex-wrap gap-2 justify-content-center align-items-center">
+<div class="trust-strip mb-3 py-2 px-3 d-flex flex-wrap gap-2 justify-content-center align-items-center">
   <span class="trust-badge"><i class="fas fa-shield-alt me-1" style="color:var(--green)"></i>Verified Sellers</span>
   <span class="trust-badge"><i class="fas fa-lock me-1" style="color:var(--brand)"></i>Secure Payments</span>
   <span class="trust-badge"><i class="fas fa-headset me-1" style="color:var(--amber)"></i>Buyer Protection</span>
@@ -111,19 +111,20 @@
 </nav>
 {% endif %}
 
+{% endblock %}
+
 {% block extra_scripts %}
 {% if not user.is_authenticated %}
-<!-- Google auto-login banner for first-time visitors -->
 <div id="google-login-banner" class="position-fixed bottom-0 start-0 w-100 p-3 d-none"
      style="background:var(--brown);z-index:9998;border-top:3px solid var(--brand);">
   <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap gap-2">
     <p class="mb-0 text-white small">
-      <strong>👋 Welcome to JUKA!</strong> Sign in with Google to save listings, get personalized deals and shop securely.
+      <strong>👋 Welcome to JUKA!</strong> Sign in to save listings, get deals and shop securely.
     </p>
     <div class="d-flex gap-2 flex-shrink-0">
       <a href="{% url 'account_login' %}?next={{ request.path }}"
          class="btn btn-sm fw-bold" style="background:var(--brand);color:#fff;border-radius:20px;">
-        <i class="fab fa-google me-1"></i>Sign in with Google
+        <i class="fas fa-user me-1"></i>Sign In
       </a>
       <button id="dismiss-google-banner" class="btn btn-sm btn-outline-light" style="border-radius:20px;">
         Not now
@@ -132,5 +133,4 @@
   </div>
 </div>
 {% endif %}
-{% endblock %}
 {% endblock %}

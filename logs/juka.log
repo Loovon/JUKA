@@ -6258,3 +6258,483 @@ INFO 2026-07-03 03:41:34,758 basehttp 15900 11428 "GET /messages/get-unread-coun
 INFO 2026-07-03 03:41:44,760 basehttp 15900 11428 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
 INFO 2026-07-03 03:41:55,140 basehttp 15900 11428 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
 INFO 2026-07-03 03:42:05,128 basehttp 15900 11428 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:07:00,756 autoreload 15392 17992 Watching for file changes with StatReloader
+INFO 2026-07-03 04:07:05,298 basehttp 15392 11040 "GET /home/ HTTP/1.1" 200 73475
+INFO 2026-07-03 04:07:05,953 basehttp 15392 11040 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:07:06,031 basehttp 15392 1220 "GET /static/manifest.json HTTP/1.1" 304 0
+INFO 2026-07-03 04:07:11,758 basehttp 15392 11040 "GET /home/?page=2 HTTP/1.1" 200 71182
+INFO 2026-07-03 04:07:11,990 basehttp 15392 11040 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:07:15,331 basehttp 15392 11040 "GET /products/products/56/padboltskoji-2/ HTTP/1.1" 200 49763
+INFO 2026-07-03 04:07:15,483 basehttp 15392 11040 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+WARNING 2026-07-03 04:07:19,137 log 15392 11040 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-07-03 04:07:19,138 basehttp 15392 11040 "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 5091
+INFO 2026-07-03 04:07:25,464 basehttp 15392 11040 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:07:35,455 basehttp 15392 11040 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:07:46,129 basehttp 15392 11040 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:07:56,131 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:08:06,028 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:08:15,457 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:08:26,368 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:08:36,118 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:08:46,121 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:08:56,127 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:09:05,521 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:09:16,148 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:09:26,144 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:09:36,124 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:09:46,163 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:09:56,154 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:10:31,160 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:11:31,149 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:12:31,170 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:13:31,150 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 04:14:31,179 basehttp 15392 13728 "GET /messages/get-unread-counts/ HTTP/1.1" 200 49
+INFO 2026-07-03 19:10:58,344 autoreload 9012 2312 Watching for file changes with StatReloader
+INFO 2026-07-03 19:11:11,850 basehttp 9012 14312 "GET /products/products/56/padboltskoji-2/ HTTP/1.1" 200 40689
+INFO 2026-07-03 19:11:12,189 basehttp 9012 14312 "GET /media/p/a/56.jpeg HTTP/1.1" 200 180346
+INFO 2026-07-03 19:11:12,802 basehttp 9012 14312 "GET /media/p/a/53.jpeg HTTP/1.1" 200 221855
+INFO 2026-07-03 19:11:12,827 basehttp 9012 13236 "GET /media/p/a/55.jpeg HTTP/1.1" 200 153052
+INFO 2026-07-03 19:11:12,971 basehttp 9012 6300 "GET /static/manifest.json HTTP/1.1" 304 0
+WARNING 2026-07-03 19:11:13,283 log 9012 14312 Not Found: /favicon.ico
+WARNING 2026-07-03 19:11:13,292 basehttp 9012 14312 "GET /favicon.ico HTTP/1.1" 404 4980
+INFO 2026-07-03 19:11:16,518 basehttp 9012 14312 "GET /home/ HTTP/1.1" 200 63541
+INFO 2026-07-03 19:11:17,067 basehttp 9012 14312 "GET /media/p/a/96.jpeg HTTP/1.1" 200 351211
+INFO 2026-07-03 19:11:17,134 basehttp 9012 13236 "GET /media/p/a/95.jpeg HTTP/1.1" 200 316093
+INFO 2026-07-03 19:11:17,134 basehttp 9012 14312 "GET /media/p/a/90.jpeg HTTP/1.1" 200 154982
+INFO 2026-07-03 19:11:17,206 basehttp 9012 3732 "GET /media/p/a/94.jpeg HTTP/1.1" 200 187509
+INFO 2026-07-03 19:11:17,246 basehttp 9012 14672 "GET /media/p/a/93.jpeg HTTP/1.1" 200 235514
+INFO 2026-07-03 19:11:17,264 basehttp 9012 14840 "GET /media/p/a/91.jpeg HTTP/1.1" 200 266745
+INFO 2026-07-03 19:11:17,284 basehttp 9012 14828 "GET /media/p/a/92.jpeg HTTP/1.1" 200 200000
+INFO 2026-07-03 19:11:17,307 basehttp 9012 13236 "GET /media/p/a/88.jpeg HTTP/1.1" 200 332416
+INFO 2026-07-03 19:11:17,516 basehttp 9012 14312 "GET /media/p/a/89.jpeg HTTP/1.1" 200 188054
+INFO 2026-07-03 19:11:17,588 basehttp 9012 3732 "GET /media/p/a/87.jpeg HTTP/1.1" 200 268553
+INFO 2026-07-03 19:11:17,614 basehttp 9012 14840 "GET /media/p/a/86.jpeg HTTP/1.1" 200 377369
+INFO 2026-07-03 19:11:17,632 basehttp 9012 14828 "GET /media/p/a/85.jpeg HTTP/1.1" 200 409311
+INFO 2026-07-03 19:11:17,687 basehttp 9012 14672 "GET /media/p/a/84.jpeg HTTP/1.1" 200 63383
+INFO 2026-07-03 19:11:17,747 basehttp 9012 13236 "GET /media/p/a/83.jpeg HTTP/1.1" 200 265467
+INFO 2026-07-03 19:11:17,759 basehttp 9012 14312 "GET /media/p/a/82.jpeg HTTP/1.1" 200 287072
+INFO 2026-07-03 19:11:17,821 basehttp 9012 3732 "GET /media/p/a/81.jpeg HTTP/1.1" 200 146548
+INFO 2026-07-03 19:11:17,951 basehttp 9012 14840 "GET /media/p/a/80.jpeg HTTP/1.1" 200 323005
+INFO 2026-07-03 19:11:18,003 basehttp 9012 14672 "GET /media/p/a/75.jpeg HTTP/1.1" 200 294702
+INFO 2026-07-03 19:11:18,018 basehttp 9012 13236 "GET /media/p/a/76.jpeg HTTP/1.1" 200 236025
+INFO 2026-07-03 19:11:18,032 basehttp 9012 14828 "GET /media/p/a/79.jpeg HTTP/1.1" 200 246555
+INFO 2026-07-03 19:11:18,113 basehttp 9012 14312 "GET /media/p/a/78.jpeg HTTP/1.1" 200 176146
+INFO 2026-07-03 19:11:18,155 basehttp 9012 3732 "GET /media/p/a/77.jpeg HTTP/1.1" 200 203022
+INFO 2026-07-03 19:11:18,220 basehttp 9012 14840 "GET /media/p/a/74.jpeg HTTP/1.1" 200 120588
+INFO 2026-07-03 19:11:18,229 basehttp 9012 13236 "GET /media/p/a/73.jpeg HTTP/1.1" 200 186938
+INFO 2026-07-03 19:11:25,100 basehttp 9012 13236 "GET /home/?page=2 HTTP/1.1" 200 61356
+INFO 2026-07-03 19:11:25,417 basehttp 9012 14840 "GET /media/p/a/71.jpeg HTTP/1.1" 200 243273
+INFO 2026-07-03 19:11:25,462 basehttp 9012 14672 "GET /media/p/a/68.jpeg HTTP/1.1" 200 126802
+INFO 2026-07-03 19:11:25,478 basehttp 9012 14828 "GET /media/p/a/67.jpeg HTTP/1.1" 200 164109
+INFO 2026-07-03 19:11:25,643 basehttp 9012 13236 "GET /media/p/a/72.jpeg HTTP/1.1" 200 243273
+INFO 2026-07-03 19:11:25,674 basehttp 9012 14312 "GET /media/p/a/69.jpeg HTTP/1.1" 200 205661
+INFO 2026-07-03 19:11:25,763 basehttp 9012 3732 "GET /media/p/a/70.jpeg HTTP/1.1" 200 204959
+INFO 2026-07-03 19:11:25,817 basehttp 9012 14828 "GET /media/p/a/62.jpeg HTTP/1.1" 200 184213
+INFO 2026-07-03 19:11:25,847 basehttp 9012 14840 "GET /media/p/a/66.jpeg HTTP/1.1" 200 154834
+INFO 2026-07-03 19:11:25,865 basehttp 9012 13236 "GET /media/p/a/65.jpeg HTTP/1.1" 200 203986
+INFO 2026-07-03 19:11:25,883 basehttp 9012 14672 "GET /media/p/a/63.jpeg HTTP/1.1" 200 210994
+INFO 2026-07-03 19:11:26,050 basehttp 9012 14312 "GET /media/p/a/64.jpeg HTTP/1.1" 200 174564
+INFO 2026-07-03 19:11:26,122 basehttp 9012 3732 "GET /media/p/a/61.jpeg HTTP/1.1" 200 478021
+INFO 2026-07-03 19:11:26,129 basehttp 9012 14828 "GET /media/p/a/57.jpeg HTTP/1.1" 200 424921
+INFO 2026-07-03 19:11:26,190 basehttp 9012 13236 "GET /media/p/a/60.jpeg HTTP/1.1" 200 228507
+INFO 2026-07-03 19:11:26,265 basehttp 9012 14672 "GET /media/p/a/59.jpeg HTTP/1.1" 200 110966
+INFO 2026-07-03 19:11:26,360 basehttp 9012 14840 "GET /media/p/a/58.jpeg HTTP/1.1" 200 152733
+INFO 2026-07-03 19:11:26,388 basehttp 9012 14828 "GET /media/p/a/52.jpeg HTTP/1.1" 200 214936
+INFO 2026-07-03 19:11:26,404 basehttp 9012 13236 "GET /media/p/a/51.jpeg HTTP/1.1" 200 211483
+INFO 2026-07-03 19:11:26,443 basehttp 9012 14312 "GET /media/p/a/50.jpeg HTTP/1.1" 200 191678
+INFO 2026-07-03 19:11:26,465 basehttp 9012 14672 "GET /media/p/a/49.jpeg HTTP/1.1" 200 181786
+INFO 2026-07-03 19:11:26,487 basehttp 9012 3732 "GET /media/p/a/54.jpeg HTTP/1.1" 200 184036
+INFO 2026-07-03 19:11:35,000 basehttp 9012 3732 "GET /home/?page=3 HTTP/1.1" 200 61100
+INFO 2026-07-03 19:11:35,333 basehttp 9012 14828 "GET /media/p/a/44.jpeg HTTP/1.1" 200 264003
+INFO 2026-07-03 19:11:35,341 basehttp 9012 14840 "GET /media/p/a/43.jpeg HTTP/1.1" 200 275098
+INFO 2026-07-03 19:11:35,596 basehttp 9012 3732 "GET /media/p/a/48.jpeg HTTP/1.1" 200 153394
+INFO 2026-07-03 19:11:35,603 basehttp 9012 14312 "GET /media/p/a/46.jpeg HTTP/1.1" 200 190128
+INFO 2026-07-03 19:11:35,621 basehttp 9012 14828 "GET /media/p/a/41.jpeg HTTP/1.1" 200 212883
+INFO 2026-07-03 19:11:35,656 basehttp 9012 13236 "GET /media/p/a/45.jpeg HTTP/1.1" 200 228952
+INFO 2026-07-03 19:11:35,672 basehttp 9012 14672 "GET /media/p/a/47.jpeg HTTP/1.1" 200 174550
+INFO 2026-07-03 19:11:35,674 basehttp 9012 14840 "GET /media/p/a/38.jpeg HTTP/1.1" 200 141894
+INFO 2026-07-03 19:11:35,691 basehttp 9012 3732 "GET /media/p/a/37.jpeg HTTP/1.1" 200 253044
+INFO 2026-07-03 19:11:35,745 basehttp 9012 14312 "GET /media/p/a/39.jpeg HTTP/1.1" 200 255517
+INFO 2026-07-03 19:11:35,771 basehttp 9012 14828 "GET /media/p/a/42.jpeg HTTP/1.1" 200 247641
+INFO 2026-07-03 19:11:35,852 basehttp 9012 14672 "GET /media/p/a/36.jpeg HTTP/1.1" 200 341343
+INFO 2026-07-03 19:11:35,872 basehttp 9012 13236 "GET /media/p/a/40.jpeg HTTP/1.1" 200 152718
+INFO 2026-07-03 19:11:35,898 basehttp 9012 14840 "GET /media/p/a/33.jpeg HTTP/1.1" 200 265665
+INFO 2026-07-03 19:11:35,915 basehttp 9012 14312 "GET /media/p/a/34.jpeg HTTP/1.1" 200 275266
+INFO 2026-07-03 19:11:35,938 basehttp 9012 3732 "GET /media/p/a/35.jpeg HTTP/1.1" 200 254334
+INFO 2026-07-03 19:11:35,998 basehttp 9012 14828 "GET /media/p/a/32.jpeg HTTP/1.1" 200 259314
+INFO 2026-07-03 19:11:36,096 basehttp 9012 13236 "GET /media/p/a/30.jpeg HTTP/1.1" 200 151506
+INFO 2026-07-03 19:11:36,237 basehttp 9012 14840 "GET /media/p/a/31.jpeg HTTP/1.1" 200 201666
+INFO 2026-07-03 19:11:36,629 basehttp 9012 14672 "GET /media/p/a/29.jpeg HTTP/1.1" 200 174359
+INFO 2026-07-03 19:11:36,644 basehttp 9012 13236 "GET /media/p/a/25.jpeg HTTP/1.1" 200 259026
+INFO 2026-07-03 19:11:36,669 basehttp 9012 14828 "GET /media/p/a/27.jpeg HTTP/1.1" 200 251805
+INFO 2026-07-03 19:11:36,690 basehttp 9012 14840 "GET /media/p/a/26.jpeg HTTP/1.1" 200 197349
+INFO 2026-07-03 19:11:36,706 basehttp 9012 14312 "GET /media/p/a/28.jpeg HTTP/1.1" 200 305046
+INFO 2026-07-03 19:11:37,734 basehttp 9012 14312 "GET /products/products/46/tindo/ HTTP/1.1" 200 41429
+INFO 2026-07-03 19:11:37,839 basehttp 9012 14312 "GET /media/p/g/46_103.jpeg HTTP/1.1" 200 172074
+INFO 2026-07-03 19:11:37,865 basehttp 9012 14840 "GET /media/p/v/38.jpeg HTTP/1.1" 200 199674
+INFO 2026-07-03 19:11:37,978 basehttp 9012 14840 "GET /media/p/v/39.jpeg HTTP/1.1" 200 196464
+INFO 2026-07-03 19:11:47,957 basehttp 9012 14840 "GET /home/ HTTP/1.1" 200 63541
+INFO 2026-07-03 19:12:08,026 basehttp 9012 14840 "GET /home/ HTTP/1.1" 200 63541
+INFO 2026-07-03 19:28:28,570 autoreload 9944 11492 Watching for file changes with StatReloader
+INFO 2026-07-03 19:28:34,546 basehttp 9944 5024 "GET /home/ HTTP/1.1" 200 69172
+INFO 2026-07-03 19:28:38,565 basehttp 9944 5024 "GET /home/ HTTP/1.1" 200 69172
+INFO 2026-07-03 19:28:57,228 basehttp 9944 5024 "GET /products/products/category/iron-sheets/ HTTP/1.1" 200 36258
+ERROR 2026-07-03 19:29:37,240 log 9944 5024 Internal Server Error: /products/products/95/skimmer-spoons/
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 890, in _resolve_lookup
+    raise TypeError
+TypeError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\New folder\JUKA\products\views.py", line 177, in product_detail
+    return render(request, "product_detail.html", {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\backends\django.py", line 107, in render
+    return self.template.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 171, in render
+    return self._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 159, in render
+    return compiled_parent._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 65, in render
+    result = block.nodelist.render(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\defaulttags.py", line 243, in render
+    nodelist.append(node.render_annotated(context))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1075, in render
+    output = self.filter_expression.resolve(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 722, in resolve
+    obj = self.var.resolve(context)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 854, in resolve
+    value = self._resolve_lookup(context)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 901, in _resolve_lookup
+    current = getattr(current, bit)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 69, in url
+    self._require_file()
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 44, in _require_file
+    raise ValueError(
+ValueError: The 'image' attribute has no file associated with it.
+ERROR 2026-07-03 19:29:37,250 basehttp 9944 5024 "GET /products/products/95/skimmer-spoons/ HTTP/1.1" 500 225362
+ERROR 2026-07-03 19:29:58,889 log 9944 5024 Internal Server Error: /products/products/95/skimmer-spoons/
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 890, in _resolve_lookup
+    raise TypeError
+TypeError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\New folder\JUKA\products\views.py", line 177, in product_detail
+    return render(request, "product_detail.html", {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\backends\django.py", line 107, in render
+    return self.template.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 171, in render
+    return self._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 159, in render
+    return compiled_parent._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 65, in render
+    result = block.nodelist.render(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\defaulttags.py", line 243, in render
+    nodelist.append(node.render_annotated(context))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1075, in render
+    output = self.filter_expression.resolve(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 722, in resolve
+    obj = self.var.resolve(context)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 854, in resolve
+    value = self._resolve_lookup(context)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 901, in _resolve_lookup
+    current = getattr(current, bit)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 69, in url
+    self._require_file()
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 44, in _require_file
+    raise ValueError(
+ValueError: The 'image' attribute has no file associated with it.
+ERROR 2026-07-03 19:29:58,906 basehttp 9944 5024 "GET /products/products/95/skimmer-spoons/ HTTP/1.1" 500 225362
+INFO 2026-07-03 19:30:03,643 basehttp 9944 5024 "GET /products/products/category/iron-sheets/ HTTP/1.1" 200 36258
+ERROR 2026-07-03 19:30:21,637 log 9944 5024 Internal Server Error: /products/products/88/box-profile-coloured-iron-sheets/
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 890, in _resolve_lookup
+    raise TypeError
+TypeError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\New folder\JUKA\products\views.py", line 177, in product_detail
+    return render(request, "product_detail.html", {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\backends\django.py", line 107, in render
+    return self.template.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 171, in render
+    return self._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 159, in render
+    return compiled_parent._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 65, in render
+    result = block.nodelist.render(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\defaulttags.py", line 243, in render
+    nodelist.append(node.render_annotated(context))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1075, in render
+    output = self.filter_expression.resolve(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 722, in resolve
+    obj = self.var.resolve(context)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 854, in resolve
+    value = self._resolve_lookup(context)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 901, in _resolve_lookup
+    current = getattr(current, bit)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 69, in url
+    self._require_file()
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 44, in _require_file
+    raise ValueError(
+ValueError: The 'image' attribute has no file associated with it.
+ERROR 2026-07-03 19:30:21,655 basehttp 9944 5024 "GET /products/products/88/box-profile-coloured-iron-sheets/ HTTP/1.1" 500 230500
+INFO 2026-07-03 19:32:35,825 basehttp 9944 1352 "GET /home/ HTTP/1.1" 200 69172
+INFO 2026-07-03 19:40:54,606 autoreload 14444 12232 Watching for file changes with StatReloader
+INFO 2026-07-03 19:41:00,752 basehttp 14444 10916 "GET /home/ HTTP/1.1" 200 68724
+INFO 2026-07-03 19:41:07,810 basehttp 14444 10916 "GET /search/ HTTP/1.1" 200 54599
+INFO 2026-07-03 19:41:08,356 basehttp 14444 10916 "GET /media/p/a/6.jpeg HTTP/1.1" 200 5845
+INFO 2026-07-03 19:41:08,423 basehttp 14444 8876 "GET /media/p/a/23.jpeg HTTP/1.1" 200 185888
+INFO 2026-07-03 19:41:19,954 basehttp 14444 8876 "GET /home/ HTTP/1.1" 200 68724
+INFO 2026-07-03 19:43:19,802 basehttp 14444 8876 "GET /home/?page=2 HTTP/1.1" 200 66523
+INFO 2026-07-03 19:47:50,232 basehttp 14444 8876 "GET /home/?page=2 HTTP/1.1" 200 62471
+ERROR 2026-07-03 19:47:59,203 log 14444 8876 Internal Server Error: /products/products/71/jiko-energy-saver/
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 890, in _resolve_lookup
+    raise TypeError
+TypeError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\New folder\JUKA\products\views.py", line 177, in product_detail
+    return render(request, "product_detail.html", {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\backends\django.py", line 107, in render
+    return self.template.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 171, in render
+    return self._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 159, in render
+    return compiled_parent._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 163, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\loader_tags.py", line 65, in render
+    result = block.nodelist.render(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1016, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\defaulttags.py", line 243, in render
+    nodelist.append(node.render_annotated(context))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 977, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 1075, in render
+    output = self.filter_expression.resolve(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 722, in resolve
+    obj = self.var.resolve(context)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 854, in resolve
+    value = self._resolve_lookup(context)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\template\base.py", line 901, in _resolve_lookup
+    current = getattr(current, bit)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 69, in url
+    self._require_file()
+  File "C:\Users\Lootus\AppData\Local\Programs\Python\Python312\Lib\site-packages\django\db\models\fields\files.py", line 44, in _require_file
+    raise ValueError(
+ValueError: The 'image' attribute has no file associated with it.
+ERROR 2026-07-03 19:47:59,219 basehttp 14444 8876 "GET /products/products/71/jiko-energy-saver/ HTTP/1.1" 500 229553
+INFO 2026-07-03 19:54:17,071 basehttp 14444 6300 "GET /home/?page=2 HTTP/1.1" 200 61363
+INFO 2026-07-03 19:54:22,441 basehttp 14444 6300 "GET /home/ HTTP/1.1" 200 63564
+INFO 2026-07-03 19:54:29,798 basehttp 14444 6300 "GET /products/products/93/metal-scoops/ HTTP/1.1" 200 44381
+INFO 2026-07-03 19:54:47,662 basehttp 14444 6300 "GET /products/products/94/feeders/ HTTP/1.1" 200 48443
+INFO 2026-07-03 19:54:47,782 basehttp 14444 6300 "GET /media/p/g/94_239.jpeg HTTP/1.1" 200 264305
+INFO 2026-07-03 19:54:48,084 basehttp 14444 8824 "GET /media/p/a/22.jpeg HTTP/1.1" 200 368975
+INFO 2026-07-03 19:54:48,092 basehttp 14444 6300 "GET /media/p/a/13.jpeg HTTP/1.1" 200 193597
+INFO 2026-07-03 19:55:00,295 basehttp 14444 6300 "GET /search/?q= HTTP/1.1" 200 54598
+INFO 2026-07-03 19:55:04,890 basehttp 14444 6300 "GET /search/?page=2 HTTP/1.1" 200 54640
+INFO 2026-07-03 19:55:14,895 basehttp 14444 6300 "GET /home/ HTTP/1.1" 200 63564
+INFO 2026-07-03 19:55:18,062 basehttp 14444 6300 "GET /products/products/89/corrugated-coloured-iron-sheets-2/ HTTP/1.1" 200 49203
+INFO 2026-07-03 19:55:18,175 basehttp 14444 6300 "GET /media/p/g/89_227.jpeg HTTP/1.1" 200 165384
+INFO 2026-07-03 19:57:25,556 basehttp 14444 6300 "GET /home/ HTTP/1.1" 200 63564

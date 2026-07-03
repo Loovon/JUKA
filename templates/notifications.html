@@ -1,82 +1,49 @@
 {% extends "base.html" %}
+{% block title %}Notifications – JUKA{% endblock %}
 {% block content %}
-    <h2 class="notif-title">Notifications</h2>
+<div class="col-12">
 
-    <div class="notif-list">
-        {% for notif in notifications %}
-            <a href="{% url 'mark_notification_read' notif.id %}"
-               class="notif-item {% if not notif.is_read %}unread{% endif %}">
+<div class="d-flex align-items-center justify-content-between mb-3 mt-2">
+  <span class="section-heading">Notifications</span>
+  {% if notifications %}
+  <a href="{% url 'notifications' %}?mark_all_read=1" class="small" style="color:var(--brand);">Mark all read</a>
+  {% endif %}
+</div>
 
-                <div class="notif-icon">
-                    <i class="bi bi-bell-fill"></i>
-                </div>
+<div style="max-width:640px;margin:0 auto;">
+  {% for notif in notifications %}
+  <a href="{% url 'mark_notification_read' notif.id %}"
+     class="notif-item {% if not notif.is_read %}notif-unread{% endif %}"
+     style="display:flex;align-items:flex-start;gap:12px;padding:12px 10px;border-radius:12px;
+            text-decoration:none;color:inherit;transition:background var(--ease);
+            margin-bottom:4px;border:1px solid var(--border);background:var(--surface);">
 
-                <div class="notif-content">
-                    <p class="notif-message">
-                        <i class="fa fa-bell"></i> <!-- notification icon -->
-                        {{ notif.message }}
-                    </p>
-                    <small class="notif-time">{{ notif.timestamp|date:"M d, Y H:i" }}</small>
-                </div>
-
-            </a>
-        {% empty %}
-            <p class="no-notifs">No notifications yet.</p>
-        {% endfor %}
+    <div style="flex-shrink:0;width:38px;height:38px;border-radius:50%;
+                background:{% if not notif.is_read %}var(--brand){% else %}var(--bg){% endif %};
+                display:flex;align-items:center;justify-content:center;">
+      <i class="fas fa-bell" style="color:{% if not notif.is_read %}#fff{% else %}var(--muted){% endif %};font-size:.9rem;"></i>
     </div>
 
-    <style>
-        .notif-title {
-            margin-bottom: 15px;
-        }
+    <div style="flex:1;min-width:0;">
+      <p class="mb-1 small {% if not notif.is_read %}fw-semibold{% endif %}"
+         style="color:var(--text);line-height:1.4;">
+        {{ notif.message }}
+      </p>
+      <small style="color:var(--muted);font-size:.72rem;">{{ notif.timestamp|date:"M d, Y · H:i" }}</small>
+    </div>
 
-        .notif-list {
-            display: flex;
-            flex-direction: column;
-        }
+    {% if not notif.is_read %}
+    <div style="flex-shrink:0;width:8px;height:8px;border-radius:50%;
+                background:var(--brand);margin-top:6px;"></div>
+    {% endif %}
+  </a>
+  {% empty %}
+  <div class="text-center py-5">
+    <i class="fas fa-bell-slash fa-3x text-muted mb-3 d-block"></i>
+    <p class="text-muted small mb-0">No notifications yet.</p>
+  </div>
+  {% endfor %}
+</div>
 
-        .notif-item {
-            display: flex;
-            align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-            text-decoration: none;
-            color: inherit;
-            transition: background 0.2s;
-        }
-
-        .notif-item:hover {
-            background: #f9f9f9;
-        }
-
-        .notif-item.unread {
-            background: #eef5ff;
-            font-weight: bold;
-        }
-
-        .notif-icon {
-            margin-right: 12px;
-            font-size: 20px;
-            color: #007bff;
-        }
-
-        .notif-content {
-            flex: 1;
-        }
-
-        .notif-message {
-            margin: 0;
-        }
-
-        .notif-time {
-            font-size: 12px;
-            color: #777;
-        }
-
-        .no-notifs {
-            text-align: center;
-            margin-top: 20px;
-            color: #666;
-        }
-    </style>
+</div>
 {% endblock %}
