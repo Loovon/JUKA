@@ -1,121 +1,225 @@
 {% extends "base.html" %}
-{% block title %}Shop Settings{% endblock %}
+{% load static %}
+{% block title %}Shop Settings – JUKA{% endblock %}
 
 {% block content %}
-<div class="container my-4">
-    <h2 class="mb-4">⚙️ Shop Settings</h2>
+<div class="col-12">
+<div class="row justify-content-center">
+<div class="col-lg-9">
 
-    <form method="post" enctype="multipart/form-data" class="card shadow-sm p-4 rounded">
-        {% csrf_token %}
-
-        <!-- GENERAL INFO -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2">General Info</h5>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    {{ form.shop_name.label_tag }}
-                    {{ form.shop_name }}
-                </div>
-                <div class="col-md-6">
-                    {{ form.location.label_tag }}
-                    {{ form.location }}
-                </div>
-                <div class="col-12">
-                    {{ form.description.label_tag }}
-                    {{ form.description }}
-                </div>
-            </div>
-        </div>
-
-        <!-- MEDIA -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2">Shop Media</h5>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    {{ form.logo.label_tag }}
-                    {{ form.logo }}
-                </div>
-                <div class="col-md-6">
-                    {{ form.banner.label_tag }}
-                    {{ form.banner }}
-                </div>
-            </div>
-        </div>
-
-        <!-- CONTACT -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2">Contact Info</h5>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    {{ form.email.label_tag }}
-                    {{ form.email }}
-                </div>
-                <div class="col-md-6">
-                    {{ form.phone.label_tag }}
-                    {{ form.phone }}
-                </div>
-                <div class="col-12">
-                    {{ form.address.label_tag }}
-                    {{ form.address }}
-                </div>
-                <div class="col-12">
-                    {{ form.delivery_areas.label_tag }}
-                    {{ form.delivery_areas }}
-                </div>
-            </div>
-        </div>
-
-        <!-- PAYMENTS -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2">Payments</h5>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    {{ form.payment_number.label_tag }}
-                    {{ form.payment_number }}
-                </div>
-                <div class="col-md-6">
-                    {{ form.bank_account.label_tag }}
-                    {{ form.bank_account }}
-                </div>
-            </div>
-        </div>
-
-        <!-- POLICIES -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2">Policies</h5>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    {{ form.refund_policy.label_tag }}
-                    {{ form.refund_policy }}
-                </div>
-                <div class="col-md-6">
-                    {{ form.delivery_policy.label_tag }}
-                    {{ form.delivery_policy }}
-                </div>
-            </div>
-        </div>
-
-        <!-- PREFERENCES -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2">Preferences</h5>
-            <div class="row g-3 align-items-center">
-                <div class="col-md-4">
-                    {{ form.active }} {{ form.active.label_tag }}
-                </div>
-                <div class="col-md-4">
-                    {{ form.notify_on_order }} {{ form.notify_on_order.label_tag }}
-                </div>
-                <div class="col-md-4">
-                    {{ form.rank.label_tag }}
-                    {{ form.rank }}
-                </div>
-            </div>
-        </div>
-
-        <!-- SAVE BUTTON -->
-        <div class="text-end">
-            <button type="submit" class="btn btn-danger px-4">💾 Save Settings</button>
-        </div>
-    </form>
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h2 class="fw-bold mb-0" style="font-family:'Sora',sans-serif;">Shop Settings</h2>
+  <a href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}" class="btn btn-sm btn-outline-secondary">← Back to Shop</a>
 </div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <!-- General -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-store me-2" style="color:var(--brand)"></i>General Info</div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Shop Name</label>{{ form.shop_name }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Description</label>{{ form.description }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Location with Google Maps pin -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-map-marker-alt me-2" style="color:var(--brand)"></i>Shop Location</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label">Location Name / Address</label>
+        {{ form.location }}
+        <div class="form-text">e.g. "Nairobi, Westlands" — this appears on your shop page.</div>
+      </div>
+
+      <!-- Hidden lat/lng fields -->
+      <input type="hidden" name="latitude" id="lat-field" value="{{ form.instance.latitude|default:'' }}">
+      <input type="hidden" name="longitude" id="lng-field" value="{{ form.instance.longitude|default:'' }}">
+
+      <label class="form-label">Pin Your Exact Location <span class="text-muted small">(drag the pin)</span></label>
+      <div class="mb-2 d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="use-my-location">
+          <i class="fas fa-crosshairs me-1"></i>Use My Current Location
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="search-location-btn">
+          <i class="fas fa-search me-1"></i>Search Address
+        </button>
+        <input type="text" id="location-search-input" class="form-control form-control-sm d-none"
+               placeholder="Type an address…" style="max-width:260px;">
+      </div>
+      <div id="settings-map" style="height:300px;border-radius:10px;border:1px solid var(--border);"></div>
+      <div id="map-coords" class="small text-muted mt-1"></div>
+    </div>
+  </div>
+
+  <!-- Media -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-images me-2" style="color:var(--brand)"></i>Shop Media</div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Logo</label>{{ form.logo }}
+        {% if form.instance.logo %}<img src="{{ form.instance.logo.url }}" height="50" class="mt-1 rounded d-block" alt="logo">{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Banner</label>{{ form.banner }}
+        {% if form.instance.banner %}<img src="{{ form.instance.banner.url }}" height="50" class="mt-1 rounded d-block" alt="banner">{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-phone me-2" style="color:var(--brand)"></i>Contact Info</div>
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">Email</label>{{ form.email }}</div>
+      <div class="col-md-6"><label class="form-label">Phone</label>{{ form.phone }}</div>
+      <div class="col-12"><label class="form-label">Street Address</label>{{ form.address }}</div>
+      <div class="col-12"><label class="form-label">Delivery Areas</label>{{ form.delivery_areas }}</div>
+    </div>
+  </div>
+
+  <!-- Payments -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-wallet me-2" style="color:var(--green)"></i>Payments</div>
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">M-Pesa Number</label>{{ form.payment_number }}</div>
+      <div class="col-md-6"><label class="form-label">Bank Account</label>{{ form.bank_account }}</div>
+    </div>
+  </div>
+
+  <!-- Policies -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-file-alt me-2"></i>Policies</div>
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">Refund Policy</label>{{ form.refund_policy }}</div>
+      <div class="col-md-6"><label class="form-label">Delivery Policy</label>{{ form.delivery_policy }}</div>
+    </div>
+  </div>
+
+  <!-- Preferences -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold"><i class="fas fa-sliders-h me-2"></i>Preferences</div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-2">
+        {{ form.active }}
+        <label class="form-check-label ms-2" for="{{ form.active.id_for_label }}">Shop is Active (visible to buyers)</label>
+      </div>
+      <div class="form-check form-switch">
+        {{ form.notify_on_order }}
+        <label class="form-check-label ms-2" for="{{ form.notify_on_order.id_for_label }}">Notify me on new orders</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-end mb-5">
+    <button type="submit" class="btn btn-juka-primary px-5">Save Settings</button>
+  </div>
+</form>
+
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const GMAPS_KEY = '{{ GOOGLE_MAPS_API_KEY }}';
+let map, marker;
+
+function initSettingsMap() {
+  const savedLat = parseFloat(document.getElementById('lat-field').value) || -1.286389;
+  const savedLng = parseFloat(document.getElementById('lng-field').value) || 36.817223;
+  const center = { lat: savedLat, lng: savedLng };
+
+  map = new google.maps.Map(document.getElementById('settings-map'), {
+    zoom: 14, center,
+    mapTypeControl: false, streetViewControl: false, fullscreenControl: false
+  });
+
+  marker = new google.maps.Marker({ position: center, map, draggable: true, title: 'Shop Location' });
+
+  if (document.getElementById('lat-field').value) {
+    updateCoords(savedLat, savedLng);
+  }
+
+  // Update coords when marker dragged
+  marker.addListener('dragend', function () {
+    const pos = marker.getPosition();
+    document.getElementById('lat-field').value = pos.lat().toFixed(7);
+    document.getElementById('lng-field').value = pos.lng().toFixed(7);
+    updateCoords(pos.lat(), pos.lng());
+  });
+
+  // Click on map to move pin
+  map.addListener('click', function (e) {
+    marker.setPosition(e.latLng);
+    document.getElementById('lat-field').value = e.latLng.lat().toFixed(7);
+    document.getElementById('lng-field').value = e.latLng.lng().toFixed(7);
+    updateCoords(e.latLng.lat(), e.latLng.lng());
+  });
+
+  // Address search
+  const input = document.getElementById('location-search-input');
+  const autocomplete = new google.maps.places.Autocomplete(input, { types: ['geocode'] });
+  autocomplete.addListener('place_changed', function () {
+    const place = autocomplete.getPlace();
+    if (!place.geometry) return;
+    map.setCenter(place.geometry.location);
+    map.setZoom(15);
+    marker.setPosition(place.geometry.location);
+    document.getElementById('lat-field').value = place.geometry.location.lat().toFixed(7);
+    document.getElementById('lng-field').value = place.geometry.location.lng().toFixed(7);
+    updateCoords(place.geometry.location.lat(), place.geometry.location.lng());
+    document.getElementById('id_location').value = place.formatted_address || place.name;
+  });
+}
+
+function updateCoords(lat, lng) {
+  document.getElementById('map-coords').textContent =
+    `Pinned: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+}
+
+// Use current location
+document.getElementById('use-my-location')?.addEventListener('click', function () {
+  if (!navigator.geolocation) return alert('Geolocation not supported.');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    if (map) {
+      map.setCenter(loc); map.setZoom(16);
+      marker.setPosition(loc);
+      document.getElementById('lat-field').value = loc.lat.toFixed(7);
+      document.getElementById('lng-field').value = loc.lng.toFixed(7);
+      updateCoords(loc.lat, loc.lng);
+    }
+  }, () => alert('Could not get location. Please allow location access.'));
+});
+
+// Toggle search input
+document.getElementById('search-location-btn')?.addEventListener('click', function () {
+  const inp = document.getElementById('location-search-input');
+  inp.classList.toggle('d-none');
+  if (!inp.classList.contains('d-none')) inp.focus();
+});
+
+// Load Google Maps
+(function loadMap() {
+  if (!GMAPS_KEY) {
+    document.getElementById('settings-map').innerHTML =
+      '<div class="d-flex align-items-center justify-content-center h-100 text-muted small">Google Maps API key not configured.</div>';
+    return;
+  }
+  if (window.google && window.google.maps) { initSettingsMap(); return; }
+  const s = document.createElement('script');
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${GMAPS_KEY}&libraries=places&callback=initSettingsMap`;
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+  window.initSettingsMap = initSettingsMap;
+})();
+</script>
 {% endblock %}

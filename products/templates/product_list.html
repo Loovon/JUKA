@@ -1,61 +1,84 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static %}
 
-{% block title %}Products - JUKA{% endblock %}
+{% block title %}{% if category %}{{ category.name }} – {% endif %}Products – JUKA{% endblock %}
 
 {% block content %}
-<h1>Products</h1>
+<div class="col-12">
 
-<div class="container">
-    <div class="row g-3">
-        {% for advert in adverts %}
-        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
-            <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
-                <div class="card product-card h-100">
-                    <img src="{{ advert.image.url }}" alt="{{ advert.title }}" class="card-img-top">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ advert.title }}</h5>
-                        <p class="card-price text-danger">Ksh {{ advert.price }}</p>
-                    </div>
-                    <div class="card-footer bg-white d-flex justify-content-between">
-                        {% if user.is_authenticated %}
-                        <div class="d-flex gap-2">
+  <div class="d-flex align-items-center justify-content-between mb-3 mt-2">
+    <span class="section-heading">
+      {% if category %}{{ category.name }}{% else %}All Products{% endif %}
+    </span>
+    {% if page_obj %}
+    <small class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</small>
+    {% endif %}
+  </div>
 
-                            <!-- SAVE / HEART -->
-                            <a href="{% url 'save_item' advert.id %}"
-                               class="action-btn">
-                                <i class="fas fa-heart text-danger"></i>
-                            </a>
-
-                            <!-- MAKE OFFER -->
-                            <a href="{% url 'conversation' advert.seller.id advert.id %}"
-                               class="action-btn d-flex align-items-center">
-                                <i class="fas fa-envelope text-primary"></i>
-                            </a>
-
-                        </div>
-                        {% else %}
-                        <div class="d-flex gap-2">
-                            <a href="{% url 'account_login' %}"
-                                class="action-btn">
-                                    <i class="fas fa-envelope text-primary"></i>
-                            </a>
-
-                            <a href="{% url 'account_login' %}"
-                               class="action-btn">
-                                <i class="fas fa-heart text-danger"></i>
-                            </a>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </a>
-        </div>
-        {% empty %}
-        <div class="col-12">
-            <p>No products found in this category.</p>
-        </div>
-        {% endfor %}
+  <div class="row g-2">
+    {% for advert in adverts %}
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+      {% include 'partials/product_card.html' with advert=advert %}
     </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="fas fa-box-open fa-3x text-muted mb-3 d-block"></i>
+      <p class="text-muted">No products found{% if category %} in {{ category.name }}{% endif %}.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-4" aria-label="Product pages">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹ Prev</a></li>
+      {% endif %}
+      {% for n in page_obj.paginator.page_range %}
+      <li class="page-item {% if n == page_obj.number %}active{% endif %}">
+        <a class="page-link" href="?page={{ n }}">{{ n }}</a>
+      </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next ›</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
 </div>
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('.save-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const id = btn.dataset.advertId, url = btn.getAttribute('href');
+      const icon = btn.querySelector('.heart-icon'), cnt = document.querySelector('.save-count-' + id);
+      fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json()).then(d => {
+          d.saved ? icon.classList.add('saved') : icon.classList.remove('saved');
+          if (cnt && d.save_count !== undefined) cnt.textContent = d.save_count;
+          icon.style.transform = 'scale(1.4)'; setTimeout(() => icon.style.transform = '', 220);
+        }).catch(() => window.location.href = url);
+    });
+  });
+  document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const id = btn.dataset.advertId, url = btn.getAttribute('href');
+      const icon = btn.querySelector('.like-icon'), lbl = document.querySelector('.like-label-' + id);
+      fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json()).then(d => {
+          d.liked ? icon.classList.add('liked') : icon.classList.remove('liked');
+          if (lbl && d.like_count !== undefined) lbl.textContent = d.like_count;
+          icon.style.transform = 'scale(1.4)'; setTimeout(() => icon.style.transform = '', 220);
+        }).catch(() => window.location.href = url);
+    });
+  });
+});
+</script>
+{% endblock %}
 {% endblock %}

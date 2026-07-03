@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Seller Membership Plans – JUKA{% endblock %}
+{% block content %}
+<div class="col-12">
+<div class="row justify-content-center py-4">
+<div class="col-lg-10">
+
+<div class="text-center mb-5">
+  <h2 style="font-family:'Sora',sans-serif;color:var(--brand);">Join the JUKA Seller Community</h2>
+  <p class="text-muted">Choose a plan that fits your business. All plans billed monthly via M-Pesa.</p>
+  {% if current_sub and current_sub.is_active %}
+  <div class="alert alert-success d-inline-block">
+    <i class="fas fa-check-circle me-2"></i>
+    You are on the <strong>{{ current_sub.get_plan_display }}</strong> plan.
+    Expires: {{ current_sub.expires_at|date:"M d, Y" }}
+  </div>
+  {% elif current_sub %}
+  <div class="alert alert-warning d-inline-block">
+    <i class="fas fa-clock me-2"></i>
+    Your <strong>{{ current_sub.get_plan_display }}</strong> payment is pending admin confirmation.
+  </div>
+  {% endif %}
+</div>
+
+<!-- Plan Cards -->
+<div class="row g-4 mb-5">
+
+  <!-- Hustler -->
+  <div class="col-md-4">
+    <div class="card h-100 border-2 text-center" style="border-color:var(--border)!important;">
+      <div class="card-header py-3" style="background:var(--bg);">
+        <span class="badge mb-2" style="background:#6c757d;color:#fff;font-size:.75rem;padding:4px 12px;border-radius:20px;">HUSTLER</span>
+        <h3 style="font-family:'Sora',sans-serif;color:var(--text);">KSh 500<small class="text-muted fs-6">/month</small></h3>
+      </div>
+      <div class="card-body text-start">
+        <ul class="list-unstyled mb-4">
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>List up to 20 adverts</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Basic shop profile</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Buyer messaging</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Hustler badge</li>
+          <li class="mb-2 text-muted"><i class="fas fa-times me-2"></i>No verified badge</li>
+          <li class="mb-2 text-muted"><i class="fas fa-times me-2"></i>No priority listing</li>
+        </ul>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'activate_subscription' %}">
+          {% csrf_token %}
+          <input type="hidden" name="plan" value="hustler">
+          <div class="mb-3">
+            <label class="form-label small">M-Pesa Reference (optional)</label>
+            <input type="text" name="mpesa_reference" class="form-control form-control-sm" placeholder="e.g. QDE3X8K1YZ">
+          </div>
+          <button type="submit" class="btn btn-juka-outline w-100">Select Hustler</button>
+        </form>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn btn-juka-outline w-100">Login to Subscribe</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Verified (featured) -->
+  <div class="col-md-4">
+    <div class="card h-100 border-2 text-center position-relative" style="border-color:var(--brand)!important;box-shadow:0 8px 30px rgba(232,71,29,.15);">
+      <div class="position-absolute top-0 start-50 translate-middle">
+        <span class="badge px-3 py-2" style="background:var(--brand);color:#fff;font-size:.75rem;border-radius:20px;">MOST POPULAR</span>
+      </div>
+      <div class="card-header py-3 mt-2" style="background:#fff3f0;border-bottom:1px solid var(--border);">
+        <span class="badge mb-2" style="background:var(--brand);color:#fff;font-size:.75rem;padding:4px 12px;border-radius:20px;">VERIFIED</span>
+        <h3 style="font-family:'Sora',sans-serif;color:var(--brand);">KSh 2,500<small class="text-muted fs-6">/month</small></h3>
+      </div>
+      <div class="card-body text-start">
+        <ul class="list-unstyled mb-4">
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Unlimited adverts</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Full shop profile</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Verified ✓ badge</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Priority search ranking</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Analytics dashboard</li>
+          <li class="mb-2 text-muted"><i class="fas fa-times me-2"></i>No Pro features</li>
+        </ul>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'activate_subscription' %}">
+          {% csrf_token %}
+          <input type="hidden" name="plan" value="verified">
+          <div class="mb-3">
+            <label class="form-label small">M-Pesa Reference</label>
+            <input type="text" name="mpesa_reference" class="form-control form-control-sm" placeholder="e.g. QDE3X8K1YZ" required>
+          </div>
+          <button type="submit" class="btn btn-juka-primary w-100">Select Verified</button>
+        </form>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn btn-juka-primary w-100">Login to Subscribe</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro -->
+  <div class="col-md-4">
+    <div class="card h-100 border-2 text-center" style="border-color:#f5a623!important;">
+      <div class="card-header py-3" style="background:#fffbeb;">
+        <span class="badge mb-2" style="background:#f5a623;color:#3d1c00;font-size:.75rem;padding:4px 12px;border-radius:20px;">PRO</span>
+        <h3 style="font-family:'Sora',sans-serif;color:#7c4e00;">KSh 5,000<small class="text-muted fs-6">/month</small></h3>
+      </div>
+      <div class="card-body text-start">
+        <ul class="list-unstyled mb-4">
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Everything in Verified</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Pro ⭐ badge</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Featured homepage placement</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Advanced analytics</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Bulk advert upload</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Dedicated support</li>
+        </ul>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'activate_subscription' %}">
+          {% csrf_token %}
+          <input type="hidden" name="plan" value="pro">
+          <div class="mb-3">
+            <label class="form-label small">M-Pesa Reference</label>
+            <input type="text" name="mpesa_reference" class="form-control form-control-sm" placeholder="e.g. QDE3X8K1YZ" required>
+          </div>
+          <button type="submit" class="btn btn-juka-amber w-100">Select Pro</button>
+        </form>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn btn-juka-amber w-100">Login to Subscribe</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div><!-- /row -->
+
+<!-- Payment instructions -->
+<div class="card mb-4" style="border-left:4px solid var(--brand);">
+  <div class="card-body">
+    <h5><i class="fas fa-mobile-alt me-2" style="color:var(--green)"></i>How to Pay via M-Pesa</h5>
+    <ol class="mb-0 small">
+      <li class="mb-1">Go to <strong>M-Pesa → Lipa na M-Pesa → Paybill</strong></li>
+      <li class="mb-1">Business Number: <strong>522522</strong> (or your admin's Paybill)</li>
+      <li class="mb-1">Account Number: <strong>JUKA-{{ user.username|upper }}</strong></li>
+      <li class="mb-1">Enter the plan amount and confirm with your PIN</li>
+      <li class="mb-1">Copy the <strong>M-Pesa confirmation code</strong> (e.g. QDE3X8K1YZ)</li>
+      <li class="mb-1">Paste it in the form above and click Select</li>
+    </ol>
+  </div>
+</div>
+
+<p class="text-muted small text-center">
+  By subscribing you agree to our <a href="{% url 'terms' %}" style="color:var(--brand)">Terms &amp; Conditions</a>.
+  Subscriptions renew monthly. JUKA verifies sellers on a best-effort basis.
+</p>
+
+</div>
+</div>
+</div>
+{% endblock %}

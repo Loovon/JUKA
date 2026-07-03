@@ -1,22 +1,125 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terms of Service</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
-        h1 { color: #333; }
-    </style>
-</head>
-<body>
-    <h1>Terms of Service</h1>
-    <p>Welcome to our application. By using our services, you agree to these terms.</p>
-    <h2>Use of Our Services</h2>
-    <p>You agree to use our platform lawfully and respectfully.</p>
-    <h2>Account Responsibilities</h2>
-    <p>You are responsible for maintaining the security of your account.</p>
-    <h2>Changes to Terms</h2>
-    <p>We may update these terms from time to time. Continued use of the service means you accept any changes.</p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Terms & Conditions – JUKA{% endblock %}
+{% block content %}
+<div class="col-12">
+<div class="row justify-content-center py-4">
+<div class="col-lg-9">
+
+<h1 style="font-family:'Sora',sans-serif;color:var(--brand);">Terms & Conditions</h1>
+<p class="text-muted mb-4">Last updated: June 2026</p>
+
+<!-- Section helper macro -->
+{% for section in ""|make_list %}{% endfor %}
+
+<div class="card mb-3"><div class="card-body">
+<h4>1. Acceptance of Terms</h4>
+<p>By accessing JUKA ("the Platform") you accept and agree to be bound by these Terms. If you do not agree, do not use this Platform. These Terms form a legally binding agreement between you and JUKA.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>2. Platform Role — Marketplace Only</h4>
+<p>JUKA is a <strong>marketplace platform</strong> that connects independent buyers and sellers. JUKA is <strong>not a party to any transaction</strong> between buyers and sellers. All transactions are between the individual buyer and seller. JUKA makes no representation or warranty regarding the quality, safety, legality or accuracy of any listing. JUKA shall not be held liable for any loss, injury, claim, liability, or damage arising from any transaction between users.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>3. Seller Membership & Subscription Plans</h4>
+<p>To list products on JUKA, sellers must subscribe to one of the following monthly plans:</p>
+<div class="table-responsive">
+<table class="table table-bordered small">
+<thead style="background:var(--bg);">
+<tr><th>Plan</th><th>Monthly Fee</th><th>Badge</th><th>Key Benefits</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Hustler</strong></td><td>KSh 500</td><td>Hustler</td><td>Up to 20 listings, basic profile, messaging</td></tr>
+<tr><td><strong>Verified</strong></td><td>KSh 2,500</td><td>Verified ✓</td><td>Unlimited listings, verified badge, priority ranking, analytics</td></tr>
+<tr><td><strong>Pro</strong></td><td>KSh 5,000</td><td>Pro ⭐</td><td>All Verified features + homepage placement, advanced analytics, dedicated support</td></tr>
+</tbody>
+</table>
+</div>
+<p>Payments are made via M-Pesa to JUKA's designated Paybill number. Subscriptions renew monthly. Failure to renew will result in listings being hidden until payment is received. <strong>JUKA does not issue automatic billing — sellers are responsible for timely renewal.</strong></p>
+<p>JUKA reserves the right to change subscription fees with 14 days' notice.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>4. Seller Verification</h4>
+<p>JUKA will make reasonable best-effort attempts to verify sellers. However, JUKA <strong>cannot guarantee</strong> the identity, credentials, or reliability of any seller. Buyers are advised to exercise due diligence before completing any transaction. Verification badges indicate that JUKA has reviewed submitted documents — they are not a guarantee of seller conduct.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>5. Buyer Responsibilities & Risks</h4>
+<p>By using JUKA to make purchases, buyers acknowledge:</p>
+<ul>
+<li>JUKA is an intermediary — goods are shipped or handed over directly by sellers</li>
+<li>JUKA does not guarantee delivery, product condition, or seller behaviour after a transaction</li>
+<li>Buyers should inspect goods before payment where possible</li>
+<li>Buyers should avoid advance payments to unverified sellers</li>
+<li>JUKA's role ends at facilitating the connection — buyers transact at their own risk</li>
+</ul>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>6. Software Engineer & Platform Developer Protection</h4>
+<p>The JUKA platform has been designed and developed by independent software engineers ("Developers"). Users agree:</p>
+<ul>
+<li>Developers are not liable for any commercial, financial, personal, or legal damages arising from use of the Platform</li>
+<li>The Platform is provided "as is" — Developers make no warranties about uptime, accuracy, or fitness for purpose</li>
+<li>No Developer may be named as a defendant in any lawsuit relating to buyer-seller disputes, fraudulent listings, or transaction failures</li>
+<li>All liability rests with the individual buyer or seller who is a party to the transaction</li>
+<li>Any claim against JUKA must be directed to JUKA's registered business entity, not to any individual Developer</li>
+</ul>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>7. Prohibited Conduct</h4>
+<p>The following are strictly prohibited: selling counterfeit or stolen goods, impersonating other users, spamming, hacking, data scraping, posting offensive content, and using the Platform for any illegal activity. Violation results in immediate account suspension and potential legal action.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>8. Intellectual Property</h4>
+<p>All Platform content, logos, and design are the property of JUKA. User-uploaded content remains the intellectual property of the uploader, but by posting you grant JUKA a non-exclusive licence to display it on the Platform.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>9. Limitation of Liability</h4>
+<p>To the fullest extent permitted by Kenyan law, JUKA and its Developers shall not be liable for any indirect, incidental, special, or consequential damages (including lost profits, data loss, or personal injury) arising from use of the Platform, even if advised of the possibility of such damages. Maximum aggregate liability shall not exceed KSh 5,000 per claim.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>10. Dispute Resolution</h4>
+<p>Disputes between buyers and sellers should first be resolved directly. If unresolved, either party may contact JUKA support. JUKA may mediate but is not obligated to do so. JUKA's decision in dispute mediation is final for Platform access purposes. Legal disputes are subject to the laws of Kenya.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>11. Privacy</h4>
+<p>Your use of the Platform is also governed by our <a href="{% url 'privacy_policy' %}" style="color:var(--brand)">Privacy Policy</a>. By using JUKA you consent to data collection and processing as described therein.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>12. Modifications</h4>
+<p>JUKA reserves the right to modify these Terms at any time. Continued use of the Platform after changes constitutes acceptance. Material changes will be notified via email or Platform notification.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>13. Governing Law</h4>
+<p>These Terms are governed by the laws of the Republic of Kenya. Any disputes shall be subject to the exclusive jurisdiction of the courts of Kenya.</p>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+<h4>14. Contact</h4>
+<p>Email: <a href="mailto:support@juka.co.ke" style="color:var(--brand)">support@juka.co.ke</a><br>
+Nairobi, Kenya</p>
+</div></div>
+
+<div class="alert mt-4" style="background:#fff8f0;border:1px solid var(--border);border-left:4px solid var(--brand);">
+  <strong>By using JUKA you confirm you have read, understood, and agree to these Terms.</strong>
+</div>
+
+<p class="text-center mt-4">
+  <a href="{% url 'subscription_plans' %}" class="btn btn-juka-primary me-2">View Seller Plans</a>
+  <a href="{% url 'privacy_policy' %}" class="btn btn-juka-outline">Privacy Policy</a>
+</p>
+
+</div>
+</div>
+</div>
+{% endblock %}

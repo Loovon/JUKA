@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} – JUKA{% endblock %}
+{% block content %}
+<div class="col-12 py-3">
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 style="font-family:'Sora',sans-serif;">Order #{{ order.id }}</h2>
+    <span class="badge px-3 py-2 fs-6"
+          style="background:{% if order.status == 'completed' %}var(--green){% elif order.status == 'disputed' %}var(--brand){% elif order.status == 'pending' %}var(--amber){% else %}var(--muted,#888){% endif %};color:#fff;">
+      {{ order.get_status_display }}
+    </span>
+  </div>
+
+  <!-- Order summary -->
+  <div class="card mb-4" style="border:1px solid var(--border);border-radius:14px;">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <div class="small text-muted">Product</div>
+          <div class="fw-semibold">
+            {% if order.advert %}<a href="{{ order.advert.get_absolute_url }}" style="color:var(--brand)">{{ order.advert.title }}</a>{% else %}–{% endif %}
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="small text-muted">Amount</div>
+          <div class="fw-bold fs-4" style="color:var(--green)">KSh {{ order.amount }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="small text-muted">Buyer</div>
+          <div>{{ order.buyer.username }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="small text-muted">Seller</div>
+          <div>{{ order.seller.username }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="small text-muted">Created</div>
+          <div>{{ order.created_at|date:"M d, Y H:i" }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="small text-muted">Escrow</div>
+          <div>{% if order.funds_held %}<span style="color:var(--green)">✓ Held</span>{% else %}<span class="text-muted">Pending</span>{% endif %}
+          {% if order.funds_released %} → <span style="color:var(--green)">Released</span>{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+
+    {% if is_buyer and order.status == 'pending' and not order.funds_held %}
+    <button class="btn btn-juka-primary" data-bs-toggle="modal" data-bs-target="#payModal">
+      <i class="fas fa-mobile-alt me-1"></i>Pay via M-Pesa
+    </button>
+    {% endif %}
+
+    {% if is_buyer and order.status in "accepted,in_progress" %}
+    <form method="post" action="{% url 'complete_order' order.id %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-juka-primary"
+              onclick="return confirm('Confirm delivery and release payment to seller?')">
+        <i class="fas fa-check-circle me-1"></i>Confirm Delivery
+      </button>
+    </form>
+    {% endif %}
+
+    {% if is_seller and order.status == 'pending' and order.funds_held %}
+    <form method="post" action="{% url 'accept_order' order.id %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-juka-primary">
+        <i class="fas fa-thumbs-up me-1"></i>Accept Order
+      </button>
+    </form>
+    {% endif %}
+
+    {% if order.status not in "completed,cancelled,disputed" %}
+    <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#disputeModal">
+      <i class="fas fa-exclamation-triangle me-1"></i>Raise Dispute
+    </button>
+    {% endif %}
+
+  </div>
+
+  <!-- Evidence -->
+  {% if is_seller or is_buyer %}
+  <div class="card mb-4" style="border:1px solid var(--border);border-radius:14px;">
+    <div class="card-body">
+      <h6 class="fw-bold mb-3">Upload Evidence</h6>
+      <form method="post" action="{% url 'upload_evidence' order.id %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-sm-4">
+            <select name="evidence_type" class="form-select form-select-sm">
+              <option value="payment_proof">Payment Proof</option>
+              <option value="delivery_proof">Delivery Proof</option>
+              <option value="work_proof">Work Proof</option>
+              <option value="inspection">Inspection</option>
+            </select>
+          </div>
+          <div class="col-sm-5">
+            <input type="file" name="file" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-sm-3">
+            <button type="submit" class="btn btn-juka-primary btn-sm w-100">Upload</button>
+          </div>
+        </div>
+      </form>
+      {% if evidences %}
+      <div class="mt-3">
+        {% for ev in evidences %}
+        <div class="d-flex align-items-center gap-2 py-1 border-bottom">
+          <i class="fas fa-file text-muted"></i>
+          <span class="small">{{ ev.get_evidence_type_display }} — <a href="{{ ev.file.url }}" target="_blank" style="color:var(--brand)">Download</a></span>
+          <span class="small text-muted ms-auto">{{ ev.uploaded_at|date:"M d, H:i" }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Dispute -->
+  {% if dispute %}
+  <div class="alert" style="background:#fef2f2;border:1px solid #fecaca;border-left:4px solid var(--brand);">
+    <strong>Dispute:</strong> {{ dispute.reason }}<br>
+    <span class="small text-muted">{{ dispute.description }}</span><br>
+    <span class="badge" style="background:var(--brand);color:#fff;">{{ dispute.get_status_display }}</span>
+    {% if dispute.resolution %}
+    <div class="mt-2 small"><strong>Resolution:</strong> {{ dispute.resolution }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+</div>
+</div>
+
+<!-- Pay Modal -->
+<div class="modal fade" id="payModal" tabindex="-1" aria-modal="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-mobile-alt me-2"></i>Pay via M-Pesa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-muted small mb-3">Enter your M-Pesa number. You will receive a push notification to confirm payment of <strong>KSh {{ order.amount }}</strong>.</p>
+        <div class="mb-3">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" id="mpesa-phone" class="form-control" placeholder="07XXXXXXXX" value="{{ request.user.phone_number|default:'' }}">
+        </div>
+        <button id="pay-btn" class="btn btn-juka-primary w-100">
+          <i class="fas fa-paper-plane me-1"></i>Send Payment Request
+        </button>
+        <div id="pay-result" class="mt-3 small"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dispute Modal -->
+<div class="modal fade" id="disputeModal" tabindex="-1" aria-modal="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Raise a Dispute</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'raise_dispute' order.id %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Reason</label>
+            <input type="text" name="reason" class="form-control" placeholder="e.g. Item not received" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="4" required placeholder="Describe what went wrong..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Dispute</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+document.getElementById('pay-btn')?.addEventListener('click', function () {
+  const phone = document.getElementById('mpesa-phone').value.trim();
+  const result = document.getElementById('pay-result');
+  if (!phone) { result.innerHTML = '<span class="text-danger">Please enter your phone number.</span>'; return; }
+  this.disabled = true;
+  this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending…';
+  fetch('{% url "initiate_payment" order.id %}', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': '{{ csrf_token }}',
+               'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'phone=' + encodeURIComponent(phone)
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      result.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i>' + d.message + '</span>';
+      setTimeout(() => location.reload(), 4000);
+    } else {
+      result.innerHTML = '<span class="text-danger">' + (d.message || 'Failed') + '</span>';
+      this.disabled = false;
+      this.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Send Payment Request';
+    }
+  }).catch(() => {
+    result.innerHTML = '<span class="text-danger">Network error. Try again.</span>';
+    this.disabled = false;
+  });
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -21,11 +21,19 @@ from . import views
 from .views import show_map
 from django.conf.urls.static import static
 from django.conf import settings
+from django.contrib.sitemaps.views import sitemap
+from django.views.generic import TemplateView
+from .sitemaps import StaticViewSitemap, AdvertSitemap, ShopSitemap, CategorySitemap
+
+sitemaps = {
+    'static': StaticViewSitemap,
+    'adverts': AdvertSitemap,
+    'shops': ShopSitemap,
+    'categories': CategorySitemap,
+}
 
 urlpatterns = [
-    path('', views.home, name='home'),  # 👈 main homepage
-
-    # Optional /home route
+    path('', views.home, name='home'),
     path('home/', views.home, name='home'),
     path('admin/', admin.site.urls),
     path('products/', include('products.urls')),
@@ -37,7 +45,12 @@ urlpatterns = [
     path("search/", views.search_results, name="search"),
     path('customers/', include('customers.urls')),
     path("messages/", include("messaging.urls")),
-
+    path("privacy/", views.privacy_policy, name="privacy_policy"),
+    path("terms/", views.terms, name="terms"),
+    path("orders/", include("orders.urls")),
+    # SEO
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
+    path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain'), name='robots_txt'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

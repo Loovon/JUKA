@@ -1,0 +1,85 @@
+{% comment %}
+Reusable product card partial.
+Usage: {% include 'partials/product_card.html' with advert=advert %}
+Requires context: user, user_saved_ids, user_liked_ids (from context processors)
+{% endcomment %}
+<div class="product-card">
+
+  <div class="card-img-wrapper">
+    <a href="{{ advert.get_absolute_url }}" class="card-img-link">
+      {% with advert.images.first as gf %}
+      <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA{% endif %}"
+           class="card-img-top"
+           onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'"
+           alt="{{ advert.title }}" loading="lazy">
+      {% endwith %}
+    </a>
+  </div>
+
+  <div class="card-body">
+    <a href="{{ advert.get_absolute_url }}" class="text-decoration-none">
+      <p class="card-title">{{ advert.title }}</p>
+      <p class="card-price">KSh {{ advert.price }}</p>
+    </a>
+    {% if advert.shop.rank == 'pro' %}
+    <span style="font-size:.6rem;font-weight:700;color:var(--amber);">⭐ Pro</span>
+    {% elif advert.shop.rank == 'verified' %}
+    <span style="font-size:.6rem;font-weight:700;color:var(--green);"><i class="fas fa-check-circle"></i> Verified</span>
+    {% endif %}
+  </div>
+
+  <div class="card-footer d-flex justify-content-around align-items-center">
+    {% if user.is_authenticated %}
+
+    <a href="{% url 'save_item' advert.id %}"
+       class="action-btn save-btn"
+       data-advert-id="{{ advert.id }}"
+       data-saved="{% if advert.id in user_saved_ids %}1{% else %}0{% endif %}"
+       title="Save">
+      <i class="fas fa-heart heart-icon {% if advert.id in user_saved_ids %}saved{% endif %}"></i>
+      <span class="action-label">
+        <span class="save-count-{{ advert.id }}">{{ advert.saveditem_set.count }}</span>
+      </span>
+    </a>
+
+    <a href="{% url 'like_item' advert.id %}"
+       class="action-btn like-btn"
+       data-advert-id="{{ advert.id }}"
+       data-liked="{% if advert.id in user_liked_ids %}1{% else %}0{% endif %}"
+       title="Like">
+      <i class="fas fa-thumbs-up like-icon {% if advert.id in user_liked_ids %}liked{% endif %}"></i>
+      <span class="action-label like-label-{{ advert.id }}">{{ advert.likes.count }}</span>
+    </a>
+
+    <a href="{% url 'conversation' advert.seller.id advert.id %}#chat-input"
+       class="action-btn" title="Offer">
+      <i class="fas fa-comment-dollar" style="color:var(--green)"></i>
+      <span class="action-label">Offer</span>
+    </a>
+
+    <a href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.build_absolute_uri }}{{ advert.get_absolute_url }}"
+       target="_blank" rel="noopener" class="action-btn" title="Share">
+      <i class="fab fa-whatsapp" style="color:#25D366;"></i>
+      <span class="action-label">Share</span>
+    </a>
+
+    {% else %}
+
+    <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#loginModal" title="Save">
+      <i class="fas fa-heart heart-icon"></i>
+      <span class="action-label">{{ advert.saveditem_set.count }}</span>
+    </a>
+    <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#loginModal" title="Like">
+      <i class="fas fa-thumbs-up like-icon"></i>
+      <span class="action-label">{{ advert.likes.count }}</span>
+    </a>
+    <a href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.build_absolute_uri }}{{ advert.get_absolute_url }}"
+       target="_blank" rel="noopener" class="action-btn" title="Share">
+      <i class="fab fa-whatsapp" style="color:#25D366;"></i>
+      <span class="action-label">Share</span>
+    </a>
+
+    {% endif %}
+  </div>
+
+</div>

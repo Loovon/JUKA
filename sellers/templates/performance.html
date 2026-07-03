@@ -1,107 +1,220 @@
 {% extends "base.html" %}
 {% block title %}Performance{% endblock %}
 {% block content %}
-    <div class="container my-4">
-        <h2 class="mb-4">Shop Performance Dashboard</h2>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ shop.shop_name }} Performance</h2>
+            <p class="text-muted mb-0">Real-time shop insights for your active listings.</p>
+        </div>
+        <a href="{% url 'my_shop' seller_id=shop.seller.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Shop
+        </a>
+    </div>
 
-        <!-- KPIs -->
-        <div class="row mb-3">
-            <div class="col-md-4">
-                <div class="card shadow-sm p-3">
-                    <h5>Total Sales</h5>
-                    <p class="fs-4 text-success">KSh {{ total_sales }}</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card shadow-sm p-3">
-                    <h5>Active Listings</h5>
-                    <p class="fs-4">{{ active_ads }}</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card shadow-sm p-3">
-                    <h5>Forecast (Next Month)</h5>
-                    <p class="fs-4 text-primary">KSh {{ forecast }}</p>
-                </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <small class="text-muted">Total Sales</small>
+                <div class="fs-4 fw-semibold text-success">KSh {{ total_sales }}</div>
             </div>
         </div>
-
-        <!-- Sales Chart -->
-        <div class="card p-3 mb-4 shadow-sm">
-            <h5>Monthly Sales</h5>
-            <canvas id="salesChart"></canvas>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <small class="text-muted">Active Listings</small>
+                <div class="fs-4 fw-semibold">{{ active_ads }}</div>
+            </div>
         </div>
-
-        <!-- Users Chart -->
-        <div class="card p-3 mb-4 shadow-sm">
-            <h5>Active Users (Last 30 Days)</h5>
-            <canvas id="usersChart"></canvas>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <small class="text-muted">Average Rating</small>
+                <div class="fs-4 fw-semibold">{{ avg_rating }} ★</div>
+            </div>
         </div>
-
-        <!-- Forecast Chart -->
-        <div class="card p-3 mb-4 shadow-sm">
-            <h5>Sales Forecast</h5>
-            <canvas id="forecastChart"></canvas>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <small class="text-muted">Save Rate</small>
+                <div class="fs-4 fw-semibold">{{ avg_saves_per_ad }}</div>
+            </div>
         </div>
     </div>
-    <!-- Upload Section -->
-    <div class="mt-5">
-        <h4>Upload Data (Image/PDF)</h4>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+                <h6 class="mb-3">Performance snapshot</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><strong>{{ total_reviews }}</strong> total reviews</li>
+                    <li class="mb-2"><strong>{{ total_saves }}</strong> saves so far</li>
+                    <li class="mb-2"><strong>{{ new_listings_last_30 }}</strong> new listings in 30 days</li>
+                    <li class="mb-2"><strong>{{ total_messages }}</strong> listing messages</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card shadow-sm p-3 h-100">
+                <h6 class="mb-3">Quick seller insights</h6>
+                {% if insights %}
+                    <div class="row g-2">
+                        {% for insight in insights %}
+                        <div class="col-12">
+                            <div class="alert alert-{{ insight.type }} py-2 mb-0" role="alert">
+                                {{ insight.msg }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Your shop activity is stable. Keep publishing fresh listings.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>Monthly Listings Trend</h5>
+                {% if months %}
+                    <canvas id="salesChart"></canvas>
+                {% else %}
+                    <p class="text-muted mb-0">No monthly listing history yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>Saved Item Activity</h5>
+                {% if user_dates %}
+                    <canvas id="usersChart"></canvas>
+                {% else %}
+                    <p class="text-muted mb-0">No saved item activity in the last 30 days.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>Top Listings</h5>
+                {% if top_adverts %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Advert</th>
+                                    <th class="text-end">Saves</th>
+                                    <th class="text-end">Msgs</th>
+                                    <th class="text-end">Reviews</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for advert in top_adverts %}
+                                <tr>
+                                    <td><a href="{{ advert.url }}">{{ advert.title|truncatechars:30 }}</a></td>
+                                    <td class="text-end">{{ advert.saves }}</td>
+                                    <td class="text-end">{{ advert.messages }}</td>
+                                    <td class="text-end">{{ advert.reviews }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No active advert performance data available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h5>Category Breakdown</h5>
+                {% if cat_labels %}
+                    <canvas id="categoryChart"></canvas>
+                {% else %}
+                    <p class="text-muted mb-0">No category data yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 card shadow-sm p-3">
+        <h5>Upload Support Files</h5>
+        <p class="text-muted">Upload a text document to extract notes or strategy ideas for your shop.</p>
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="file" name="document" class="form-control mb-3" required>
+            <div class="mb-3">
+                <input type="file" name="document" class="form-control" required>
+            </div>
             <button type="submit" class="btn btn-primary">Analyze</button>
         </form>
 
         {% if extracted_text %}
             <div class="mt-3 p-3 border rounded bg-light">
-                <h5>Extracted Text:</h5>
-                <pre>{{ extracted_text }}</pre>
+                <h6>Extracted Text</h6>
+                <pre class="mb-0">{{ extracted_text }}</pre>
             </div>
         {% endif %}
     </div>
-    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+{% if months %}
 const salesCtx = document.getElementById('salesChart').getContext('2d');
 new Chart(salesCtx, {
-  type: 'line',
-  data: {
-    labels: {{ months|safe }},
-    datasets: [{
-      label: 'Sales (KSh)',
-      data: {{ sales_data|safe }},
-      borderColor: 'red',
-      fill: false,
-      tension: 0.3
-    }]
-  }
+    type: 'line',
+    data: {
+        labels: {{ months|safe }},
+        datasets: [{
+            label: 'Monthly listings',
+            data: {{ sales_data|safe }},
+            borderColor: '#198754',
+            backgroundColor: 'rgba(25, 135, 84, 0.15)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
 });
+{% endif %}
 
+{% if user_dates %}
 const usersCtx = document.getElementById('usersChart').getContext('2d');
 new Chart(usersCtx, {
-  type: 'bar',
-  data: {
-    labels: {{ user_dates|safe }},
-    datasets: [{
-      label: 'Active Users',
-      data: {{ user_counts|safe }},
-      backgroundColor: 'rgba(54, 162, 235, 0.7)'
-    }]
-  }
+    type: 'bar',
+    data: {
+        labels: {{ user_dates|safe }},
+        datasets: [{
+            label: 'Saved activity',
+            data: {{ user_counts|safe }},
+            backgroundColor: 'rgba(13, 110, 253, 0.7)'
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
 });
+{% endif %}
 
-const forecastCtx = document.getElementById('forecastChart').getContext('2d');
-new Chart(forecastCtx, {
-  type: 'doughnut',
-  data: {
-    labels: ['Forecast', 'Gap'],
-    datasets: [{
-      data: [{{ forecast }}, {{ total_sales }}],
-      backgroundColor: ['#36A2EB', '#E0E0E0']
-    }]
-  }
+{% if cat_labels %}
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(categoryCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ cat_labels|safe }},
+        datasets: [{
+            data: {{ cat_counts|safe }},
+            backgroundColor: ['#0d6efd', '#198754', '#fd7e14', '#6610f2', '#dc3545', '#0dcaf0']
+        }]
+    },
 });
+{% endif %}
 </script>
 {% endblock %}

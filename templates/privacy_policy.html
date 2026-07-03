@@ -1,22 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
-        h1 { color: #333; }
-    </style>
-</head>
-<body>
-    <h1>Privacy Policy</h1>
-    <p>We value your privacy. This policy explains how we collect, use, and protect your information.</p>
-    <h2>Information We Collect</h2>
-    <p>We collect information you provide directly to us when you register, log in, or use our services.</p>
-    <h2>How We Use Your Information</h2>
-    <p>We use your data to provide and improve our services, personalize content, and communicate with you.</p>
-    <h2>Contact Us</h2>
-    <p>If you have questions, email us at <a href="mailto:support@yourapp.com">support@yourapp.com</a>.</p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Privacy Policy - JUKA{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <h1 class="mb-4">Privacy Policy</h1>
+            <p class="text-muted mb-4">Last updated: June 2026</p>
+
+            <section class="mb-5">
+                <h2>1. Introduction</h2>
+                <p>
+                    Welcome to JUKA ("we", "us", "our", or "Company"). We are committed to protecting your privacy and 
+                    ensuring you have a positive experience on our website and when using our services.
+                </p>
+                <p>
+                    This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you 
+                    visit our website and use our platform.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>2. Information We Collect</h2>
+                <h4>2.1 Information You Provide</h4>
+                <ul>
+                    <li><strong>Account Information:</strong> Name, email address, phone number, address, and payment information</li>
+                    <li><strong>Profile Data:</strong> Shop details, seller information, product listings, and descriptions</li>
+                    <li><strong>Communications:</strong> Messages sent through our messaging system</li>
+                    <li><strong>Reviews & Ratings:</strong> Product reviews, ratings, and feedback</li>
+                </ul>
+
+                <h4>2.2 Information Collected Automatically</h4>
+                <ul>
+                    <li><strong>Cookies & Tracking:</strong> Device information, IP address, browser type, and usage patterns</li>
+                    <li><strong>Analytics:</strong> Pages viewed, time spent, clicks, and interactions with products</li>
+                    <li><strong>Saved Items:</strong> Products you save, search history, and browsing behavior</li>
+                </ul>
+            </section>
+
+            <section class="mb-5">
+                <h2>3. How We Use Your Information</h2>
+                <p>We use your information for the following purposes:</p>
+                <ul>
+                    <li>Providing and improving our services</li>
+                    <li>Processing transactions and sending notifications</li>
+                    <li>Personalizing your experience and showing recommendations</li>
+                    <li>Communicating with you about updates and changes</li>
+                    <li>Preventing fraud and ensuring security</li>
+                    <li>Complying with legal obligations</li>
+                    <li>Analytics and performance monitoring</li>
+                </ul>
+            </section>
+
+            <section class="mb-5">
+                <h2>4. Cookie Policy</h2>
+                <p>
+                    We use cookies and similar tracking technologies to enhance your experience. You have control over cookie preferences 
+                    through our cookie consent banner.
+                </p>
+                <h4>Types of Cookies:</h4>
+                <ul>
+                    <li><strong>Essential:</strong> Required for site functionality (always enabled)</li>
+                    <li><strong>Analytics:</strong> Help us understand user behavior</li>
+                    <li><strong>Marketing:</strong> Enable personalized recommendations</li>
+                </ul>
+                <p>
+                    You can manage your cookie preferences at any time by clicking "Manage Cookies" in the consent banner or 
+                    adjusting your browser settings.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>5. GDPR Compliance</h2>
+                <p>
+                    For users in the European Economic Area, we comply with the General Data Protection Regulation (GDPR). You have the following rights:
+                </p>
+                <ul>
+                    <li><strong>Right to Access:</strong> You can request a copy of your personal data</li>
+                    <li><strong>Right to Rectification:</strong> You can correct inaccurate information</li>
+                    <li><strong>Right to Erasure:</strong> You can request deletion of your data (subject to legal requirements)</li>
+                    <li><strong>Right to Restrict Processing:</strong> You can limit how we use your data</li>
+                    <li><strong>Right to Data Portability:</strong> You can receive your data in a portable format</li>
+                    <li><strong>Right to Object:</strong> You can object to certain processing activities</li>
+                </ul>
+                <p>
+                    To exercise these rights, please contact us at <strong>privacy@juka.com</strong>.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>6. Data Sharing</h2>
+                <p>We do not sell, trade, or rent your personal information. We may share information with:</p>
+                <ul>
+                    <li><strong>Service Providers:</strong> Third parties who assist in our operations (payment processors, hosting providers)</li>
+                    <li><strong>Legal Compliance:</strong> Authorities when required by law</li>
+                    <li><strong>Other Users:</strong> Shop information visible to customers (name, ratings, contact)</li>
+                </ul>
+            </section>
+
+            <section class="mb-5">
+                <h2>7. Data Security</h2>
+                <p>
+                    We implement appropriate technical and organizational measures to protect your data against unauthorized access, 
+                    alteration, disclosure, or destruction. However, no method of transmission is 100% secure.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>8. Retention Policy</h2>
+                <p>
+                    We retain your personal data for as long as necessary to provide our services and fulfill legal obligations. 
+                    You can request deletion at any time, subject to legal requirements.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>9. Children's Privacy</h2>
+                <p>
+                    Our platform is not intended for children under 13. We do not knowingly collect information from children under 13. 
+                    If we become aware of such collection, we will delete the information promptly.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>10. Third-Party Links</h2>
+                <p>
+                    Our website may contain links to third-party websites. We are not responsible for their privacy practices. 
+                    Please review their privacy policies before providing personal information.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2>11. Contact Us</h2>
+                <p>If you have questions about this Privacy Policy, please contact us:</p>
+                <ul>
+                    <li><strong>Email:</strong> privacy@juka.com</li>
+                    <li><strong>Mail:</strong> JUKA Support, P.O. Box 12345, Nairobi, Kenya</li>
+                </ul>
+            </section>
+
+            <section class="mb-5">
+                <h2>12. Updates to This Policy</h2>
+                <p>
+                    We may update this Privacy Policy periodically. Your continued use of our platform constitutes acceptance of changes. 
+                    We will notify you of significant changes via email.
+                </p>
+            </section>
+
+            <div class="alert alert-info mt-5">
+                <strong>Your Privacy Matters:</strong> We are committed to respecting your privacy rights and maintaining transparency in how we handle your data.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -7,7 +7,7 @@
 <div class="container py-4" style="max-width:600px;">
     <div class="alert alert-warning">
         This is your own listing — you can't message yourself.
-        <a href="{% url 'product_detail' advert.id %}" class="alert-link">Back to listing</a>.
+        <a href="{{ advert.get_absolute_url }}" class="alert-link">Back to listing</a>.
     </div>
 </div>
 {% else %}
@@ -172,7 +172,7 @@
       <div class="name">{{ other_user.username }}</div>
       <div class="sub">{{ advert.title }}</div>
     </div>
-    <a href="{% url 'product_detail' advert.id %}" style="color:#fff;font-size:.8rem;opacity:.85;">
+    <a href="{{ advert.get_absolute_url }}" style="color:#fff;font-size:.8rem;opacity:.85;">
       <i class="fas fa-external-link-alt"></i>
     </a>
   </div>
@@ -191,7 +191,7 @@
       {% endif %}
       <div class="price">KSh {{ display_price }}</div>
     </div>
-    <a href="{% url 'product_detail' advert.id %}" class="btn btn-sm btn-outline-success view-btn">View</a>
+    <a href="{{ advert.get_absolute_url }}" class="btn btn-sm btn-outline-success view-btn">View</a>
   </div>
 
   <!-- Message feed -->

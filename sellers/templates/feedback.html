@@ -15,7 +15,7 @@
             {% endif %}
             <!-- Link to the product detail page -->
             <h5 class="card-title">
-                <a href="{% url 'product_detail' review.advert.id %}" class="text-decoration-none">
+                <a href="{{ review.advert.get_absolute_url }}" class="text-decoration-none">
                     {{ review.advert.title }}
                 </a>
             </h5>

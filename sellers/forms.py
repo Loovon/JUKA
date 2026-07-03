@@ -84,7 +84,7 @@ class ShopSettingsForm(forms.ModelForm):
     class Meta:
         model = Shop
         fields = [
-            "shop_name", "description", "location",
+            "shop_name", "description", "location", "latitude", "longitude",
             "logo", "banner",
             "email", "phone", "address", "delivery_areas",
             "payment_number", "bank_account",
@@ -94,7 +94,9 @@ class ShopSettingsForm(forms.ModelForm):
         labels = {
             "shop_name": "Shop Name",
             "description": "About Your Shop",
-            "location": "Shop Location",
+            "location": "Location Name",
+            "latitude": "Latitude",
+            "longitude": "Longitude",
             "logo": "Shop Logo",
             "banner": "Shop Banner",
             "payment_number": "M-Pesa Number",
@@ -106,8 +108,19 @@ class ShopSettingsForm(forms.ModelForm):
             "rank": "Membership Rank",
         }
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 3}),
-            "delivery_areas": forms.Textarea(attrs={"rows": 2}),
-            "refund_policy": forms.Textarea(attrs={"rows": 2}),
-            "delivery_policy": forms.Textarea(attrs={"rows": 2}),
+            "description": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+            "delivery_areas": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+            "refund_policy": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+            "delivery_policy": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+            "shop_name": forms.TextInput(attrs={"class": "form-control"}),
+            "location": forms.TextInput(attrs={"class": "form-control", "id": "id_location"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "phone": forms.TextInput(attrs={"class": "form-control"}),
+            "address": forms.TextInput(attrs={"class": "form-control"}),
+            "payment_number": forms.TextInput(attrs={"class": "form-control"}),
+            "bank_account": forms.TextInput(attrs={"class": "form-control"}),
+            "latitude": forms.HiddenInput(),
+            "longitude": forms.HiddenInput(),
+            "active": forms.CheckboxInput(attrs={"class": "form-check-input", "role": "switch"}),
+            "notify_on_order": forms.CheckboxInput(attrs={"class": "form-check-input", "role": "switch"}),
         }

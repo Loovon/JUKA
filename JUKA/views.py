@@ -1,4 +1,4 @@
-from django.shortcuts import render
+﻿from django.shortcuts import render
 from django.http import HttpResponse
 from django.contrib import messages
 import logging
@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect
-from django.db.models import Q
+from django.db.models import Q, Count
 from sellers.models import Advert
 from django.conf import settings
 from products.models import Product
@@ -19,12 +19,39 @@ from customers.models import SavedItem
 
 
 def home(request):
-    # Only show active adverts on the home page
-    adverts = Advert.objects.filter(active=True).order_by('-created_at')    # latest first
-    categories = Category.objects.all()
-    return render(request, "home.html", {"adverts": adverts, "show_sidebar": True,
-                                         "categories": categories})
+    from django.core.paginator import Paginator
+    from django.core.cache import cache
 
+    page_num = request.GET.get('page', 1)
+    cache_key = f'home_adverts_page_{page_num}'
+
+    # Try cache first — only for anonymous users (authenticated users see personalised state)
+    cached_adverts = None
+    if not request.user.is_authenticated:
+        cached_adverts = cache.get(cache_key)
+
+    if cached_adverts is None:
+        adverts_qs = (Advert.objects.filter(active=True)
+                      .select_related('shop', 'seller')
+                      .prefetch_related('images', 'saveditem_set', 'likes')
+                      .order_by('-created_at'))
+        paginator = Paginator(adverts_qs, 24)
+        page_obj = paginator.get_page(page_num)
+        cached_adverts = {'object_list': list(page_obj.object_list), 'page_obj': page_obj}
+        if not request.user.is_authenticated:
+            cache.set(cache_key, cached_adverts, 60)
+    else:
+        paginator = Paginator(Advert.objects.filter(active=True), 24)
+        page_obj = paginator.get_page(page_num)
+        cached_adverts['page_obj'] = page_obj
+
+    categories = Category.objects.prefetch_related('children').all()
+    return render(request, "home.html", {
+        "adverts": cached_adverts['object_list'],
+        "page_obj": cached_adverts['page_obj'],
+        "show_sidebar": True,
+        "categories": categories,
+    })
 
 def show_map(request):
     return render(request, 'map.html', {
@@ -41,49 +68,90 @@ def notifications(request):
     return render(request, "notifications.html")
 
 
+def privacy_policy(request):
+    return render(request, "privacy_policy.html")
+
+
+def terms(request):
+    return render(request, "terms.html")
 
 
 def search_results(request):
     query = request.GET.get("q", "").strip()
-    results = Advert.objects.filter(active=True)
 
-    # Filter by search query
+    # Build optimised queryset
+    results = Advert.objects.filter(active=True).select_related('shop', 'seller').prefetch_related('images', 'saveditem_set', 'likes')
+
     if query:
-        results = results.filter(
-            Q(title__icontains=query) |
-            Q(description__icontains=query)
-        )
+        # Split query into tokens for broader matching
+        tokens = [t for t in query.split() if len(t) >= 2]
+        if tokens:
+            from functools import reduce
+            import operator
+            # Each token must match at least one field
+            token_filters = []
+            for token in tokens:
+                token_filters.append(
+                    Q(title__icontains=token) |
+                    Q(description__icontains=token) |
+                    Q(subcategory__name__icontains=token) |
+                    Q(parent_category__name__icontains=token) |
+                    Q(shop__shop_name__icontains=token) |
+                    Q(color__icontains=token) |
+                    Q(type__icontains=token) |
+                    Q(size__icontains=token)
+                )
+            combined = reduce(operator.or_, token_filters)
+            results = results.filter(combined)
+        else:
+            results = results.filter(
+                Q(title__icontains=query) |
+                Q(description__icontains=query)
+            )
 
     # Price filter
-    min_price = request.GET.get("min_price")
-    max_price = request.GET.get("max_price")
+    min_price = request.GET.get("min_price", "").strip()
+    max_price = request.GET.get("max_price", "").strip()
     if min_price:
-        results = results.filter(price__gte=min_price)
+        try: results = results.filter(price__gte=float(min_price))
+        except ValueError: pass
     if max_price:
-        results = results.filter(price__lte=max_price)
+        try: results = results.filter(price__lte=float(max_price))
+        except ValueError: pass
 
     # Condition filter
-    condition = request.GET.get("condition")
+    condition = request.GET.get("condition", "").strip()
     if condition:
         results = results.filter(type__iexact=condition)
 
-    # Location filter (assuming Shop has a location field)
-    location = request.GET.get("location")
+    # Location filter
+    location = request.GET.get("location", "").strip()
     if location:
         results = results.filter(shop__location__icontains=location)
 
     # Category filter
-    category_id = request.GET.get("category")
+    category_id = request.GET.get("category", "").strip()
     if category_id:
-        results = results.filter(subcategory_id=category_id)
+        try: results = results.filter(subcategory_id=int(category_id))
+        except ValueError: pass
 
-    categories = Category.objects.all()
+    # Order by save count (most popular first) then newest
+    results = results.annotate(save_count=Count('saveditem')).order_by('-save_count', '-created_at')
+
+    # Pagination
+    from django.core.paginator import Paginator
+    paginator = Paginator(results, 24)
+    page_obj = paginator.get_page(request.GET.get("page", 1))
+
+    categories = Category.objects.filter(parent__isnull=True).prefetch_related('children')
 
     return render(request, "search_results.html", {
         "query": query,
-        "results": results,
+        "results": page_obj.object_list,
+        "page_obj": page_obj,
+        "total_count": paginator.count,
         "categories": categories,
-        "show_sidebar": True
+        "show_sidebar": False,
     })
 
 def product_list(request):

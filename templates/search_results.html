@@ -1,117 +1,99 @@
-{% extends "base.html" %}
-{% block title %}Search Results{% endblock %}
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if query %}{{ query }} – {% endif %}Search – JUKA{% endblock %}
 
 {% block content %}
-    <div class="container-fluid">
-        <div class="row">
+<div class="col-12">
 
-            <!-- Sidebar Filters -->
-            <div class="col-md-3 category-sidebar">
-                <h5 class="mb-3">Filter Results</h5>
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-3 mt-2">
+    {% if query %}
+    <p class="search-results-header mb-0">
+      {{ total_count }} result{% if total_count != 1 %}s{% endif %} for "<em>{{ query }}</em>"
+    </p>
+    {% else %}
+    <p class="search-results-header mb-0">All Listings ({{ total_count }})</p>
+    {% endif %}
+    <a href="{% url 'home' %}" class="small" style="color:var(--brand)">← Home</a>
+  </div>
 
-                <!-- Search refinement -->
-                <form method="get" action="{% url 'search' %}">
-                    <input type="hidden" name="q" value="{{ query }}">
-
-                    <!-- Price Filter -->
-                    <div class="mb-3">
-                        <label class="form-label">Price Range</label>
-                        <div class="d-flex">
-                            <input type="number" name="min_price" class="form-control me-2" placeholder="Min"
-                                   value="{{ request.GET.min_price }}">
-                            <input type="number" name="max_price" class="form-control" placeholder="Max"
-                                   value="{{ request.GET.max_price }}">
-                        </div>
-                    </div>
-
-                    <!-- Condition -->
-                    <div class="mb-3">
-                        <label class="form-label">Condition</label>
-                        <select name="condition" class="form-select">
-                            <option value="">Any</option>
-                            <option value="new" {% if request.GET.condition == "new" %}selected{% endif %}>New</option>
-                            <option value="used" {% if request.GET.condition == "used" %}selected{% endif %}>Used
-                            </option>
-                        </select>
-                    </div>
-
-                    <!-- Location -->
-                    <div class="mb-3">
-                        <label class="form-label">Location</label>
-                        <input type="text" name="location" class="form-control" placeholder="e.g Nairobi"
-                               value="{{ request.GET.location }}">
-                    </div>
-
-                    <!-- Category -->
-                    <div class="mb-3">
-                        <label class="form-label">Category</label>
-                        <select name="category" class="form-select">
-                            <option value="">All Categories</option>
-                            {% for cat in categories %}
-                                <option value="{{ cat.id }}"
-                                        {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>
-                                    {{ cat.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <button type="submit" class="btn btn-danger w-100">Apply Filters</button>
-                </form>
-            </div>
-
-            <!-- Search Results -->
-            <div class="col-md-9">
-                <h4 class="mb-4">Results for "{{ query }}" ({{ results.count }})</h4>
-
-                {% if results %}
-                    <div class="row g-3">
-                        {% for advert in results %}
-                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
-                                <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
-                                    <div class="card product-card h-100">
-                                        {% with advert.images.first as gallery_first %}
-                                        <img src="{% if advert.image %}{{ advert.image.url }}{% elif gallery_first %}{{ gallery_first.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}" alt="{{ advert.title }}" class="card-img-top">
-                                        {% endwith %}
-                                        <div class="card-body">
-                                            <h5 class="card-title">{{ advert.title }}</h5>
-                                            <p class="card-price text-danger">Ksh {{ advert.price }}</p>
-                                        </div>
-                                        <div class="card-footer bg-white d-flex justify-content-between">
-                                            {% if user.is_authenticated %}
-                                                <div class="btn-group">
-                                                    {% if advert.id in user_saved_ids %}
-                                                        <a href="{% url 'save_item' advert.id %}"
-                                                           class="btn btn-sm btn-outline-danger">
-                                                            <i class="fas fa-heart text-danger"></i>
-                                                        </a>
-                                                    {% else %}
-                                                        <a href="{% url 'save_item' advert.id %}"
-                                                           class="btn btn-sm btn-outline-danger">
-                                                            <i class="far fa-heart"></i>
-                                                        </a>
-                                                    {% endif %}
-                                                    <a href="{% url 'add_to_cart' advert.id %}"
-                                                       class="btn btn-sm btn-outline-success" title="Add to Cart">
-                                                        <i class="fas fa-shopping-cart">Add To Cart</i>
-                                                    </a>
-                                                </div>
-                                            {% else %}
-                                                <a href="{% url 'account_login' %}"
-                                                   class="btn btn-sm btn-outline-success">
-                                                    <i class="fas fa-shopping-cart">Add To Cart</i>
-                                                </a>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="alert alert-warning">No products found for your search.</div>
-                {% endif %}
-            </div>
-        </div>
+  <!-- Inline filter bar (replaces sidebar filter for search page) -->
+  <form method="get" action="{% url 'search' %}" class="search-filter-panel mb-4">
+    <input type="hidden" name="q" value="{{ query }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label">Min Price</label>
+        <input type="number" name="min_price" class="form-control form-control-sm"
+               placeholder="Min KSh" value="{{ request.GET.min_price }}">
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label">Max Price</label>
+        <input type="number" name="max_price" class="form-control form-control-sm"
+               placeholder="Max KSh" value="{{ request.GET.max_price }}">
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label">Location</label>
+        <input type="text" name="location" class="form-control form-control-sm"
+               placeholder="e.g. Nairobi" value="{{ request.GET.location }}">
+      </div>
+      <div class="col-12 col-md-auto">
+        <button type="submit" class="btn btn-juka-primary btn-sm w-100">Apply Filters</button>
+      </div>
     </div>
+  </form>
+
+  <!-- Results grid — same product card used on home page -->
+  {% if results %}
+  <div class="row g-2">
+    {% for advert in results %}
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+      {% include 'partials/product_card.html' with advert=advert %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="fas fa-search fa-3x text-muted mb-3 d-block"></i>
+    <p class="text-muted mb-1">No results found{% if query %} for "<strong>{{ query }}</strong>"{% endif %}.</p>
+    <p class="small text-muted">Try a different search term or browse by category.</p>
+    <a href="{% url 'home' %}" class="btn btn-juka-primary mt-2">Go to Home</a>
+  </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-4 mb-2" aria-label="Search result pages">
+    <ul class="pagination justify-content-center flex-wrap gap-1">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ Prev</a></li>
+      {% endif %}
+      {% for n in page_obj.paginator.page_range %}
+      {% if n == page_obj.number %}
+      <li class="page-item active"><span class="page-link" style="background:var(--brand);border-color:var(--brand);">{{ n }}</span></li>
+      {% elif n == 1 or n == page_obj.paginator.num_pages or n >= page_obj.number|add:"-2" and n <= page_obj.number|add:"2" %}
+      <li class="page-item"><a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ n }}">{{ n }}</a></li>
+      {% elif n == page_obj.number|add:"-3" or n == page_obj.number|add:"3" %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ page_obj.next_page_number }}">Next ›</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+</div>
 {% endblock %}

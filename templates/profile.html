@@ -1,83 +1,162 @@
 {% extends "base.html" %}
 {% load static %}
+{% block title %}My Profile – JUKA{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="col-12">
+<div class="row justify-content-center py-4">
+<div class="col-lg-9">
 
-    <!-- Profile Header -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body d-flex align-items-center">
-            {% if user.socialaccount_set.all %}
-                <img src="{{ user.socialaccount_set.first.get_avatar_url }}"
-                     class="rounded-circle me-3" width="80" height="80" alt="profile">
-            {% else %}
-                <i class="fas fa-user-circle fa-5x text-secondary me-3"></i>
-            {% endif %}
-            <div>
-                <h4 class="mb-0">{{ user.first_name }} {{ user.last_name }}</h4>
-                <p class="text-muted mb-0">{{ user.email }}</p>
-                <small class="text-muted">Member since {{ user.date_joined|date:"M Y" }}</small>
-            </div>
+  <!-- Header card -->
+  <div class="card mb-4" style="border:1px solid var(--border);border-radius:14px;">
+    <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+      {% if user.socialaccount_set.all %}
+        <img src="{{ user.socialaccount_set.first.get_avatar_url }}"
+             class="rounded-circle" width="72" height="72"
+             style="object-fit:cover;border:3px solid var(--brand);" alt="avatar">
+      {% else %}
+        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+             style="width:72px;height:72px;background:var(--brand);font-size:1.8rem;flex-shrink:0;">
+          {{ user.username|slice:":1"|upper }}
         </div>
+      {% endif %}
+      <div>
+        <h4 class="mb-0 fw-bold" style="font-family:'Sora',sans-serif;">
+          {{ user.get_full_name|default:user.username }}
+        </h4>
+        <p class="text-muted mb-0 small">{{ user.email }}</p>
+        <small class="text-muted">Member since {{ user.date_joined|date:"M Y" }}</small>
+        {% if user.is_seller %}
+        <span class="badge-verified ms-2"><i class="fas fa-check-circle"></i> Seller</span>
+        {% endif %}
+      </div>
+      {% if user.is_seller %}
+      <div class="ms-auto d-flex gap-2 flex-wrap">
+        <a href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}" class="btn btn-juka-outline btn-sm">
+          <i class="fas fa-store me-1"></i>My Shop
+        </a>
+        <a href="{% url 'subscription_plans' %}" class="btn btn-juka-amber btn-sm">
+          <i class="fas fa-crown me-1"></i>My Plan
+        </a>
+      </div>
+      {% else %}
+      <div class="ms-auto">
+        <a href="{% url 'setup_seller_profile' %}" class="btn btn-juka-primary btn-sm">
+          <i class="fas fa-plus-circle me-1"></i>Start Selling
+        </a>
+      </div>
+      {% endif %}
     </div>
+  </div>
 
-    <!-- My Shop -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-            <h5 class="mb-0"><i class="fas fa-store text-primary"></i> My Shop</h5>
+  <!-- Stats row (only for sellers) -->
+  {% if user.is_seller %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-value">{{ adverts.count }}</div>
+        <div class="stat-label">Listings</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-value">{{ adverts|length }}</div>
+        <div class="stat-label">Active</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{% url 'performance' seller_id=request.user.id %}" class="text-decoration-none">
+        <div class="stat-card text-center">
+          <div class="stat-value"><i class="fas fa-chart-line" style="color:var(--brand);font-size:1.4rem;"></i></div>
+          <div class="stat-label">Analytics</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{% url 'subscription_plans' %}" class="text-decoration-none">
+        <div class="stat-card text-center">
+          <div class="stat-value"><i class="fas fa-crown" style="color:var(--amber);font-size:1.4rem;"></i></div>
+          <div class="stat-label">Upgrade</div>
+        </div>
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- My Adverts -->
+  {% if adverts %}
+  <h5 class="fw-bold mb-3 section-heading">My Listings</h5>
+  <div class="row g-2 mb-4">
+    {% for advert in adverts %}
+    <div class="col-6 col-sm-4 col-md-3">
+      <div class="product-card">
+        <div class="card-img-wrapper">
+          <a href="{{ advert.get_absolute_url }}" class="card-img-link">
+            {% with advert.images.first as gf %}
+            <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}"
+                 class="card-img-top" alt="{{ advert.title }}" loading="lazy">
+            {% endwith %}
+          </a>
         </div>
         <div class="card-body">
-            {% if user.role == "seller" %}
-                <h6 class="fw-bold">{{ user.shop.name }}</h6>
-                <p>{{ user.shop.description }}</p>
-                <a href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}" class="btn btn-outline-primary btn-sm">
-                    View Shop
-                </a>
-            {% else %}
-                <p class="text-muted">You don’t have a shop yet.</p>
-                <a href="{% url 'setup_seller_profile' %}" class="btn btn-danger">
-                    <i class="fas fa-plus-circle"></i> Create Shop
-                </a>
-            {% endif %}
+          <a href="{{ advert.get_absolute_url }}" class="text-decoration-none">
+            <p class="card-title">{{ advert.title }}</p>
+            <p class="card-price">KSh {{ advert.price }}</p>
+          </a>
         </div>
+        <div class="card-footer d-flex justify-content-around">
+          <a href="{{ advert.get_absolute_url }}" class="action-btn">
+            <i class="fas fa-eye" style="color:var(--brand)"></i>
+            <span class="action-label">View</span>
+          </a>
+          <a href="{% url 'edit_advert' advert.pk %}" class="action-btn">
+            <i class="fas fa-edit" style="color:var(--amber)"></i>
+            <span class="action-label">Edit</span>
+          </a>
+        </div>
+      </div>
     </div>
+    {% endfor %}
+  </div>
+  {% elif user.is_seller %}
+  <div class="text-center py-4">
+    <i class="fas fa-store fa-3x text-muted mb-3 d-block"></i>
+    <p class="text-muted mb-3">No listings yet.</p>
+    <a href="{% url 'create_advert' %}" class="btn btn-juka-primary">
+      <i class="fas fa-plus-circle me-1"></i>Post Your First Advert
+    </a>
+  </div>
+  {% endif %}
 
-    <!-- My Adverts -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-            <h5 class="mb-0"><i class="fas fa-bullhorn text-warning"></i> My Adverts</h5>
+  <!-- Quick links -->
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a href="{% url 'saved_items' %}" class="text-decoration-none">
+        <div class="card p-3 text-center h-100" style="border:1px solid var(--border);border-radius:12px;">
+          <i class="fas fa-heart fa-2x mb-2" style="color:var(--brand)"></i>
+          <div class="fw-semibold small">Saved Items</div>
         </div>
-        <div class="card-body">
-            {% if adverts %}
-                <div class="row">
-                    {% for advert in adverts %}
-                        <div class="col-md-4 mb-3">
-                         <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
-                            <div class="card product-card h-100">
-                                <img src="{% if advert.image %}{{ advert.image.url }}{% elif advert.images.first %}{{ advert.images.first.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}" class="card-img-top" alt="{{ advert.title }}">
-                                <div class="card-body">
-                                    <h6 class="card-title">{{ advert.title }}</h6>
-                                    <p class="card-price">KSh {{ advert.price }}</p>
-                                    <a href="{% url 'product_detail' advert.id %}"
-                                       class="btn btn-sm btn-outline-primary">
-                                        View
-                                    </a>
-                                </div>
-                            </div>
-                         </a>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <p class="text-muted">No adverts yet.</p>
-                {% if user.role == "seller" %}
-                    <a href="{% url 'create_advert' %}" class="btn btn-danger btn-sm">
-                        <i class="fas fa-plus-circle"></i> Post an Advert
-                    </a>
-                {% endif %}
-            {% endif %}
-        </div>
+      </a>
     </div>
+    <div class="col-md-4">
+      <a href="{% url 'inbox' %}" class="text-decoration-none">
+        <div class="card p-3 text-center h-100" style="border:1px solid var(--border);border-radius:12px;">
+          <i class="fas fa-envelope fa-2x mb-2" style="color:var(--brand)"></i>
+          <div class="fw-semibold small">Messages</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'subscription_plans' %}" class="text-decoration-none">
+        <div class="card p-3 text-center h-100" style="border:1px solid var(--border);border-radius:12px;">
+          <i class="fas fa-crown fa-2x mb-2" style="color:var(--amber)"></i>
+          <div class="fw-semibold small">Seller Plans</div>
+        </div>
+      </a>
+    </div>
+  </div>
 
+</div>
+</div>
 </div>
 {% endblock %}

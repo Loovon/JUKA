@@ -3,487 +3,412 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}JUKA{% endblock %}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8471d">
+  <meta name="description" content="{% block meta_description %}JUKA – Kenya's artisan marketplace. Buy and sell hardware, farm supplies, crafts and more from verified local sellers.{% endblock %}">
+  <meta name="keywords" content="{% block meta_keywords %}marketplace, Kenya, JUKA, artisan, hardware, iron sheets, buy, sell{% endblock %}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
+  <!-- Open Graph -->
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:title" content="{% block og_title %}JUKA – Kenya's Artisan Marketplace{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Buy and sell anything on JUKA.{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}{% endblock %}">
+  <meta property="og:site_name" content="JUKA Marketplace">
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}JUKA – Kenya's Artisan Marketplace{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}Buy and sell on JUKA.{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}{% endblock %}">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'main.css' %}">
-    <link rel="preload" as="image" href="{% static 'slide1.jpeg' %}">
-    <link rel="preload" as="image" href="{% static 'slide2.jpeg' %}">
-    <link rel="preload" as="image" href="{% static 'slide3.jpeg' %}">
-    <link rel="preload" as="image" href="{% static 'slide4.jpeg' %}">
-    <link rel="preload" as="image" href="{% static 'slide5.jpeg' %}">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <title>{% block title %}JUKA – Kenya's Artisan Marketplace{% endblock %}</title>
 
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 
+  <!-- DNS prefetch for CDNs -->
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- JUKA CSS -->
+  <link rel="stylesheet" href="{% static 'main.css' %}">
+
+  <!-- Preload first 2 carousel images -->
+  <link rel="preload" as="image" href="{% static 'slide1.png' %}">
+  <link rel="preload" as="image" href="{% static 'slide2.png' %}">
+
+  <!-- PWA -->
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JUKA">
+
+  <!-- JSON-LD Organization -->
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"JUKA Marketplace",
+   "url":"{{ request.scheme }}://{{ request.get_host }}",
+   "logo":"{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}",
+   "description":"Kenya's artisan marketplace.","address":{"@type":"PostalAddress","addressCountry":"KE"}}
+  </script>
+  {% block json_ld %}{% endblock %}
 </head>
 <body>
 
-<!-- Navbar -->
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
-    <div class="container-fluid">
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav class="navbar navbar-expand-lg" role="navigation" aria-label="Main navigation">
+  <div class="container-fluid">
 
-        <!-- Logo -->
-        <a class="navbar-brand fw-bold text-primary d-flex align-items-center" href="{% url 'home' %}">
-            <img src="{% static 'logo.png' %}" alt="Logo" width="40" class="me-2"> JUKA
-        </a>
+    <a class="navbar-brand" href="{% url 'home' %}">
+      <img src="{% static 'logo.png' %}" alt="JUKA" width="36" height="36">
+      JUKA
+    </a>
 
-        <!-- Toggle button (mobile) -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#mainNav" aria-controls="mainNav"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-        <!-- Navbar Content -->
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div class="collapse navbar-collapse" id="mainNav">
 
-            <!-- Left icons -->
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 d-flex align-items-center">
-                <li class="nav-item mx-2">
-                    <a class="nav-link" href="{% url 'home' %}" title="Home">
-                        <i class="fas fa-home fa-lg"></i>
-                    </a>
-                </li>
-                <li class="nav-item mx-2">
-                    {% if user.is_authenticated %}
-                    <a class="nav-link" href="{% url 'notifications' %}" title="Notifications">
-                        <i class="fas fa-bell fa-lg"></i>
-                        <span class="badge bg-danger rounded-circle notif-badge notif-badge-bell"
-                              style="display: {% if unread_notifications > 0 %}inline{% else %}none{% endif %}">
-                            {{ unread_notifications }}
-                        </span>
-                    </a>
-                    {% else %}
-                    <a class="nav-link require-login"
-                       href="{% url 'notifications' %}"
-                       data-bs-toggle="modal"
-                       data-bs-target="#loginModal"
-                       title="Notifications">
-                        <i class="fas fa-bell fa-lg"></i>
-                    </a>
-                    {% endif %}
-                </li>
+      <!-- Left icons -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-center">
+        <li class="nav-item mx-1">
+          <a class="nav-link" href="{% url 'home' %}" title="Home"><i class="fas fa-home fa-lg"></i></a>
+        </li>
+        <li class="nav-item mx-1 position-relative">
+          {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'notifications' %}" title="Notifications">
+            <i class="fas fa-bell fa-lg"></i>
+            {% if unread_notifications > 0 %}<span class="badge rounded-pill notif-badge">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          {% else %}
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" title="Notifications">
+            <i class="fas fa-bell fa-lg"></i>
+          </a>
+          {% endif %}
+        </li>
+        <li class="nav-item mx-1">
+          {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'saved_items' %}" title="Saved"><i class="fas fa-heart fa-lg"></i></a>
+          {% else %}
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" title="Saved">
+            <i class="fas fa-heart fa-lg"></i>
+          </a>
+          {% endif %}
+        </li>
+        <li class="nav-item mx-1 position-relative">
+          {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'inbox' %}" title="Messages">
+            <i class="fas fa-envelope fa-lg"></i>
+            {% if unread_messages > 0 %}<span class="badge rounded-pill notif-badge">{{ unread_messages }}</span>{% endif %}
+          </a>
+          {% else %}
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" title="Messages">
+            <i class="fas fa-envelope fa-lg"></i>
+          </a>
+          {% endif %}
+        </li>
+      </ul>
 
-                <li class="nav-item mx-2">
-                    {% if user.is_authenticated %}
-                    <a class="nav-link" href="{% url 'saved_items' %}" title="Saved Items">
-                        <i class="fas fa-heart fa-lg"></i>
-                    </a>
-                    {% else %}
-                    <a class="nav-link require-login"
-                       href="{% url 'saved_items' %}"
-                       data-bs-toggle="modal"
-                       data-bs-target="#loginModal"
-                       title="Saved Items">
-                        <i class="fas fa-heart fa-lg"></i>
-                    </a>
-                    {% endif %}
-                </li>
+      <!-- Search -->
+      <form class="d-flex mx-auto navbar-search-form" method="get" action="{% url 'search' %}" role="search">
+        <input class="form-control me-0" type="search" name="q"
+               value="{{ request.GET.q }}" placeholder="Search products…" aria-label="Search">
+        <button class="btn btn-primary" type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+      </form>
 
-                <li class="nav-item mx-2">
-                    {% if user.is_authenticated %}
-                    <a class="nav-link" href="{% url 'inbox' %}" title="Messages">
-                        <i class="fas fa-envelope fa-lg"></i>
-                        <span class="badge bg-danger rounded-circle notif-badge notif-badge-msg"
-                              style="display: none;">0</span>
-                    </a>
-                    {% else %}
-                    <a class="nav-link require-login"
-                       href="{% url 'inbox' %}"
-                       data-bs-toggle="modal"
-                       data-bs-target="#loginModal"
-                       title="Messages">
-                        <i class="fas fa-envelope fa-lg"></i>
-                    </a>
-                    {% endif %}
-                </li>
+      <!-- Right: Profile + Sell -->
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item dropdown">
+          {% if user.is_authenticated %}
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+             role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                 class="rounded-circle" width="30" height="30" alt="Profile"
+                 style="border:2px solid var(--brand);object-fit:cover;">
+            <span class="d-none d-lg-inline" style="font-size:.88rem;font-weight:600;color:var(--text);">
+              {{ user.first_name|default:user.username }}
+            </span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li class="px-3 py-2 border-bottom">
+              <small class="text-muted d-block">Signed in as</small>
+              <strong style="font-size:.9rem;">{{ user.username }}</strong>
+              {% if user.is_seller %}<span class="badge-verified ms-1"><i class="fas fa-check-circle"></i> Seller</span>{% endif %}
+            </li>
+            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user me-2 text-muted fa-sm"></i>My Profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'my_orders' %}"><i class="fas fa-box me-2 text-muted fa-sm"></i>My Orders</a></li>
+            {% if user.is_seller %}
+            <li><a class="dropdown-item" href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}"><i class="fas fa-store me-2 text-muted fa-sm"></i>My Shop</a></li>
+            <li><a class="dropdown-item" href="{% url 'my_adverts' %}"><i class="fas fa-list me-2 text-muted fa-sm"></i>My Adverts</a></li>
+            <li><a class="dropdown-item" href="{% url 'feedback' %}"><i class="fas fa-star me-2 text-muted fa-sm"></i>Feedback</a></li>
+            <li><a class="dropdown-item" href="{% url 'performance' seller_id=request.user.id %}"><i class="fas fa-chart-line me-2 text-muted fa-sm"></i>Analytics</a></li>
+            <li><a class="dropdown-item" href="{% url 'settings' %}"><i class="fas fa-cog me-2 text-muted fa-sm"></i>Settings</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                <i class="fas fa-sign-out-alt me-2"></i>Sign Out
+              </button>
+            </li>
+          </ul>
+          {% else %}
+          <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">
+            <i class="fas fa-user me-1"></i>Login
+          </button>
+          {% endif %}
+        </li>
 
-            </ul>
-
-            <!-- Search bar -->
-            <form class="d-flex mx-auto w-50" method="get" action="{% url 'search' %}">
-                <input class="form-control me-2" type="search" placeholder="Search products..." aria-label="Search">
-                <button class="btn btn-primary" type="submit">
-                    <i class="fas fa-search"></i>
-                </button>
-            </form>
-
-            <!-- Profile + Sell -->
-            <ul class="navbar-nav ms-auto d-flex align-items-center">
-
-                <!-- Profile Dropdown -->
-                <li class="nav-item dropdown d-flex align-items-center">
-                    {% if user.is_authenticated %}
-                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
-                       data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                             class="rounded-circle me-2" width="32" height="32" alt="profile">
-                        <span>{{ user.first_name }}</span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{% url 'profile' %}">My Profile</a></li>
-                        {% if user.is_seller %}
-                        <li>
-                            <a class="dropdown-item" href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}">My
-                                Shop</a>
-                        </li>
-                        <li><a class="dropdown-item" href="{% url 'my_adverts' %}">My Adverts</a></li>
-                        <li><a class="dropdown-item" href="{% url 'feedback' %}">Feedback</a></li>
-                        <li><a class="dropdown-item" href="{% url 'performance' seller_id=request.user.id %}">Performance</a>
-                        </li>
-                        <li><a class="dropdown-item" href="{% url 'settings' %}">Settings</a></li>
-                        {% endif %}
-
-
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li>
-                            <button class="btn btn-link" data-bs-toggle="modal" data-bs-target="#logoutModal">
-                                Logout
-                            </button>
-                        </li>
-                    </ul>
-                    {% else %}
-                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
-                        Login
-                    </button>
-                    {% endif %}
-                </li>
-
-                <!-- Sell Button -->
-                <li class="nav-item ms-3">
-                    {% if user.is_authenticated %}
-                    {% if user.sellerprofile %}
-                    <!-- User is a seller: go to create advert -->
-                    <a href="{% url 'create_advert' %}" class="btn btn-danger">
-                        <i class="fas fa-plus-circle"></i> Sell
-                    </a>
-                    {% else %}
-                    <!-- User logged in but not a seller: go to seller setup -->
-                    <a href="{% url 'setup_seller_profile' %}" class="btn btn-danger">
-                        <i class="fas fa-plus-circle"></i> Sell
-                    </a>
-                    {% endif %}
-                    {% else %}
-                    <!-- Guest: open login modal -->
-                    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#loginModal">
-                        <i class="fas fa-plus-circle"></i> Sell
-                    </button>
-                    {% endif %}
-                </li>
-            </ul>
-        </div>
+        <li class="nav-item ms-2">
+          {% if user.is_authenticated %}
+            {% if user.sellerprofile %}
+            <a href="{% url 'create_advert' %}" class="btn btn-danger btn-sm fw-bold">
+              <i class="fas fa-plus-circle me-1"></i>Sell
+            </a>
+            {% else %}
+            <a href="{% url 'setup_seller_profile' %}" class="btn btn-danger btn-sm fw-bold">
+              <i class="fas fa-plus-circle me-1"></i>Sell
+            </a>
+            {% endif %}
+          {% else %}
+          <button class="btn btn-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#loginModal">
+            <i class="fas fa-plus-circle me-1"></i>Sell
+          </button>
+          {% endif %}
+        </li>
+      </ul>
     </div>
+  </div>
 </nav>
 
-
-<div class="modal fade" id="loginModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Login </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body text-center">
-                <a href="{% url 'account_login' %}?next="
-                   id="login-next-link" class="btn btn-primary w-100 mb-2">
-                    <i class="fas fa-user"></i> Login with Username & Password
-                </a>
-                <a href="{% provider_login_url 'google' %}?next="
-                   id="google-login-next" class="btn btn-danger w-100">
-                    <i class="fab fa-google"></i> Continue with Google
-                </a>
-                <p class="mt-3 small">Don't have an account?
-                    <a href="{% url 'account_signup' %}">Register here</a>
-                </p>
-            </div>
-        </div>
+<!-- ═══════════ LOGIN MODAL ═══════════ -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="loginModalLabel"><i class="fas fa-lock me-2"></i>Sign in to JUKA</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <p class="text-muted small mb-4">Save listings, chat with sellers, and join the community.</p>
+        <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-juka-primary w-100 mb-3">
+          <i class="fas fa-user me-2"></i>Login with Usrename and Password
+        </a>
+        <a href="{% provider_login_url 'google' %}?next={{ request.path }}" class="btn btn-outline-danger w-100 mb-3">
+          <i class="fab fa-google me-2"></i>Continue with Google
+        </a>
+        <p class="small text-muted mb-0">New here? <a href="{% url 'account_signup' %}" style="color:var(--brand);font-weight:600;">Create an account</a></p>
+      </div>
     </div>
-</div>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const next = sessionStorage.getItem("login_next") || "/";
-        const loginLink = document.getElementById("login-next-link");
-        const googleLink = document.getElementById("google-login-next");
-
-        if (loginLink) loginLink.href += encodeURIComponent(next);
-        if (googleLink) googleLink.href += encodeURIComponent(next);
-    });
-</script>
-
-<!-- Logout Confirmation Modal -->
-<div class="modal fade" id="logoutModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirm Logout</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                Are you sure you want to log out?
-            </div>
-            <div class="modal-footer">
-                <form method="post" action="{% url 'account_logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Yes, Logout</button>
-                </form>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            </div>
-        </div>
-    </div>
+  </div>
 </div>
 
-<div class="{% if show_sidebar %}layout-with-sidebar{% else %}layout-fullwidth{% endif %}">
-    {% if show_sidebar %}
-    <!-- Sidebar -->
-    {% if request.resolver_match.url_name == "my_shop" and request.user == shop.seller %}
-    <div class="category-sidebar">
-        <h5 class="category-sidebar-title">My Shop</h5>
-        <ul class="category-sidebar-list">
-            <li><a href="{% url 'create_advert' %}">➕ New Advert</a></li>
-            <li><a href="{% url 'my_adverts' %}">📋 My Adverts</a></li>
-            <li><a href="{% url 'feedback' %}">⭐ Reviews</a></li>
-            <li><a href="{% url 'performance' seller_id=request.user.id %}">📊 Analytics</a></li>
-            <li><a href="{% url 'upload_shop_images' shop.id %}">🖼 Shop Photos</a></li>
-            <li><a href="{% url 'settings' %}">⚙️ Settings</a></li>
-        </ul>
-    </div>
-
-
-    {% elif request.resolver_match.url_name == "product_detail" %}
-    <h5 class="mb-3">Filter Products</h5>
-    <form method="get" action="">
-        <label class="form-label">Price Range</label>
-        <input type="number" name="min_price" class="form-control mb-2" placeholder="Min">
-        <input type="number" name="max_price" class="form-control mb-2" placeholder="Max">
-        <button class="btn btn-danger w-100">Apply</button>
-    </form>
-    {% elif request.resolver_match.url_name == "my_adverts" %}
-    <div class="category-sidebar">
-        <h5 class="category-sidebar-title">Manage Adverts</h5>
-        <ul class="category-sidebar-list">
-            <li>
-                <a href="{% url 'create_advert' %}"
-                   class="{% if request.resolver_match.url_name == 'create_advert' %}active{% endif %}">
-                    ➕ New Advert
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'my_adverts' %}"
-                   class="{% if not status %}active{% endif %}">
-                    📋 All
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'my_adverts' %}?status=active"
-                   class="{% if status == 'active' %}active{% endif %}">
-                    ✅ Active
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'my_adverts' %}?status=draft"
-                   class="{% if status == 'draft' %}active{% endif %}">
-                    📝 Drafts
-                </a>
-            </li>
-        </ul>
-    </div>
-    {% else %}
-    {% if request.resolver_match.url_name == "home" %}
-    <div class="category-sidebar">
-        <h5 class="category-sidebar-title">Categories</h5>
-
-        <ul class="category-sidebar-list">
-            {% for category in categories %}
-            {% if not category.parent %}
-            <li class="parent-category">
-
-                <div class="parent-toggle" onclick="toggleCategory('cat-{{ category.id }}')">
-                    {{ category.name }}
-                </div>
-
-                <ul id="cat-{{ category.id }}" class="subcategory-list">
-                    {% for sub in category.children.all %}
-                    <li>
-                        <a href="{% url 'product_list_by_category' sub.slug %}">
-                            {{ sub.name }}
-                        </a>
-                    </li>
-                    {% endfor %}
-                </ul>
-
-            </li>
-            {% endif %}
-            {% endfor %}
-        </ul>
-    </div>
-    {% else %}
-    <div class="category-sidebar">
-        <h5 class="category-sidebar-title">Filter Products</h5>
-        <form method="get" action="">
-            <!-- Price Range -->
-            <label class="form-label">Price Range</label>
-            <input type="number" name="min_price" class="form-control mb-2" placeholder="Min">
-            <input type="number" name="max_price" class="form-control mb-2" placeholder="Max">
-
-            {% if sizes %}
-            <label class="form-label">Size</label>
-            <select name="size" class="form-control mb-2">
-                <option value="">--Any--</option>
-                {% for s in sizes %}
-                <option value="{{ s }}">{{ s }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-
-            {% if colors %}
-            <label class="form-label">Color</label>
-            <select name="color" class="form-control mb-2">
-                <option value="">--Any--</option>
-                {% for c in colors %}
-                <option value="{{ c }}">{{ c }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-
-            {% if thicknesses %}
-            <label class="form-label">Thickness</label>
-            <select name="thickness" class="form-control mb-2">
-                <option value="">--Any--</option>
-                {% for t in thicknesses %}
-                <option value="{{ t }}">{{ t }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-
-            {% if types %}
-            <label class="form-label">Type</label>
-            <select name="type" class="form-control mb-2">
-                <option value="">--Any--</option>
-                {% for t in types %}
-                <option value="{{ t }}">{{ t }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-
-            {% if weights %}
-            <label class="form-label">Weight</label>
-            <select name="weight" class="form-control mb-2">
-                <option value="">--Any--</option>
-                {% for w in weights %}
-                <option value="{{ w }}">{{ w }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-
-            {% if shapes %}
-            <label class="form-label">Shape</label>
-            <select name="shape" class="form-control mb-2">
-                <option value="">--Any--</option>
-                {% for s in shapes %}
-                <option value="{{ s }}">{{ s }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-
-            <button class="btn btn-danger w-100">Apply</button>
+<!-- ═══════════ LOGOUT MODAL ═══════════ -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:340px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Sign Out</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <i class="fas fa-sign-out-alt fa-2x text-muted mb-3 d-block"></i>
+        <p class="mb-0">Are you sure you want to sign out?</p>
+      </div>
+      <div class="modal-footer justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Yes, Sign Out</button>
         </form>
+      </div>
     </div>
-    {% endif %}
-    {% endif %}
-    {% endif %}
-
-    <div class="main-content container">
-        {% if messages %}
-        <div class="mt-3">
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
-        <div class="row">
-            {% block content %}{% endblock %}
-        </div>
-    </div>
+  </div>
 </div>
 
+<!-- ═══════════ LAYOUT ═══════════ -->
+<div class="{% if show_sidebar %}layout-with-sidebar{% else %}layout-fullwidth{% endif %}">
 
-<!-- Bootstrap JS Bundle (with Popper) -->
+  {% if show_sidebar %}
+  <aside class="category-sidebar" aria-label="Navigation">
+
+    {% with url_name=request.resolver_match.url_name %}
+
+    {% if url_name == "my_shop" and user.is_authenticated and user.is_seller %}
+    <p class="category-sidebar-title">My Shop</p>
+    <ul class="category-sidebar-list">
+      <li><a href="{% url 'create_advert' %}"><i class="fas fa-plus-circle me-2"></i>New Advert</a></li>
+      <li><a href="{% url 'my_adverts' %}"><i class="fas fa-list me-2"></i>My Adverts</a></li>
+      <li><a href="{% url 'feedback' %}"><i class="fas fa-star me-2"></i>Reviews</a></li>
+      <li><a href="{% url 'performance' seller_id=request.user.id %}"><i class="fas fa-chart-line me-2"></i>Analytics</a></li>
+      <li><a href="{% url 'settings' %}"><i class="fas fa-cog me-2"></i>Settings</a></li>
+    </ul>
+
+    {% elif url_name == "my_adverts" %}
+    <p class="category-sidebar-title">Manage Adverts</p>
+    <ul class="category-sidebar-list">
+      <li><a href="{% url 'create_advert' %}"><i class="fas fa-plus-circle me-2"></i>New Advert</a></li>
+      <li><a href="{% url 'my_adverts' %}" {% if not request.GET.status %}class="active"{% endif %}><i class="fas fa-th-list me-2"></i>All</a></li>
+      <li><a href="{% url 'my_adverts' %}?status=active" {% if request.GET.status == 'active' %}class="active"{% endif %}><i class="fas fa-check-circle me-2" style="color:var(--green)"></i>Active</a></li>
+      <li><a href="{% url 'my_adverts' %}?status=draft" {% if request.GET.status == 'draft' %}class="active"{% endif %}><i class="fas fa-file-alt me-2 text-muted"></i>Drafts</a></li>
+    </ul>
+
+    {% elif url_name == "home" or url_name == "index" or url_name == "product_list" or url_name == "product_list_by_category" or url_name == "search" %}
+    <p class="category-sidebar-title">Categories</p>
+    <ul class="category-sidebar-list">
+      {% for category in categories %}
+      {% if not category.parent %}
+      <li class="parent-category">
+        <div class="parent-toggle" onclick="toggleCategory('cat-{{ category.id }}')">
+          <i class="fas fa-chevron-right" id="icon-cat-{{ category.id }}" style="font-size:.6rem;transition:transform .2s;flex-shrink:0;"></i>
+          {{ category.name }}
+        </div>
+        <ul id="cat-{{ category.id }}" class="subcategory-list">
+          {% for sub in category.children.all %}
+          <li><a href="{% url 'product_list_by_category' sub.slug %}">{{ sub.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+
+    {% else %}
+    <p class="category-sidebar-title">Filter</p>
+    <form method="get" action="">
+      <label class="form-label small mb-1">Price Range (KSh)</label>
+      <div class="d-flex gap-1 mb-2">
+        <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min" value="{{ request.GET.min_price }}">
+        <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Max" value="{{ request.GET.max_price }}">
+      </div>
+      {% if sizes %}
+      <label class="form-label small mb-1">Size</label>
+      <select name="size" class="form-control form-control-sm mb-2">
+        <option value="">Any</option>
+        {% for s in sizes %}<option value="{{ s }}" {% if request.GET.size == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      {% if colors %}
+      <label class="form-label small mb-1">Color</label>
+      <select name="color" class="form-control form-control-sm mb-2">
+        <option value="">Any</option>
+        {% for c in colors %}<option value="{{ c }}" {% if request.GET.color == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      {% if types %}
+      <label class="form-label small mb-1">Type</label>
+      <select name="type" class="form-control form-control-sm mb-2">
+        <option value="">Any</option>
+        {% for t in types %}<option value="{{ t }}" {% if request.GET.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <button class="btn btn-juka-primary btn-sm w-100 mt-1">Apply</button>
+    </form>
+    {% endif %}
+
+    {% endwith %}
+  </aside>
+  {% endif %}
+
+  <main class="main-content container-fluid" id="main-content">
+    {% if messages %}
+    <div class="mt-3">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="row">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+
+<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{% static 'main.js' %}"></script>
+
+<!-- Unread count polling -->
 {% if user.is_authenticated %}
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-        function updateUnreadCounts() {
-            fetch("{% url 'get_unread_counts' %}", {
-                headers: { "X-Requested-With": "XMLHttpRequest" }
-            })
-            .then(response => response.json())
-            .then(data => {
-                const msgBadge = document.querySelector('.notif-badge-msg');
-                const notifBadge = document.querySelector('.notif-badge-bell');
-
-                // 🔔 Notifications
-                if (notifBadge) {
-                    if (data.unread_notifications > 0) {
-                        notifBadge.textContent = data.unread_notifications;
-                        notifBadge.style.display = 'inline-block';
-                    } else {
-                        notifBadge.style.display = 'none';
-                    }
-                }
-
-                // 💬 Messages
-                if (msgBadge) {
-                    if (data.unread_messages > 0) {
-                        msgBadge.textContent = data.unread_messages;
-                        msgBadge.style.display = 'inline-block';
-                    } else {
-                        msgBadge.style.display = 'none';
-                    }
-                }
-            })
-            .catch(error => console.error("Error fetching unread counts:", error));
-        }
-
-        // initial load + refresh every 5 seconds
-        updateUnreadCounts();
-        setInterval(updateUnreadCounts, 5000);
-    });
+(function(){
+  function poll(){
+    fetch("{% url 'get_unread_counts' %}",{headers:{"X-Requested-With":"XMLHttpRequest"}})
+    .then(r=>r.json()).then(d=>{
+      document.querySelectorAll('.notif-badge-bell').forEach(el=>{
+        el.textContent=d.unread_notifications;
+        el.style.display=d.unread_notifications>0?'inline-block':'none';
+      });
+    }).catch(()=>{});
+  }
+  poll(); setInterval(poll,10000);
+})();
 </script>
 {% endif %}
+
+<!-- Category accordion -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".require-login").forEach(link => {
-            link.addEventListener("click", function () {
-                const nextUrl = this.getAttribute("href");
-                sessionStorage.setItem("login_next", nextUrl);
-            });
-        });
-    });
-</script>
-<script>
-function toggleCategory(id) {
-    const el = document.getElementById(id);
-    if (el.style.display === "block") {
-        el.style.display = "none";
-    } else {
-        el.style.display = "block";
-    }
+function toggleCategory(id){
+  const el=document.getElementById(id);
+  const ic=document.getElementById('icon-'+id);
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  if(ic) ic.style.transform=open?'rotate(0deg)':'rotate(90deg)';
 }
 </script>
 
+<!-- Cookie Consent -->
+<div id="cookieConsent" class="fixed-bottom p-3 shadow-lg" style="display:none;z-index:9999;border-top:3px solid var(--brand,#e8471d);background:#3d1c00;">
+  <div class="container-fluid">
+    <div class="row align-items-center g-2">
+      <div class="col-md-8">
+        <p class="mb-0 small text-white">
+          <strong><i class="fas fa-shield-alt me-1" style="color:var(--amber,#f5a623)"></i>Privacy & Cookies:</strong>
+          We use cookies to improve your experience.
+          <a href="{% url 'privacy_policy' %}" style="color:var(--amber,#f5a623)">Learn more</a>
+        </p>
+      </div>
+      <div class="col-md-4 d-flex gap-2 justify-content-md-end flex-wrap">
+        <button id="rejectCookies" class="btn btn-sm btn-outline-light">Reject</button>
+        <button id="acceptCookies" class="btn btn-sm fw-bold" style="background:#f5a623;color:#3d1c00;">Accept All</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const K='juka_cc';
+  function get(){try{const m=document.cookie.split(';').find(c=>c.trim().startsWith(K+'='));return m?JSON.parse(decodeURIComponent(m.split('=')[1])):null;}catch{return null;}}
+  function set(v){const e=new Date();e.setFullYear(e.getFullYear()+1);document.cookie=K+'='+encodeURIComponent(JSON.stringify(v))+';expires='+e.toUTCString()+';path=/;SameSite=Lax';document.getElementById('cookieConsent').style.display='none';}
+  if(!get()) document.getElementById('cookieConsent').style.display='block';
+  document.getElementById('acceptCookies')?.addEventListener('click',()=>set({e:1,a:1,m:1}));
+  document.getElementById('rejectCookies')?.addEventListener('click',()=>set({e:1,a:0,m:0}));
+})();
+</script>
+
+{% block extra_scripts %}{% endblock %}
+
+<!-- PWA Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/static/sw.js')
+      .catch(() => {}); // Fail silently
+  });
+}
+</script>
 </body>
 </html>

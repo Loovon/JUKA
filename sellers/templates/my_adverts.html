@@ -42,7 +42,7 @@
 
         <!-- Actions -->
         <td>
-            <a href="{% url 'product_detail' advert.pk %}" class="btn btn-sm btn-outline-info">👁 View</a>
+            <a href="{{ advert.get_absolute_url }}" class="btn btn-sm btn-outline-info">👁 View</a>
             <a href="{% url 'edit_advert' advert.pk %}" class="btn btn-sm btn-outline-primary">✏ Edit</a>
             {% if advert.active %}
             <a href="{% url 'toggle_advert_status' advert.pk %}" class="btn btn-sm btn-warning">📥 Draft</a>

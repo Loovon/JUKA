@@ -1,398 +1,758 @@
-{% extends "base.html" %}
-{% block title %}{{ advert.title }}{% endblock %}
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ advert.title }} – JUKA{% endblock %}
+{% block meta_description %}{{ advert.description|truncatewords:25 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ advert.title }} – KSh {{ advert.price }}{% endblock %}
+{% block og_description %}{{ advert.description|truncatewords:20 }}{% endblock %}
+{% block og_image %}{% if advert.image %}{{ request.scheme }}://{{ request.get_host }}{{ advert.image.url }}{% endif %}{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"Product",
+  "name":"{{ advert.title|escapejs }}",
+  "description":"{{ advert.description|truncatewords:30|escapejs }}",
+  "offers":{"@type":"Offer","priceCurrency":"KES","price":"{{ advert.price }}","availability":"https://schema.org/InStock"},
+  "seller":{"@type":"Organization","name":"{{ advert.seller.shop.shop_name|escapejs }}"}
+}
+</script>
+{% endblock %}
+
 {% block content %}
+<div class="col-12">
 
-<div class="product-hero position-relative text-center mb-5">
+<!-- ── Breadcrumb ── -->
+<nav aria-label="breadcrumb" class="mt-2 mb-0">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color:var(--brand)">Home</a></li>
+    {% if advert.parent_category %}
+    <li class="breadcrumb-item"><a href="{% url 'product_list_by_category' advert.parent_category.slug %}" style="color:var(--brand)">{{ advert.parent_category.name }}</a></li>
+    {% endif %}
+    {% if advert.subcategory %}
+    <li class="breadcrumb-item"><a href="{% url 'product_list_by_category' advert.subcategory.slug %}" style="color:var(--brand)">{{ advert.subcategory.name }}</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active text-truncate" style="max-width:200px">{{ advert.title }}</li>
+  </ol>
+</nav>
 
-    <!-- Carousel -->
-    <div id="productCarousel" class="carousel slide" data-bs-ride="false">
-        <div class="carousel-inner">
+<!-- ══════════════ HERO IMAGE + OVERLAY (full-width) ══════════════ -->
+<div class="product-hero position-relative text-center mb-4" style="background:#f8f5f1;">
 
-            {% if advert.image %}
-            <div class="carousel-item active" data-variant-id="" data-price="{{ advert.price }}">
-                <img src="{{ advert.image.url }}" class="img-fluid w-100" alt="{{ advert.title }}"
-                     style="max-height:450px;object-fit:contain;background:#f8f9fa;">
-            </div>
-            {% endif %}
+  <!-- Carousel -->
+  <div id="productCarousel" class="carousel slide" data-bs-ride="false">
+    <div class="carousel-inner">
 
-            {% for img in advert.images.all %}
-            <div class="carousel-item {% if forloop.first and not advert.image %}active{% endif %}"
-                 data-variant-id="" data-price="{{ advert.price }}">
-                <img src="{{ img.image.url }}" class="img-fluid w-100"
-                     alt="{{ img.alt_text|default:advert.title }}"
-                     style="max-height:450px;object-fit:contain;background:#f8f9fa;">
-            </div>
-            {% endfor %}
+      {% if advert.image %}
+      <div class="carousel-item active" data-variant-id="" data-price="{{ advert.price }}">
+        <img src="{{ advert.image.url }}" class="d-block w-100" alt="{{ advert.title }}"
+             loading="eager" style="height:520px;object-fit:contain;background:#f8f5f1;">
+      </div>
+      {% endif %}
 
-            {% for variant in variants %}
-            {% if variant.image %}
-            <div class="carousel-item" data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}">
-                <img src="{{ variant.image.url }}" class="img-fluid w-100"
-                     alt="{{ advert.title }} - {{ variant.size }} {{ variant.color }}"
-                     style="max-height:450px;object-fit:contain;background:#f8f9fa;">
-            </div>
-            {% endif %}
-            {% for vimg in variant.images.all %}
-            <div class="carousel-item" data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}">
-                <img src="{{ vimg.image.url }}" class="img-fluid w-100"
-                     alt="{{ advert.title }} variant"
-                     style="max-height:450px;object-fit:contain;background:#f8f9fa;">
-            </div>
-            {% endfor %}
-            {% endfor %}
+      {% for img in advert.images.all %}
+      <div class="carousel-item {% if forloop.first and not advert.image %}active{% endif %}"
+           data-variant-id="" data-price="{{ advert.price }}">
+        <img src="{{ img.image.url }}" class="d-block w-100"
+             alt="{{ img.alt_text|default:advert.title }}" loading="lazy"
+             style="height:520px;object-fit:contain;background:#f8f5f1;">
+      </div>
+      {% endfor %}
 
-        </div>
+      {% if not advert.image and not advert.images.exists %}
+      <div class="carousel-item active" data-variant-id="" data-price="{{ advert.price }}">
+        <img src="https://placehold.co/900x520?text=No+Image" class="d-block w-100"
+             alt="No image" style="height:520px;object-fit:contain;">
+      </div>
+      {% endif %}
 
-        <!-- Thumbnail strip -->
-        <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap px-2" id="thumb-strip">
-            {% if advert.image %}
-            <img src="{{ advert.image.url }}" data-index="0"
-                 class="thumb-btn border rounded active-thumb"
-                 style="width:55px;height:45px;object-fit:cover;cursor:pointer;border-width:2px!important;">
-            {% endif %}
-            {% for img in advert.images.all %}
-            <img src="{{ img.image.url }}"
-                 data-index="{% if advert.image %}{{ forloop.counter }}{% else %}{{ forloop.counter0 }}{% endif %}"
-                 class="thumb-btn border rounded"
-                 style="width:55px;height:45px;object-fit:cover;cursor:pointer;opacity:0.55;">
-            {% endfor %}
-            {% for variant in variants %}
-            {% if variant.image %}
-            <img src="{{ variant.image.url }}"
-                 data-index="{{ forloop.counter|add:advert.images.count|add:1 }}"
-                 data-variant-id="{{ variant.id }}"
-                 class="thumb-btn border rounded"
-                 style="width:55px;height:45px;object-fit:cover;cursor:pointer;opacity:0.55;">
-            {% endif %}
-            {% endfor %}
-        </div>
+      {% for variant in variants %}
+      {% if variant.image %}
+      <div class="carousel-item" data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}">
+        <img src="{{ variant.image.url }}" class="d-block w-100"
+             alt="{{ advert.title }} – {{ variant.size }} {{ variant.color }}" loading="lazy"
+             style="height:520px;object-fit:contain;background:#f8f5f1;">
+      </div>
+      {% endif %}
+      {% for vi in variant.images.all %}
+      <div class="carousel-item" data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}">
+        <img src="{{ vi.image.url }}" class="d-block w-100" alt="Variant" loading="lazy"
+             style="height:520px;object-fit:contain;background:#f8f5f1;">
+      </div>
+      {% endfor %}
+      {% endfor %}
 
-        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon bg-dark rounded-circle p-2"></span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon bg-dark rounded-circle p-2"></span>
-        </button>
     </div>
 
-    <!-- Title / Price overlay -->
-    <div class="hero-overlay position-absolute bottom-0 start-50 translate-middle-x
-                text-white bg-dark bg-opacity-75 p-3 rounded-top w-100">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h3 class="fw-bold mb-1">{{ advert.title }}</h3>
-                <h4 id="advert-price" class="text-warning mb-0">KSh {{ advert.price }}</h4>
-            </div>
-            <div class="d-flex gap-2">
-                {% if user.is_authenticated %}
-                    {% if advert.id in user_saved_ids %}
-                    <a href="{% url 'save_item' advert.id %}" class="btn btn-sm btn-outline-danger">
-                        <i class="fas fa-heart text-danger"></i>
-                    </a>
-                    {% else %}
-                    <a href="{% url 'save_item' advert.id %}" class="btn btn-sm btn-outline-danger">
-                        <i class="far fa-heart"></i>
-                    </a>
-                    {% endif %}
-                {% else %}
-                <a href="#" class="btn btn-sm btn-outline-danger"
-                   data-bs-toggle="modal" data-bs-target="#loginModal">
-                    <i class="far fa-heart"></i>
-                </a>
-                {% endif %}
-            </div>
-        </div>
+    <!-- Thumbnail strip -->
+    <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap px-2" id="thumb-strip">
+      {% if advert.image %}
+      <img src="{{ advert.image.url }}" data-index="0"
+           class="thumb-btn border border-2 rounded"
+           style="width:55px;height:44px;object-fit:cover;cursor:pointer;border-color:var(--brand)!important;">
+      {% endif %}
+      {% for img in advert.images.all %}
+      <img src="{{ img.image.url }}"
+           data-index="{% if advert.image %}{{ forloop.counter }}{% else %}{{ forloop.counter0 }}{% endif %}"
+           class="thumb-btn border rounded"
+           style="width:55px;height:44px;object-fit:cover;cursor:pointer;opacity:.55;">
+      {% endfor %}
+      {% for variant in variants %}{% if variant.image %}
+      <img src="{{ variant.image.url }}"
+           data-index="{{ forloop.counter|add:advert.images.count|add:1 }}"
+           data-variant-id="{{ variant.id }}"
+           class="thumb-btn border rounded"
+           style="width:55px;height:44px;object-fit:cover;cursor:pointer;opacity:.55;">
+      {% endif %}{% endfor %}
     </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon bg-dark rounded-circle p-2"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon bg-dark rounded-circle p-2"></span>
+    </button>
+  </div><!-- /carousel -->
+
+  <!-- Hero overlay: title + price + actions -->
+  <div class="position-absolute bottom-0 start-0 end-0 text-white px-3 py-3"
+       style="background:linear-gradient(to top,rgba(26,10,0,.88) 0%,rgba(26,10,0,.4) 60%,transparent 100%);border-radius:0;">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+      <div class="text-start">
+        <h2 class="fw-bold mb-0" style="font-family:'Sora',sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.5);">
+          {{ advert.title }}
+        </h2>
+        <h3 id="advert-price" class="mb-0 fw-bold" style="color:var(--amber,#f5a623);">
+          KSh {{ advert.price }}
+        </h3>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        {% if user.is_authenticated %}
+        <button id="save-btn"
+                class="btn btn-sm btn-outline-light"
+                style="border-radius:20px;backdrop-filter:blur(4px);background:rgba(255,255,255,.15);"
+                data-advert-id="{{ advert.id }}"
+                data-saved="{% if advert.id in user_saved_ids %}true{% else %}false{% endif %}">
+          <i class="{% if advert.id in user_saved_ids %}fas fa-heart text-danger{% else %}far fa-heart{% endif %} me-1" id="heart-icon"></i>
+          <span id="save-count">({{ advert.saveditem_set.count }})</span>
+        </button>
+        {% else %}
+        <button class="btn btn-sm btn-outline-light"
+                style="border-radius:20px;backdrop-filter:blur(4px);background:rgba(255,255,255,.15);"
+                data-bs-toggle="modal" data-bs-target="#loginModal">
+          <i class="far fa-heart me-1"></i>
+          <span>({{ advert.saveditem_set.count }})</span>
+        </button>
+        {% endif %}
+        <button class="btn btn-sm btn-outline-light"
+                style="border-radius:20px;backdrop-filter:blur(4px);background:rgba(255,255,255,.15);"
+                data-bs-toggle="modal" data-bs-target="#reportModal" title="Report listing">
+          <i class="fas fa-flag"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /product-hero -->
+
+<div class="row g-4">
+
+<!-- ════════════════════════ LEFT COLUMN ════════════════════════ -->
+<div class="col-lg-8">
+
+  <!-- Safety tips -->
+  <div class="alert mb-4" style="background:#fff8f0;border:1px solid #ead9c8;border-left:4px solid var(--brand);">
+    <strong><i class="fas fa-shield-alt me-2" style="color:var(--brand)"></i>Safety Tips</strong>
+    <div class="row mt-2 small">
+      <div class="col-6">
+        <div>✓ Inspect before payment</div>
+        <div>✓ Avoid advance payments</div>
+        <div>✓ Meet in public places</div>
+      </div>
+      <div class="col-6">
+        <div>✓ Verify seller info</div>
+        <div>✓ Use JUKA messaging</div>
+        <div>✓ <a href="#" data-bs-toggle="modal" data-bs-target="#reportModal" style="color:var(--brand)">Report suspicious activity</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Variants -->
+  {% if variants %}
+  <div class="mb-4">
+    <p class="fw-semibold mb-2">Available Variants</p>
+    <div class="d-flex flex-wrap gap-2" id="variant-btns">
+      <button type="button" class="variant-pill btn btn-sm btn-juka-primary active-pill"
+              data-variant-id="" data-price="{{ advert.price }}">
+        Base — KSh {{ advert.price }}
+      </button>
+      {% for variant in variants %}
+      <button type="button" class="variant-pill btn btn-sm btn-outline-secondary"
+              data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}"
+              data-image="{% if variant.image %}{{ variant.image.url }}{% endif %}">
+        {% if variant.size %}{{ variant.size }}{% endif %}{% if variant.color %} · {{ variant.color }}{% endif %}{% if variant.type %} · {{ variant.type }}{% endif %}
+        — KSh {{ variant.price }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Description -->
+  <h4 class="fw-bold mb-2">Description</h4>
+  <p class="text-muted">{{ advert.description|default:"No description provided." }}</p>
+
+  <!-- Attributes -->
+  <h5 class="fw-semibold mt-4 mb-2">Product Details</h5>
+  <ul class="list-group list-group-flush mb-4">
+    {% if advert.subcategory %}<li class="list-group-item small"><strong>Category:</strong> {{ advert.subcategory.name }}</li>{% endif %}
+    {% if advert.type %}<li class="list-group-item small"><strong>Type:</strong> {{ advert.type }}</li>{% endif %}
+    {% if advert.size %}<li class="list-group-item small"><strong>Size:</strong> {{ advert.size }}</li>{% endif %}
+    {% if advert.thickness %}<li class="list-group-item small"><strong>Thickness:</strong> {{ advert.thickness }}</li>{% endif %}
+    {% if advert.color %}<li class="list-group-item small"><strong>Color:</strong> {{ advert.color }}</li>{% endif %}
+    {% if advert.weight %}<li class="list-group-item small"><strong>Weight:</strong> {{ advert.weight }}</li>{% endif %}
+    {% if advert.shape %}<li class="list-group-item small"><strong>Shape:</strong> {{ advert.shape }}</li>{% endif %}
+    {% if advert.attributes %}<li class="list-group-item small"><strong>Other:</strong> {{ advert.attributes }}</li>{% endif %}
+  </ul>
+
+  <!-- ── Seller Trust Panel ── -->
+  <div class="card mb-4" style="border:1px solid var(--border);border-radius:12px;">
+    <div class="card-body">
+      <h5 class="fw-bold mb-3"><i class="fas fa-user-shield me-2" style="color:var(--brand)"></i>Seller Trust Score</h5>
+      <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+        <div class="text-center px-3 py-2 rounded" style="background:var(--green-light,#e8f5e9);min-width:80px;">
+          <div class="fw-bold fs-4" style="color:var(--green)">{{ seller_pos }}</div>
+          <div class="small text-muted">Positive</div>
+        </div>
+        <div class="text-center px-3 py-2 rounded" style="background:#fef2f2;min-width:80px;">
+          <div class="fw-bold fs-4" style="color:#b92b3a">{{ seller_neg }}</div>
+          <div class="small text-muted">Negative</div>
+        </div>
+        {% if trust_score is not None %}
+        <div class="text-center px-3 py-2 rounded" style="background:var(--bg);min-width:80px;">
+          <div class="fw-bold fs-4" style="color:var(--brand)">{{ trust_score }}%</div>
+          <div class="small text-muted">Trust Score</div>
+        </div>
+        {% endif %}
+        {% if seller_reports > 0 %}
+        <div class="text-center px-3 py-2 rounded" style="background:#fffbeb;min-width:80px;">
+          <div class="fw-bold fs-4 text-warning">{{ seller_reports }}</div>
+          <div class="small text-muted">Open Reports</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if user.is_authenticated and user != advert.seller %}
+      <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#sellerReviewForm">
+        <i class="fas fa-comment me-1"></i>
+        {% if user_seller_review %}Edit your seller feedback{% else %}Leave seller feedback{% endif %}
+      </button>
+      <div class="collapse mt-3" id="sellerReviewForm">
+        <form method="post" action="{% url 'review_seller' advert.seller.id %}" id="seller-review-form">
+          {% csrf_token %}
+          <div class="mb-2">
+            <select name="sentiment" class="form-select form-select-sm">
+              <option value="positive" {% if user_seller_review and user_seller_review.sentiment == 'positive' %}selected{% endif %}>👍 Positive</option>
+              <option value="neutral" {% if user_seller_review and user_seller_review.sentiment == 'neutral' %}selected{% endif %}>😐 Neutral</option>
+              <option value="negative" {% if user_seller_review and user_seller_review.sentiment == 'negative' %}selected{% endif %}>👎 Negative</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <textarea name="comment" class="form-control form-control-sm" rows="2" required
+                      placeholder="Share your experience with this seller...">{% if user_seller_review %}{{ user_seller_review.comment }}{% endif %}</textarea>
+          </div>
+          <button type="submit" class="btn btn-juka-primary btn-sm">Submit Feedback</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Reviews ── -->
+  <div class="mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h4 class="fw-bold mb-0">Customer Reviews</h4>
+      {% if avg_rating %}
+      <span class="badge px-3 py-2" style="background:var(--amber);color:var(--brown);font-size:.9rem;">
+        ★ {{ avg_rating }} / 5
+      </span>
+      {% endif %}
+    </div>
+
+    {% for review in reviews %}
+    <div class="card mb-3" style="border:1px solid var(--border);border-radius:10px;">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <div>
+            <strong>{{ review.user.username }}</strong>
+            <span class="ms-2" style="color:var(--amber)">
+              {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </span>
+          </div>
+          <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+        </div>
+        <p class="mb-1 small">{{ review.comment }}</p>
+        {% if review.image %}
+        <img src="{{ review.image.url }}" alt="Review image"
+             style="max-width:140px;border-radius:8px;margin-top:6px;">
+        {% endif %}
+        {% if user == review.user %}
+        <div class="mt-2">
+          <a href="{% url 'edit_review' review.id %}" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+          <a href="{% url 'delete_review' review.id %}" class="btn btn-sm btn-outline-danger"
+             onclick="return confirm('Delete this review?')">Delete</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted small">No reviews yet — be the first!</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <div class="card mt-3" style="border:1px solid var(--border);border-radius:10px;">
+      <div class="card-body">
+        <h6 class="fw-semibold mb-3">Leave a Review</h6>
+        <form method="post" action="{% url 'add_review' advert.id %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-juka-primary btn-sm">Submit Review</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p class="small text-muted"><a href="{% url 'account_login' %}" style="color:var(--brand)">Login</a> to leave a review.</p>
+    {% endif %}
+  </div>
+
+  <!-- ── Similar Products ── -->
+  {% if similar_products %}
+  <div class="mb-4">
+    <h5 class="fw-bold mb-3">Similar Products</h5>
+    <div class="row g-2">
+      {% for p in similar_products %}
+      <div class="col-6 col-md-4">
+        <div class="product-card">
+          <div class="card-img-wrapper">
+            <a href="{{ p.get_absolute_url }}" class="card-img-link">
+              {% with p.images.first as gf %}
+              <img src="{% if p.image %}{{ p.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x280?text=No+Image{% endif %}"
+                   class="card-img-top" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'" alt="{{ p.title }}" loading="lazy">
+              {% endwith %}
+            </a>
+          </div>
+          <div class="card-body">
+            <a href="{{ p.get_absolute_url }}" class="text-decoration-none">
+              <p class="card-title">{{ p.title }}</p>
+              <p class="card-price">KSh {{ p.price }}</p>
+            </a>
+          </div>
+          <div class="card-footer d-flex justify-content-around align-items-center">
+            {% if user.is_authenticated %}
+            <a href="{% url 'save_item' p.id %}" class="action-btn save-btn"
+               data-advert-id="{{ p.id }}"
+               data-saved="{% if p.id in user_saved_ids %}1{% else %}0{% endif %}">
+              <i class="fas fa-heart heart-icon {% if p.id in user_saved_ids %}saved{% endif %}"></i>
+              <span class="action-label"><span class="save-count-{{ p.id }}">{{ p.saveditem_set.count }}</span></span>
+            </a>
+            <a href="{% url 'conversation' p.seller.id p.id %}" class="action-btn">
+              <i class="fas fa-comment-dollar" style="color:var(--green)"></i>
+              <span class="action-label">Offer</span>
+            </a>
+            {% else %}
+            <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#loginModal">
+              <i class="fas fa-heart heart-icon"></i>
+              <span class="action-label">{{ p.saveditem_set.count }}</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Recently Viewed ── -->
+  {% if recently_viewed %}
+  <div class="mb-4">
+    <h5 class="fw-bold mb-3">Recently Viewed</h5>
+    <div class="row g-2">
+      {% for p in recently_viewed %}
+      <div class="col-6 col-md-4">
+        <a href="{{ p.get_absolute_url }}" class="text-decoration-none">
+          <div class="product-card">
+            <div class="card-img-wrapper">
+              {% with p.images.first as gf %}
+              <img src="{% if p.image %}{{ p.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x280?text=No+Image{% endif %}"
+                   class="card-img-top" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'" alt="{{ p.title }}" loading="lazy">
+              {% endwith %}
+            </div>
+            <div class="card-body">
+              <p class="card-title">{{ p.title }}</p>
+              <p class="card-price">KSh {{ p.price }}</p>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div><!-- /col-lg-8 -->
+
+<!-- ════════════════════════ RIGHT COLUMN ════════════════════════ -->
+<div class="col-lg-4">
+
+  <!-- Price card (right column — read-only display, hero has the interactive save) -->
+  <div class="card mb-3" style="border:2px solid var(--border);border-radius:14px;">
+    <div class="card-body">
+      <h3 class="fw-bold mb-1" style="color:var(--green)">KSh {{ advert.price }}</h3>
+      <p class="text-muted small mb-0">{{ advert.title }}</p>
+    </div>
+  </div>
+
+  <!-- Seller card -->
+  <div class="card mb-3" style="border:1px solid var(--border);border-radius:14px;">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3 gap-3">
+        {% if advert.seller.shop.logo %}
+        <img src="{{ advert.seller.shop.logo.url }}" class="rounded-circle"
+             width="52" height="52" style="object-fit:cover;border:2px solid var(--border);"
+             alt="{{ advert.seller.shop.shop_name }}">
+        {% else %}
+        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+             style="width:52px;height:52px;background:var(--brand);font-size:1.3rem;flex-shrink:0;">
+          {{ advert.seller.shop.shop_name|slice:":1"|upper }}
+        </div>
+        {% endif %}
+        <div>
+          <h6 class="mb-0 fw-bold">{{ advert.seller.shop.shop_name }}</h6>
+          <small class="text-muted">
+            {% with rank=advert.seller.shop.rank %}
+            {% if rank == 'pro' %}<span style="color:#f5a623;font-weight:700;">⭐ Pro Seller</span>
+            {% elif rank == 'verified' %}<span style="color:var(--green);font-weight:600;">✓ Verified</span>
+            {% else %}<span class="text-muted">Hustler</span>
+            {% endif %}
+            {% endwith %}
+            {% if advert.seller.shop.avg_response_hours %}
+            <span class="ms-2" style="color:var(--muted);">
+              <i class="fas fa-clock fa-xs"></i>
+              Replies ~{% if advert.seller.shop.avg_response_hours < 1 %}{{ advert.seller.shop.avg_response_hours|floatformat:1 }}h{% elif advert.seller.shop.avg_response_hours < 24 %}{{ advert.seller.shop.avg_response_hours|floatformat:0 }}h{% else %}1 day{% endif %}
+            </span>
+            {% endif %}
+          </small>
+        </div>
+      </div>
+
+      <!-- Inline product context for chat -->
+      <div class="rounded p-2 mb-3 d-flex align-items-center gap-2"
+           style="background:var(--bg);border:1px solid var(--border);">
+        <img id="chat-context-img"
+             src="{% if advert.image %}{{ advert.image.url }}{% elif advert.images.first %}{{ advert.images.first.image.url }}{% else %}https://placehold.co/48x48?text=?{% endif %}"
+             class="rounded flex-shrink-0" style="width:44px;height:44px;object-fit:cover;" alt="">
+        <div style="min-width:0;">
+          <p class="mb-0 small fw-semibold text-truncate">{{ advert.title }}</p>
+          <p id="chat-context-variant" class="mb-0 small text-muted"></p>
+          <p id="chat-context-price" class="mb-0 fw-bold small" style="color:var(--green)">KSh {{ advert.price }}</p>
+        </div>
+      </div>
+
+      <a href="{% url 'my_shop' seller_id=advert.seller.sellerprofile.id %}"
+         class="btn btn-outline-secondary btn-sm w-100 mb-2">Visit Shop</a>
+
+      {% if user.is_authenticated %}
+      <a href="{% url 'conversation' advert.seller.id advert.id %}#chat-input"
+         id="chat-btn" class="btn btn-juka-primary w-100 fw-semibold mb-2">
+        <i class="fas fa-comment me-1"></i>
+        <span id="chat-btn-text">Make an Offer</span>
+      </a>
+      <form method="post" action="{% url 'create_order' advert.id %}" class="mb-2">
+        {% csrf_token %}
+        <button type="submit" class="btn w-100 fw-semibold"
+                style="background:var(--green);color:#fff;border-radius:20px;"
+                onclick="return confirm('Create an escrow order for KSh {{ advert.price }}? You will be asked to pay via M-Pesa.')">
+          <i class="fas fa-lock me-1"></i>Buy with Escrow
+        </button>
+      </form>
+      {% else %}
+      <button class="btn btn-juka-primary w-100 fw-semibold mb-2"
+              data-bs-toggle="modal" data-bs-target="#loginModal">
+        <i class="fas fa-comment me-1"></i>Make an Offer
+      </button>
+      {% endif %}
+      <a href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.build_absolute_uri }}{{ advert.get_absolute_url }}"
+         target="_blank" rel="noopener"
+         class="btn w-100 btn-sm fw-semibold"
+         style="background:#25D366;color:#fff;border-radius:20px;">
+        <i class="fab fa-whatsapp me-1"></i>Share on WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- Shop location map preview -->
+  {% if advert.seller.shop.latitude and advert.seller.shop.longitude %}
+  <div class="card mb-3" style="border:1px solid var(--border);border-radius:14px;overflow:hidden;">
+    <div id="shop-map" style="height:180px;"></div>
+    <div class="card-body py-2">
+      <small class="text-muted"><i class="fas fa-map-marker-alt me-1" style="color:var(--brand)"></i>
+        {{ advert.seller.shop.location|default:"Shop location" }}
+      </small>
+    </div>
+  </div>
+  {% elif advert.seller.shop.location %}
+  <div class="card mb-3" style="border:1px solid var(--border);border-radius:14px;">
+    <div class="card-body py-2">
+      <small class="text-muted"><i class="fas fa-map-marker-alt me-1" style="color:var(--brand)"></i>
+        {{ advert.seller.shop.location }}
+      </small>
+    </div>
+  </div>
+  {% endif %}
+
+</div><!-- /col-lg-4 -->
+</div><!-- /row -->
+
+<!-- ── Report Modal ── -->
+<div class="modal fade" id="reportModal" tabindex="-1" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-flag me-2"></i>Report This Listing</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="report-form" method="POST" action="{% url 'report_scam' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <input type="hidden" name="type" value="listing">
+          <input type="hidden" name="reported_advert_id" value="{{ advert.id }}">
+          <input type="hidden" name="reported_user_id" value="{{ advert.seller.id }}">
+          <div class="mb-3">
+            <label class="form-label">Issue Type</label>
+            <select name="subject" class="form-select" required>
+              <option value="">Select issue…</option>
+              <option>Counterfeit Item</option>
+              <option>Misleading Description</option>
+              <option>Prohibited Item</option>
+              <option>Suspicious Pricing</option>
+              <option>Suspected Scam</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3" required
+                      placeholder="Please describe the issue…"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
-<div class="container mt-4">
-    <div class="row g-4">
+</div><!-- /col-12 -->
 
-        <!-- Left: Details -->
-        <div class="col-md-8">
-
-            <!-- Variant pill buttons -->
-            {% if variants %}
-            <div class="mb-4">
-                <p class="fw-semibold mb-2">Available Variants</p>
-                <div class="d-flex flex-wrap gap-2" id="variant-btns">
-                    <!-- Base product pill -->
-                    <button type="button"
-                            class="variant-pill btn btn-sm btn-success active-pill"
-                            data-variant-id=""
-                            data-price="{{ advert.price }}">
-                        Base — KSh {{ advert.price }}
-                    </button>
-                    {% for variant in variants %}
-                    <button type="button"
-                            class="variant-pill btn btn-sm btn-outline-secondary"
-                            data-variant-id="{{ variant.id }}"
-                            data-price="{{ variant.price }}"
-                            data-image="{% if variant.image %}{{ variant.image.url }}{% endif %}">
-                        {% if variant.size %}{{ variant.size }}{% endif %}{% if variant.color %} · {{ variant.color }}{% endif %}{% if variant.type %} · {{ variant.type }}{% endif %}
-                        — KSh {{ variant.price }}
-                    </button>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-
-            <h4>Description</h4>
-            <p>{{ advert.description|default:"No description provided." }}</p>
-
-            <h5 class="mt-4">Product Attributes</h5>
-            <ul class="list-group list-group-flush">
-                {% if advert.subcategory %}
-                <li class="list-group-item"><strong>Category:</strong> {{ advert.subcategory.name }}</li>
-                {% elif advert.parent_category %}
-                <li class="list-group-item"><strong>Category:</strong> {{ advert.parent_category.name }}</li>
-                {% endif %}
-                {% if advert.type %}<li class="list-group-item"><strong>Type:</strong> {{ advert.type }}</li>{% endif %}
-                {% if advert.size %}<li class="list-group-item"><strong>Size:</strong> {{ advert.size }}</li>{% endif %}
-                {% if advert.thickness %}<li class="list-group-item"><strong>Thickness:</strong> {{ advert.thickness }}</li>{% endif %}
-                {% if advert.color %}<li class="list-group-item"><strong>Color:</strong> {{ advert.color }}</li>{% endif %}
-                {% if advert.weight %}<li class="list-group-item"><strong>Weight:</strong> {{ advert.weight }}</li>{% endif %}
-                {% if advert.shape %}<li class="list-group-item"><strong>Shape:</strong> {{ advert.shape }}</li>{% endif %}
-                {% if advert.attributes %}<li class="list-group-item"><strong>Other:</strong> {{ advert.attributes }}</li>{% endif %}
-            </ul>
-
-            <!-- Reviews -->
-            <div class="mt-5">
-                <h4>Customer Reviews</h4>
-                {% if reviews %}
-                {% for review in reviews %}
-                <div class="card mb-3 shadow-sm">
-                    <div class="card-body d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6 class="card-title">{{ review.user.username }}</h6>
-                            <p class="text-warning mb-1">
-                                {% for i in "12345"|make_list %}
-                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
-                                {% endfor %}
-                            </p>
-                            <p class="card-text">{{ review.comment }}</p>
-                            {% if review.image %}
-                            <img src="{{ review.image.url }}" alt="Review"
-                                 style="max-width:150px;border-radius:8px;" class="mb-2">
-                            {% endif %}
-                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
-                        </div>
-                        {% if user == review.user %}
-                        <div>
-                            <a href="{% url 'edit_review' review.id %}" class="text-primary me-2">✏️</a>
-                            <a href="{% url 'delete_review' review.id %}" class="text-danger"
-                               onclick="return confirm('Delete this review?');">🗑️</a>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endfor %}
-                {% else %}
-                <p class="text-muted">No reviews yet. Be the first!</p>
-                {% endif %}
-
-                {% if user.is_authenticated %}
-                <form method="post" action="{% url 'add_review' advert.id %}"
-                      enctype="multipart/form-data" class="mt-4">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-primary">Submit Review</button>
-                </form>
-                {% else %}
-                <p><a href="{% url 'account_login' %}">Login</a> to leave a review.</p>
-                {% endif %}
-            </div>
-
-            <!-- Similar Products -->
-            {% if similar_products %}
-            <div class="mt-5">
-                <h4>Similar Products</h4>
-                <div class="row g-3">
-                    {% for product in similar_products %}
-                    <div class="col-6 col-md-4">
-                        <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
-                            <div class="card h-100">
-                                {% with product.images.first as gf %}
-                                <img src="{% if product.image %}{{ product.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}"
-                                     class="card-img-top" alt="{{ product.title }}"
-                                     style="height:140px;object-fit:cover;">
-                                {% endwith %}
-                                <div class="card-body p-2 text-center">
-                                    <p class="mb-0 small fw-semibold">{{ product.title }}</p>
-                                    <p class="text-danger small mb-0">KSh {{ product.price }}</p>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Right: Seller Info -->
-        <div class="col-md-4">
-            <div class="card shadow-sm p-3" id="seller-card">
-                <div class="d-flex align-items-center mb-3">
-                    {% if advert.seller.shop.logo %}
-                    <img src="{{ advert.seller.shop.logo.url }}"
-                         class="rounded-circle me-3 border" width="55" height="55"
-                         alt="{{ advert.seller.shop.shop_name }}">
-                    {% else %}
-                    <div class="rounded-circle bg-success me-3 d-flex align-items-center justify-content-center text-white fw-bold"
-                         style="width:55px;height:55px;font-size:1.4rem;">
-                        {{ advert.seller.shop.shop_name|slice:":1"|upper }}
-                    </div>
-                    {% endif %}
-                    <div>
-                        <h5 class="mb-0">{{ advert.seller.shop.shop_name }}</h5>
-                        <small class="text-muted">Seller</small>
-                    </div>
-                </div>
-
-                <!-- Selected variant context — updates when pill clicked -->
-                <div id="chat-context" class="rounded p-2 mb-3 d-flex align-items-center gap-2"
-                     style="background:#f0faf4;border:1px solid #c3e6cb;">
-                    <img id="chat-context-img"
-                         src="{% if advert.image %}{{ advert.image.url }}{% elif advert.images.first %}{{ advert.images.first.image.url }}{% else %}https://placehold.co/56x56?text=?{% endif %}"
-                         class="rounded flex-shrink-0"
-                         style="width:48px;height:48px;object-fit:cover;">
-                    <div class="min-w-0">
-                        <p class="mb-0 small fw-semibold text-truncate">{{ advert.title }}</p>
-                        <p id="chat-context-variant" class="mb-0 small text-muted"></p>
-                        <p id="chat-context-price" class="mb-0 text-success fw-bold small">KSh {{ advert.price }}</p>
-                    </div>
-                </div>
-
-                <a href="{% url 'my_shop' seller_id=advert.seller.sellerprofile.id %}"
-                   class="btn btn-outline-dark w-100 mb-2">Visit Shop</a>
-                {% if user.is_authenticated %}
-                <a href="{% url 'conversation' advert.seller.id advert.id %}#chat-input"
-                   id="chat-btn"
-                   class="btn btn-success w-100 fw-semibold">
-                    <i class="fas fa-comment me-1"></i>
-                    <span id="chat-btn-text">Chat with Seller</span>
-                </a>
-                {% else %}
-                <a href="#" class="btn btn-success w-100 fw-semibold"
-                   data-bs-toggle="modal" data-bs-target="#loginModal">
-                    <i class="fas fa-comment me-1"></i>Chat with Seller
-                </a>
-                {% endif %}
-            </div>
-        </div>
-
-    </div>
-</div>
-
+{% block extra_scripts %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const carouselEl = document.getElementById('productCarousel');
-    const bsCarousel = bootstrap.Carousel.getOrCreateInstance(carouselEl);
-    const carouselItems = carouselEl.querySelectorAll('.carousel-item');
-    const thumbs = document.querySelectorAll('.thumb-btn');
-    const priceEl = document.getElementById('advert-price');
-    const variantPills = document.querySelectorAll('.variant-pill');
-    const chatBtn = document.getElementById('chat-btn');
-    const chatContextImg = document.getElementById('chat-context-img');
-    const chatContextVariant = document.getElementById('chat-context-variant');
-    const chatContextPrice = document.getElementById('chat-context-price');
-    const chatBtnText = document.getElementById('chat-btn-text');
 
-    // Base chat URL (no variant)
-    const baseChatUrl = chatBtn ? chatBtn.href.split('?')[0].replace('#chat-input','') : '';
-    // Base product image
-    const baseImg = chatContextImg ? chatContextImg.src : '';
-    const basePrice = '{{ advert.price }}';
+  // ── Save button (product detail) ──────────────────────────────
+  const saveBtn = document.getElementById('save-btn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      const id = this.dataset.advertId;
+      const isSaved = this.dataset.saved === 'true';
+      const icon = document.getElementById('heart-icon');
+      const countEl = document.getElementById('save-count');
+      const url = `/customers/save/${id}/`;
 
-    // Collect variant data from pills into a map
-    const variantData = {};
-    variantPills.forEach(p => {
-        const id = p.dataset.variantId;
-        if (id) {
-            variantData[id] = {
-                price: p.dataset.price,
-                label: p.textContent.trim().split('—')[0].trim(),
-                image: p.dataset.image || null
-            };
-        }
+      fetch(url, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin'
+        })
+        .then(r => {
+          if (r.status === 401) {
+            const m = document.getElementById('loginModal');
+            if (m) new bootstrap.Modal(m).show();
+            return null;
+          }
+          return r.json();
+        })
+        .then(d => {
+          if (!d) return;
+          if (d.saved) {
+            icon.className = 'fas fa-heart me-1';
+            this.dataset.saved = 'true';
+          } else {
+            icon.className = 'far fa-heart me-1';
+            this.dataset.saved = 'false';
+          }
+          if (countEl && d.save_count !== undefined) {
+            countEl.textContent = '(' + d.save_count + ')';
+          }
+          icon.style.transform = 'scale(1.35)';
+          setTimeout(() => icon.style.transform = '', 220);
+          showToast(d.saved ? '❤️ Saved!' : 'Removed from saved');
+        })
+        .catch(() => { window.location.href = url; });
     });
+  }
 
-    function updateSellerCard(variantId) {
-        if (!chatBtn) return;
-        if (variantId && variantData[variantId]) {
-            const v = variantData[variantId];
-            chatBtn.href = baseChatUrl + '?variant=' + variantId + '#chat-input';
-            chatContextPrice.textContent = 'KSh ' + v.price;
-            chatContextVariant.textContent = v.label;
-            chatBtnText.textContent = 'Chat with Seller';
-            if (v.image && chatContextImg) chatContextImg.src = v.image;
+  // ── Report form AJAX ──────────────────────────────────────────
+  const reportForm = document.getElementById('report-form');
+  if (reportForm) {
+    reportForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const fd = new FormData(this);
+      fetch(this.action, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          bootstrap.Modal.getInstance(document.getElementById('reportModal')).hide();
+          reportForm.reset();
+          showToast('Report submitted. Thank you.');
         } else {
-            chatBtn.href = baseChatUrl + '#chat-input';
-            chatContextPrice.textContent = 'KSh ' + basePrice;
-            chatContextVariant.textContent = '';
-            chatBtnText.textContent = 'Chat with Seller';
-            if (chatContextImg) chatContextImg.src = baseImg;
+          showToast(d.message || 'Could not submit report.', 'error');
         }
-    }
+      }).catch(() => showToast('Network error.', 'error'));
+    });
+  }
 
-    function syncPrice(itemEl) {
-        const price = itemEl.dataset.price;
-        if (price) priceEl.textContent = "KSh " + price;
-    }
-
-    function syncPills(variantId) {
-        variantPills.forEach(p => {
-            p.classList.remove('btn-success', 'active-pill');
-            p.classList.add('btn-outline-secondary');
-        });
-        const match = document.querySelector(`.variant-pill[data-variant-id="${variantId}"]`);
-        if (match) {
-            match.classList.remove('btn-outline-secondary');
-            match.classList.add('btn-success', 'active-pill');
+  // ── Seller review AJAX ────────────────────────────────────────
+  const srf = document.getElementById('seller-review-form');
+  if (srf) {
+    srf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const fd = new FormData(this);
+      fetch(this.action, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          showToast('Feedback submitted!');
+          bootstrap.Collapse.getInstance(document.getElementById('sellerReviewForm'))?.hide();
+        } else {
+          showToast(d.message || 'Error.', 'error');
         }
-        updateSellerCard(variantId);
+      });
+    });
+  }
+
+  // ── Product carousel + thumbnails ─────────────────────────────
+  const carouselEl = document.getElementById('productCarousel');
+  if (!carouselEl) return;
+  const bsCar = bootstrap.Carousel.getOrCreateInstance(carouselEl);
+  const items = carouselEl.querySelectorAll('.carousel-item');
+  const thumbs = document.querySelectorAll('.thumb-btn');
+  const priceEl = document.getElementById('advert-price');
+  const variantPills = document.querySelectorAll('.variant-pill');
+  const chatBtn = document.getElementById('chat-btn');
+  const ctxImg = document.getElementById('chat-context-img');
+  const ctxVariant = document.getElementById('chat-context-variant');
+  const ctxPrice = document.getElementById('chat-context-price');
+  const basePrice = '{{ advert.price }}';
+  const baseChatUrl = chatBtn ? chatBtn.href.split('?')[0].replace('#chat-input', '') : '';
+  const baseImg = ctxImg ? ctxImg.src : '';
+
+  const vData = {};
+  variantPills.forEach(p => {
+    if (p.dataset.variantId) vData[p.dataset.variantId] = {
+      price: p.dataset.price,
+      label: p.textContent.trim().split('—')[0].trim(),
+      image: p.dataset.image || null
+    };
+  });
+
+  function syncThumbs(idx) {
+    thumbs.forEach(t => { t.style.opacity = '.55'; t.classList.remove('border-warning'); });
+    const a = document.querySelector(`.thumb-btn[data-index="${idx}"]`);
+    if (a) { a.style.opacity = '1'; a.classList.add('border-warning'); }
+  }
+
+  function syncPills(vid) {
+    variantPills.forEach(p => { p.classList.remove('btn-juka-primary','active-pill'); p.classList.add('btn-outline-secondary'); });
+    const m = document.querySelector(`.variant-pill[data-variant-id="${vid}"]`);
+    if (m) { m.classList.remove('btn-outline-secondary'); m.classList.add('btn-juka-primary','active-pill'); }
+
+    const v = vData[vid];
+    const displayPrice = v ? v.price : basePrice;
+
+    // Always update hero price
+    if (priceEl) priceEl.textContent = 'KSh ' + displayPrice;
+
+    // Update seller card context
+    if (chatBtn) {
+      if (v) {
+        chatBtn.href = baseChatUrl + '?variant=' + vid + '#chat-input';
+        if (ctxPrice) ctxPrice.textContent = 'KSh ' + v.price;
+        if (ctxVariant) ctxVariant.textContent = v.label;
+        if (v.image && ctxImg) ctxImg.src = v.image;
+      } else {
+        chatBtn.href = baseChatUrl + '#chat-input';
+        if (ctxPrice) ctxPrice.textContent = 'KSh ' + basePrice;
+        if (ctxVariant) ctxVariant.textContent = '';
+        if (ctxImg) ctxImg.src = baseImg;
+      }
     }
+  }
 
-    function syncThumbs(index) {
-        thumbs.forEach(t => {
-            t.style.opacity = '0.55';
-            t.style.borderColor = '';
-        });
-        const active = document.querySelector(`.thumb-btn[data-index="${index}"]`);
-        if (active) {
-            active.style.opacity = '1';
-            active.style.borderColor = '#198754';
-        }
-    }
+  carouselEl.addEventListener('slid.bs.carousel', function (e) {
+    const it = items[e.to];
+    // syncPills handles priceEl + ctxPrice + ctxImg
+    syncPills(it.dataset.variantId || '');
+    syncThumbs(e.to);
+  });
 
-    carouselEl.addEventListener('slid.bs.carousel', function (e) {
-        const activeItem = carouselItems[e.to];
-        syncPrice(activeItem);
-        syncPills(activeItem.dataset.variantId || "");
-        syncThumbs(e.to);
-    });
+  thumbs.forEach(t => t.addEventListener('click', () => bsCar.to(parseInt(t.dataset.index))));
+  variantPills.forEach(p => p.addEventListener('click', function () {
+    const vid = this.dataset.variantId;
+    let ti = 0;
+    items.forEach((it, i) => { if (it.dataset.variantId === vid) ti = i; });
+    bsCar.to(ti);
+    syncPills(vid);
+  }));
+  syncThumbs(0);
 
-    thumbs.forEach(thumb => {
-        thumb.addEventListener('click', function () {
-            bsCarousel.to(parseInt(this.dataset.index));
-        });
-    });
-
-    variantPills.forEach(pill => {
-        pill.addEventListener('click', function () {
-            const variantId = this.dataset.variantId;
-            let targetIndex = 0;
-            carouselItems.forEach((item, idx) => {
-                if (item.dataset.variantId === variantId) targetIndex = idx;
-            });
-            bsCarousel.to(targetIndex);
-            syncPills(variantId);
-        });
-    });
-
-    syncThumbs(0);
+  // ── Google Map for shop ───────────────────────────────────────
+  {% if advert.seller.shop.latitude and advert.seller.shop.longitude %}
+  function initShopMap() {
+    const pos = { lat: {{ advert.seller.shop.latitude }}, lng: {{ advert.seller.shop.longitude }} };
+    const map = new google.maps.Map(document.getElementById('shop-map'), { zoom: 14, center: pos, disableDefaultUI: true });
+    new google.maps.Marker({ position: pos, map, title: '{{ advert.seller.shop.shop_name|escapejs }}' });
+  }
+  if (window.google && window.google.maps) { initShopMap(); }
+  else {
+    const s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&callback=initShopMap';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+    window.initShopMap = initShopMap;
+  }
+  {% endif %}
 });
-</script>
 
+// ── Toast helper ──────────────────────────────────────────────────
+function showToast(msg, type) {
+  const c = document.createElement('div');
+  c.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+  c.style.zIndex = '9999';
+  c.innerHTML = `<div class="toast align-items-center text-white border-0 bg-${type==='error'?'danger':'success'}" role="alert">
+    <div class="d-flex"><div class="toast-body">${msg}</div>
+    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>`;
+  document.body.appendChild(c);
+  new bootstrap.Toast(c.querySelector('.toast'), { delay: 3500 }).show();
+  setTimeout(() => c.remove(), 4500);
+}
+</script>
+{% endblock %}
 {% endblock %}

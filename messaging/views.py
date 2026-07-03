@@ -97,13 +97,29 @@ def conversation(request, user_id, advert_id):
             except AdvertVariant.DoesNotExist:
                 pass
         if content:
-            Message.objects.create(
+            msg_obj = Message.objects.create(
                 sender=request.user,
                 receiver=other_user,
                 content=content,
                 advert=advert,
                 variant=post_variant
             )
+            # Send email notification to receiver
+            from django.core.mail import send_mail
+            from django.conf import settings as dj_settings
+            try:
+                subject = f'New message on JUKA – {advert.title}'
+                body = (
+                    f'Hi {other_user.first_name or other_user.username},\n\n'
+                    f'{request.user.first_name or request.user.username} sent you a message about '
+                    f'"{advert.title}" (KSh {advert.price}):\n\n'
+                    f'"{content}"\n\n'
+                    f'Reply at: {dj_settings.ALLOWED_HOSTS[0] if dj_settings.ALLOWED_HOSTS else "juka.co.ke"}/messages/conversation/{request.user.id}/{advert.id}/\n\n'
+                    'The JUKA Team'
+                )
+                send_mail(subject, body, dj_settings.DEFAULT_FROM_EMAIL, [other_user.email], fail_silently=True)
+            except Exception:
+                pass
         return redirect("conversation", user_id=other_user.id, advert_id=advert.id)
 
     return render(request, "conversation.html", {

@@ -108,8 +108,20 @@
     <div class="row g-2 mt-3">
         <div class="col-4 col-md-2">
             <div class="text-center p-2 rounded bg-light">
-                <div class="fw-bold text-success fs-5">{{ adverts.count }}</div>
+                <div class="fw-bold text-success fs-5">{{ total_listings }}</div>
                 <div class="small text-muted">Listings</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="text-center p-2 rounded bg-light">
+                <div class="fw-bold text-success fs-5">{{ active_ads }}</div>
+                <div class="small text-muted">Active</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="text-center p-2 rounded bg-light">
+                <div class="fw-bold text-success fs-5">{{ draft_ads }}</div>
+                <div class="small text-muted">Drafts</div>
             </div>
         </div>
         <div class="col-4 col-md-2">
@@ -120,14 +132,14 @@
         </div>
         <div class="col-4 col-md-2">
             <div class="text-center p-2 rounded bg-light">
-                <div class="fw-bold text-success fs-5">
-                    {% if reviews %}
-                        {% with total=0 %}
-                        {{ reviews|length }}
-                        {% endwith %}
-                    {% else %}—{% endif %}
-                </div>
-                <div class="small text-muted">Rating</div>
+                <div class="fw-bold text-success fs-5">{{ avg_rating }}</div>
+                <div class="small text-muted">Avg Rating</div>
+            </div>
+        </div>
+        <div class="col-4 col-md-2">
+            <div class="text-center p-2 rounded bg-light">
+                <div class="fw-bold text-success fs-5">{{ total_saves }}</div>
+                <div class="small text-muted">Saves</div>
             </div>
         </div>
     </div>
@@ -197,7 +209,7 @@
         <div class="row g-3">
             {% for advert in adverts %}
             <div class="col-6 col-sm-4 col-md-3 col-lg-2">
-                <a href="{% url 'product_detail' advert.id %}" class="text-decoration-none text-dark">
+                <a href="{{ advert.get_absolute_url }}" class="text-decoration-none text-dark">
                     <div class="card h-100 shadow-sm border-0 product-card">
                         {% with advert.images.first as gf %}
                         <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300?text=No+Image{% endif %}"
@@ -306,7 +318,7 @@
                              alt="{{ review.advert.title }}">
                         {% endwith %}
                         <div class="flex-grow-1">
-                            <a href="{% url 'product_detail' review.advert.id %}"
+                            <a href="{{ review.advert.get_absolute_url }}"
                                class="fw-semibold text-dark text-decoration-none small">
                                 {{ review.advert.title }}
                             </a>

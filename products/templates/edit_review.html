@@ -7,7 +7,7 @@
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit" class="btn btn-success">Save Changes</button>
-        <a href="{% url 'product_detail' review.advert.id %}" class="btn btn-secondary">Cancel</a>
+        <a href="{{ review.advert.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
     </form>
 </div>
 {% endblock %}

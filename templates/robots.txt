@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /customers/cart/
+Disallow: /customers/update/
+Disallow: /seller/setup/
+Disallow: /media/verification_docs/
+Disallow: /media/order_evidence/
+Disallow: /media/dispute_evidence/
+
+Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml

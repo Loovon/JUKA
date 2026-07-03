@@ -48,6 +48,19 @@ class SavedItem(models.Model):
         return f"{self.user.username} saved {self.advert.title}"
 
 
+class AdvertLike(models.Model):
+    """Tracks individual likes per advert (separate from saves)"""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    advert = models.ForeignKey("sellers.Advert", on_delete=models.CASCADE, related_name="likes")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'advert')
+
+    def __str__(self):
+        return f"{self.user.username} likes {self.advert.title}"
+
+
 @receiver(post_save, sender=CustomUser)
 def create_customer_profile(sender, instance, created, **kwargs):
     if created:
@@ -70,3 +83,18 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user.username} review on {self.advert.title}"
+
+
+class ProductView(models.Model):
+    """Track which products a user has visited"""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='product_views')
+    session_key = models.CharField(max_length=40, blank=True)
+    advert = models.ForeignKey('sellers.Advert', on_delete=models.CASCADE, related_name='page_views')
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-viewed_at']
+        indexes = [models.Index(fields=['user', '-viewed_at']), models.Index(fields=['session_key', '-viewed_at'])]
+
+    def __str__(self):
+        return f"View of {self.advert.title}"
