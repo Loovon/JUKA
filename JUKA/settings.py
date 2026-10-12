@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from django.template.context_processors import static
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -29,11 +30,23 @@ GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
+DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in {'1', 'true', 'yes', 'on'}
+configured_secret_key = os.environ.get('SECRET_KEY', '').strip()
+if DEBUG:
+    SECRET_KEY = configured_secret_key or 'django-insecure-fallback-key-change-in-production'
+elif (
+    len(configured_secret_key) < 50
+    or len(set(configured_secret_key)) < 6
+    or configured_secret_key.startswith('django-insecure-')
+):
+    raise ImproperlyConfigured('Production requires a unique SECRET_KEY of at least 50 characters.')
+else:
+    SECRET_KEY = configured_secret_key
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # Set to True for development
-#DEBUG = os.environ.get('DEBUG', 'False') == 'True'   #production!
+SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', str(not DEBUG)).strip().lower() == 'true'
+CSRF_COOKIE_SECURE = os.environ.get('CSRF_COOKIE_SECURE', str(not DEBUG)).strip().lower() == 'true'
+SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'False').strip().lower() == 'true'
+SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
@@ -60,6 +73,8 @@ INSTALLED_APPS = [
     "crispy_forms",
     "crispy_bootstrap5",
     'messaging',
+    'payments',
+    'escrow',
     "categories",
 ]
 
@@ -103,13 +118,48 @@ WSGI_APPLICATION = 'JUKA.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+#
+# Local development: SQLite (default when DATABASE_URL is not set).
+# Deployment (Render, etc.): set DATABASE_URL to a postgresql:// connection string.
+# An explicitly set but invalid DATABASE_URL raises ImproperlyConfigured immediately.
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+_DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+
+if _DATABASE_URL:
+    import dj_database_url
+    _parsed = dj_database_url.parse(_DATABASE_URL)
+    if not _parsed or not _parsed.get('ENGINE'):
+        raise ImproperlyConfigured(
+            f'DATABASE_URL is set but could not be parsed into a valid database '
+            f'configuration. Check the value: {_DATABASE_URL!r}'
+        )
+    # Only PostgreSQL is accepted via DATABASE_URL.
+    # sqlite:// would silently point production at a local file; other engines
+    # (mysql, oracle, …) are not supported in this project.
+    if 'postgresql' not in _parsed['ENGINE']:
+        raise ImproperlyConfigured(
+            f"DATABASE_URL must use a postgresql:// (or postgres://) connection string. "
+            f"Got engine {_parsed['ENGINE']!r}. "
+            f"Unset DATABASE_URL to use SQLite for local development."
+        )
+    # Production-appropriate connection settings.
+    # Assign directly (not setdefault) because dj-database-url v3 pre-populates
+    # these keys with default values that setdefault would not override.
+    _parsed['CONN_MAX_AGE'] = int(os.environ.get('DB_CONN_MAX_AGE', '60'))
+    _parsed['CONN_HEALTH_CHECKS'] = True
+    # Render (and most managed PostgreSQL hosts) require SSL in production.
+    if not DEBUG:
+        _parsed.setdefault('OPTIONS', {})
+        _parsed['OPTIONS'].setdefault('sslmode', 'require')
+    DATABASES = {'default': _parsed}
+else:
+    # No DATABASE_URL → local SQLite (safe default; never touched in production).
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -195,7 +245,18 @@ MPESA_CONSUMER_KEY = os.getenv('MPESA_CONSUMER_KEY', '')
 MPESA_CONSUMER_SECRET = os.getenv('MPESA_CONSUMER_SECRET', '')
 MPESA_SHORTCODE = os.getenv('MPESA_SHORTCODE', '174379')
 MPESA_PASSKEY = os.getenv('MPESA_PASSKEY', '')
-MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL', 'https://juka.co.ke/orders/mpesa/callback/')
+MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL', '')
+
+# Payment gateway configuration
+FLUTTERWAVE_SECRET_KEY = os.getenv('FLUTTERWAVE_SECRET_KEY', '')
+FLUTTERWAVE_SECRET_HASH = os.getenv('FLUTTERWAVE_SECRET_HASH', '')
+FLUTTERWAVE_API_BASE_URL = os.getenv('FLUTTERWAVE_API_BASE_URL', 'https://api.flutterwave.com/v3')
+PESAPAL_CONSUMER_KEY = os.getenv('PESAPAL_CONSUMER_KEY', '')
+PESAPAL_CONSUMER_SECRET = os.getenv('PESAPAL_CONSUMER_SECRET', '')
+PESAPAL_API_BASE_URL = os.getenv('PESAPAL_API_BASE_URL', 'https://cybqa.pesapal.com/pesapalv3')
+PESAPAL_IPN_ID = os.getenv('PESAPAL_IPN_ID', '')
+PESAPAL_CALLBACK_URL = os.getenv('PESAPAL_CALLBACK_URL', '')
+ESCROW_PAYOUT_MODE = os.getenv('ESCROW_PAYOUT_MODE', 'disabled')
 
 # Auth / allauth settings
 SOCIALACCOUNT_LOGIN_ON_GET = True

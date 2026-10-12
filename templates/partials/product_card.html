@@ -57,12 +57,6 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
       <span class="action-label">Offer</span>
     </a>
 
-    <a href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.build_absolute_uri }}{{ advert.get_absolute_url }}"
-       target="_blank" rel="noopener" class="action-btn" title="Share">
-      <i class="fab fa-whatsapp" style="color:#25D366;"></i>
-      <span class="action-label">Share</span>
-    </a>
-
     {% else %}
 
     <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#loginModal" title="Save">
@@ -73,13 +67,117 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
       <i class="fas fa-thumbs-up like-icon"></i>
       <span class="action-label">{{ advert.likes.count }}</span>
     </a>
-    <a href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.build_absolute_uri }}{{ advert.get_absolute_url }}"
-       target="_blank" rel="noopener" class="action-btn" title="Share">
-      <i class="fab fa-whatsapp" style="color:#25D366;"></i>
-      <span class="action-label">Share</span>
-    </a>
 
     {% endif %}
-  </div>
+
+    <!-- ── Universal Share Button ── -->
+    <div class="position-relative share-wrap-{{ advert.id }}">
+      <button type="button"
+              class="action-btn share-trigger"
+              data-title="{{ advert.title|escapejs }}"
+              data-url="{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+              data-text="Check out {{ advert.title|escapejs }} — KSh {{ advert.price }} on JUKA"
+              title="Share"
+              aria-label="Share this listing"
+              style="background:none;border:none;cursor:pointer;">
+        <i class="fas fa-share-alt" style="color:var(--brand)"></i>
+        <span class="action-label">Share</span>
+      </button>
+
+      <!-- Fallback share menu (shown when Web Share API unavailable) -->
+      <div class="share-menu share-menu-{{ advert.id }}"
+           role="menu"
+           style="display:none;position:absolute;bottom:100%;right:0;z-index:2000;
+                  background:var(--surface);border:1px solid var(--border);
+                  border-radius:var(--radius);box-shadow:var(--shadow-md);
+                  min-width:180px;padding:6px 0;">
+        <button type="button" class="share-copy w-100 text-start px-3 py-2 border-0"
+                style="background:none;font-size:.82rem;color:var(--text);"
+                data-url="{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}">
+          <i class="fas fa-link me-2" style="color:var(--muted)"></i>Copy link
+        </button>
+        <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.82rem;color:var(--text);"
+           href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+           target="_blank" rel="noopener">
+          <i class="fab fa-whatsapp me-2" style="color:#25D366"></i>WhatsApp
+        </a>
+        <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.82rem;color:var(--text);"
+           href="https://www.facebook.com/sharer/sharer.php?u={{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+           target="_blank" rel="noopener">
+          <i class="fab fa-facebook me-2" style="color:#1877F2"></i>Facebook
+        </a>
+        <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.82rem;color:var(--text);"
+           href="https://t.me/share/url?url={{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}&text={{ advert.title|urlencode }}"
+           target="_blank" rel="noopener">
+          <i class="fab fa-telegram me-2" style="color:#229ED9"></i>Telegram
+        </a>
+        <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.82rem;color:var(--text);"
+           href="https://twitter.com/intent/tweet?text={{ advert.title|urlencode }}&url={{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+           target="_blank" rel="noopener">
+          <i class="fab fa-x-twitter me-2" style="color:#000"></i>X
+        </a>
+        <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.82rem;color:var(--text);"
+           href="mailto:?subject={{ advert.title|urlencode }}&body=Check%20this%20out%3A%20{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+           target="_blank" rel="noopener">
+          <i class="fas fa-envelope me-2" style="color:var(--muted)"></i>Email
+        </a>
+      </div>
+    </div>
+    <!-- ── End Share ── -->
+
+  </div><!-- /card-footer -->
 
 </div>
+
+<script>
+(function(){
+  document.querySelectorAll('.share-trigger').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var title = btn.dataset.title;
+      var url   = btn.dataset.url;
+      var text  = btn.dataset.text;
+      // Try Web Share API first (mobile, Chrome, Safari)
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: url })
+          .catch(function(err){ if (err.name !== 'AbortError') console.warn('Share failed:', err); });
+        return;
+      }
+      // Fallback: toggle the dropdown menu
+      var menu = btn.closest('[class^="share-wrap"],.position-relative').querySelector('[class^="share-menu"]');
+      if (!menu) return;
+      var isOpen = menu.style.display === 'block';
+      // Close all other open share menus
+      document.querySelectorAll('[class^="share-menu"]').forEach(function(m){ m.style.display = 'none'; });
+      menu.style.display = isOpen ? 'none' : 'block';
+    });
+  });
+
+  // Copy link buttons
+  document.querySelectorAll('.share-copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var url = btn.dataset.url;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function(){
+          btn.innerHTML = '<i class="fas fa-check me-2" style="color:var(--green)"></i>Copied!';
+          setTimeout(function(){ btn.innerHTML = '<i class="fas fa-link me-2" style="color:var(--muted)"></i>Copy link'; }, 2000);
+        });
+      } else {
+        // Legacy fallback
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.innerHTML = '<i class="fas fa-check me-2" style="color:var(--green)"></i>Copied!';
+        setTimeout(function(){ btn.innerHTML = '<i class="fas fa-link me-2" style="color:var(--muted)"></i>Copy link'; }, 2000);
+      }
+    });
+  });
+
+  // Close share menus when clicking elsewhere
+  document.addEventListener('click', function(){
+    document.querySelectorAll('[class*="share-menu-"]').forEach(function(m){ m.style.display = 'none'; });
+  });
+})();
+</script>

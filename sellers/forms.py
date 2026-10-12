@@ -8,6 +8,35 @@ class SellerProfileForm(forms.ModelForm):
     class Meta:
         model = SellerProfile
         fields = ['store_name', 'store_description', 'address', 'phone_number']
+        widgets = {
+            'store_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. Kenyatta Hardware',
+                'minlength': '3',
+            }),
+            'store_description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Tell buyers what you sell, your location and what makes you different…',
+                'minlength': '20',
+            }),
+            'phone_number': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '07XX XXX XXX',
+                'type': 'tel',
+            }),
+            'address': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. Nairobi CBD, Mombasa Road',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['store_name'].required = True
+        self.fields['store_description'].required = True
+        self.fields['phone_number'].required = True
+        self.fields['address'].required = False
 
 
 from .models import Advert

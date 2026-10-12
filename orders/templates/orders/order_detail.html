@@ -41,8 +41,7 @@
         </div>
         <div class="col-sm-6">
           <div class="small text-muted">Escrow</div>
-          <div>{% if order.funds_held %}<span style="color:var(--green)">✓ Held</span>{% else %}<span class="text-muted">Pending</span>{% endif %}
-          {% if order.funds_released %} → <span style="color:var(--green)">Released</span>{% endif %}</div>
+          <div>{% if escrow %}<span style="color:var(--green)">{{ escrow.get_status_display }}</span>{% else %}<span class="text-muted">Awaiting verified payment</span>{% endif %}</div>
         </div>
       </div>
     </div>
@@ -53,25 +52,34 @@
 
     {% if is_buyer and order.status == 'pending' and not order.funds_held %}
     <button class="btn btn-juka-primary" data-bs-toggle="modal" data-bs-target="#payModal">
-      <i class="fas fa-mobile-alt me-1"></i>Pay via M-Pesa
+      <i class="fas fa-credit-card me-1"></i>Pay securely
     </button>
     {% endif %}
 
-    {% if is_buyer and order.status in "accepted,in_progress" %}
+    {% if is_buyer and escrow and escrow.seller_fulfilled_at and order.status != 'completed' %}
     <form method="post" action="{% url 'complete_order' order.id %}" class="d-inline">
       {% csrf_token %}
       <button type="submit" class="btn btn-juka-primary"
-              onclick="return confirm('Confirm delivery and release payment to seller?')">
-        <i class="fas fa-check-circle me-1"></i>Confirm Delivery
+              onclick="return confirm('Confirm receipt and request escrow payout?')">
+        <i class="fas fa-check-circle me-1"></i>Confirm Receipt &amp; Request Payout
       </button>
     </form>
     {% endif %}
 
-    {% if is_seller and order.status == 'pending' and order.funds_held %}
+    {% if is_seller and order.status == 'accepted' and order.funds_held %}
     <form method="post" action="{% url 'accept_order' order.id %}" class="d-inline">
       {% csrf_token %}
       <button type="submit" class="btn btn-juka-primary">
         <i class="fas fa-thumbs-up me-1"></i>Accept Order
+      </button>
+    </form>
+    {% endif %}
+
+    {% if is_seller and escrow and order.status == 'in_progress' and not escrow.seller_fulfilled_at %}
+    <form method="post" action="{% url 'fulfill_order' order.id %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-juka-primary">
+        <i class="fas fa-check-circle me-1"></i>Mark Fulfilled
       </button>
     </form>
     {% endif %}
@@ -144,18 +152,23 @@
   <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="fas fa-mobile-alt me-2"></i>Pay via M-Pesa</h5>
+        <h5 class="modal-title"><i class="fas fa-credit-card me-2"></i>Choose a payment method</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body p-4">
-        <p class="text-muted small mb-3">Enter your M-Pesa number. You will receive a push notification to confirm payment of <strong>KSh {{ order.amount }}</strong>.</p>
+        <p class="text-muted small mb-3">Your provider confirms payment before funds enter escrow. The seller is paid only after fulfillment and your confirmation. Total: <strong>KSh {{ order.amount }}</strong>.</p>
         <div class="mb-3">
-          <label class="form-label">Phone Number</label>
+          <label class="form-label" for="mpesa-phone">M-Pesa phone number</label>
           <input type="tel" id="mpesa-phone" class="form-control" placeholder="07XXXXXXXX" value="{{ request.user.phone_number|default:'' }}">
         </div>
-        <button id="pay-btn" class="btn btn-juka-primary w-100">
-          <i class="fas fa-paper-plane me-1"></i>Send Payment Request
-        </button>
+        <div class="d-grid gap-2">
+          <button id="pay-btn" class="btn btn-juka-primary" type="button">
+            <i class="fas fa-mobile-alt me-1"></i>Pay with M-Pesa
+          </button>
+          <button id="pesapal-pay-btn" class="btn btn-outline-primary" type="button">
+            <i class="fas fa-globe me-1"></i>Pay with PesaPal
+          </button>
+        </div>
         <div id="pay-result" class="mt-3 small"></div>
       </div>
     </div>
@@ -193,32 +206,48 @@
 
 {% block extra_scripts %}
 <script>
-document.getElementById('pay-btn')?.addEventListener('click', function () {
+function startOrderPayment(button, gateway) {
   const phone = document.getElementById('mpesa-phone').value.trim();
   const result = document.getElementById('pay-result');
-  if (!phone) { result.innerHTML = '<span class="text-danger">Please enter your phone number.</span>'; return; }
-  this.disabled = true;
-  this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending…';
+  if (gateway === 'mpesa' && !phone) {
+    result.className = 'mt-3 small text-danger';
+    result.textContent = 'Please enter your M-Pesa phone number.';
+    return;
+  }
+  button.disabled = true;
+  const otherButton = document.getElementById(gateway === 'mpesa' ? 'pesapal-pay-btn' : 'pay-btn');
+  otherButton.disabled = true;
+  result.className = 'mt-3 small text-muted';
+  result.textContent = 'Starting secure checkout…';
   fetch('{% url "initiate_payment" order.id %}', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': '{{ csrf_token }}',
                'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'phone=' + encodeURIComponent(phone)
+    body: 'gateway=' + encodeURIComponent(gateway) + '&phone=' + encodeURIComponent(phone)
   }).then(r => r.json()).then(d => {
     if (d.success) {
-      result.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i>' + d.message + '</span>';
-      setTimeout(() => location.reload(), 4000);
+      if (d.redirect_url) {
+        window.location.assign(d.redirect_url);
+        return;
+      }
+      result.className = 'mt-3 small text-success';
+      result.textContent = d.message || 'Payment request sent. Complete it on your phone.';
     } else {
-      result.innerHTML = '<span class="text-danger">' + (d.message || 'Failed') + '</span>';
-      this.disabled = false;
-      this.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Send Payment Request';
+      result.className = 'mt-3 small text-danger';
+      result.textContent = d.message || 'Payment could not be started.';
+      button.disabled = false;
+      otherButton.disabled = false;
     }
   }).catch(() => {
-    result.innerHTML = '<span class="text-danger">Network error. Try again.</span>';
-    this.disabled = false;
+    result.className = 'mt-3 small text-danger';
+    result.textContent = 'Network error. Try again.';
+    button.disabled = false;
+    otherButton.disabled = false;
   });
-});
+}
+document.getElementById('pay-btn')?.addEventListener('click', function () { startOrderPayment(this, 'mpesa'); });
+document.getElementById('pesapal-pay-btn')?.addEventListener('click', function () { startOrderPayment(this, 'pesapal'); });
 </script>
 {% endblock %}
 {% endblock %}

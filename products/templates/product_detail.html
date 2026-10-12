@@ -475,26 +475,78 @@
         <i class="fas fa-comment me-1"></i>
         <span id="chat-btn-text">Make an Offer</span>
       </a>
-      <form method="post" action="{% url 'create_order' advert.id %}" class="mb-2">
+
+      <!-- Buy with Escrow + explanation link -->
+      <form method="post" action="{% url 'create_order' advert.id %}" class="mb-1" id="escrow-order-form">
         {% csrf_token %}
-        <button type="submit" class="btn w-100 fw-semibold"
+        <button type="button" class="btn w-100 fw-semibold"
                 style="background:var(--green);color:#fff;border-radius:20px;"
-                onclick="return confirm('Create an escrow order for KSh {{ advert.price }}? You will be asked to pay via M-Pesa.')">
+                onclick="document.getElementById('escrowConfirmModal').querySelector('#escrow-confirm-price').textContent='KSh {{ advert.price }}';new bootstrap.Modal(document.getElementById('escrowConfirmModal')).show();">
           <i class="fas fa-lock me-1"></i>Buy with Escrow
         </button>
       </form>
+      <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
+        <button type="button" class="btn btn-link btn-sm p-0"
+                style="color:var(--muted);font-size:.75rem;text-decoration:none;"
+                data-bs-toggle="modal" data-bs-target="#escrowHelpModal">
+          <i class="fas fa-question-circle me-1" style="color:var(--amber)"></i>What is Escrow?
+        </button>
+      </div>
       {% else %}
       <button class="btn btn-juka-primary w-100 fw-semibold mb-2"
               data-bs-toggle="modal" data-bs-target="#loginModal">
         <i class="fas fa-comment me-1"></i>Make an Offer
       </button>
       {% endif %}
-      <a href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.build_absolute_uri }}{{ advert.get_absolute_url }}"
-         target="_blank" rel="noopener"
-         class="btn w-100 btn-sm fw-semibold"
-         style="background:#25D366;color:#fff;border-radius:20px;">
-        <i class="fab fa-whatsapp me-1"></i>Share on WhatsApp
-      </a>
+
+      <!-- Universal Share — matches product card -->
+      <div class="position-relative share-wrap-detail">
+        <button type="button"
+                class="btn w-100 btn-sm fw-semibold share-trigger"
+                data-title="{{ advert.title|escapejs }}"
+                data-url="{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+                data-text="Check out {{ advert.title|escapejs }} — KSh {{ advert.price }} on JUKA"
+                style="background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:20px;">
+          <i class="fas fa-share-alt me-2" style="color:var(--brand)"></i>Share
+        </button>
+        <!-- Fallback share menu -->
+        <div class="share-menu share-menu-detail"
+             role="menu"
+             style="display:none;position:absolute;bottom:100%;left:0;right:0;z-index:2000;
+                    background:var(--surface);border:1px solid var(--border);
+                    border-radius:var(--radius);box-shadow:var(--shadow-md);padding:6px 0;">
+          <button type="button" class="share-copy w-100 text-start px-3 py-2 border-0"
+                  style="background:none;font-size:.85rem;color:var(--text);"
+                  data-url="{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}">
+            <i class="fas fa-link me-2" style="color:var(--muted)"></i>Copy link
+          </button>
+          <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.85rem;color:var(--text);"
+             href="https://wa.me/?text={{ advert.title|urlencode }}%20KSh%20{{ advert.price }}%20{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+             target="_blank" rel="noopener">
+            <i class="fab fa-whatsapp me-2" style="color:#25D366"></i>WhatsApp
+          </a>
+          <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.85rem;color:var(--text);"
+             href="https://www.facebook.com/sharer/sharer.php?u={{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+             target="_blank" rel="noopener">
+            <i class="fab fa-facebook me-2" style="color:#1877F2"></i>Facebook
+          </a>
+          <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.85rem;color:var(--text);"
+             href="https://t.me/share/url?url={{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}&text={{ advert.title|urlencode }}"
+             target="_blank" rel="noopener">
+            <i class="fab fa-telegram me-2" style="color:#229ED9"></i>Telegram
+          </a>
+          <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.85rem;color:var(--text);"
+             href="https://twitter.com/intent/tweet?text={{ advert.title|urlencode }}&url={{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+             target="_blank" rel="noopener">
+            <i class="fab fa-x-twitter me-2" style="color:#000"></i>X
+          </a>
+          <a class="d-block px-3 py-2 text-decoration-none" style="font-size:.85rem;color:var(--text);"
+             href="mailto:?subject={{ advert.title|urlencode }}&body=Check%20this%20out%3A%20{{ request.scheme }}://{{ request.get_host }}{{ advert.get_absolute_url }}"
+             target="_blank" rel="noopener">
+            <i class="fas fa-envelope me-2" style="color:var(--muted)"></i>Email
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -520,6 +572,109 @@
 
 </div><!-- /col-lg-4 -->
 </div><!-- /row -->
+
+<!-- ── Escrow Confirm Modal ── -->
+<div class="modal fade" id="escrowConfirmModal" tabindex="-1" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+    <div class="modal-content" style="border-radius:var(--radius-lg);overflow:hidden;">
+      <!-- Header -->
+      <div class="modal-header border-0 pb-0"
+           style="background:linear-gradient(135deg,var(--green) 0%,#1b5e20 100%);padding:1.5rem 1.5rem 1rem;">
+        <div class="w-100 text-center">
+          <div class="mb-2" style="font-size:2.5rem;">🔒</div>
+          <h5 class="modal-title fw-bold text-white mb-0" style="font-family:'Sora',sans-serif;">
+            Secure Escrow Order
+          </h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
+                data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <!-- Body -->
+      <div class="modal-body px-4 pt-3 pb-2">
+        <!-- Product summary -->
+        <div class="d-flex align-items-center gap-3 p-3 rounded mb-3"
+             style="background:var(--bg);border:1px solid var(--border);">
+          {% if advert.image and advert.image.name %}
+          <img src="{{ advert.image.url }}" class="rounded flex-shrink-0"
+               style="width:52px;height:52px;object-fit:cover;" alt="{{ advert.title }}">
+          {% else %}
+          <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0"
+               style="width:52px;height:52px;background:var(--border);">
+            <i class="fas fa-box" style="color:var(--muted)"></i>
+          </div>
+          {% endif %}
+          <div style="min-width:0;">
+            <div class="fw-semibold small text-truncate">{{ advert.title }}</div>
+            <div class="fw-bold" style="color:var(--green);font-size:1.1rem;" id="escrow-confirm-price">
+              KSh {{ advert.price }}
+            </div>
+            <div class="small text-muted">Sold by {{ advert.seller.shop.shop_name }}</div>
+          </div>
+        </div>
+
+        <!-- How escrow protects you -->
+        <p class="fw-semibold small mb-2" style="color:var(--text);">
+          <i class="fas fa-shield-alt me-1" style="color:var(--green)"></i>
+          How your payment is protected
+        </p>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="p-2 rounded text-center" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+              <i class="fas fa-lock d-block mb-1" style="color:var(--green)"></i>
+              <span class="small fw-semibold" style="color:#166534;">Funds held safely</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded text-center" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+              <i class="fas fa-truck d-block mb-1" style="color:var(--green)"></i>
+              <span class="small fw-semibold" style="color:#166534;">Released on delivery</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded text-center" style="background:#fffbeb;border:1px solid #fde68a;">
+              <i class="fas fa-undo d-block mb-1" style="color:#92400e"></i>
+              <span class="small fw-semibold" style="color:#92400e;">Refund if issue</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded text-center" style="background:#fffbeb;border:1px solid #fde68a;">
+              <i class="fas fa-headset d-block mb-1" style="color:#92400e"></i>
+              <span class="small fw-semibold" style="color:#92400e;">JUKA mediates disputes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment note -->
+        <div class="rounded p-2 mb-2 small"
+             style="background:#fff3f0;border:1px solid var(--border);color:var(--text);">
+          <i class="fas fa-mobile-alt me-1" style="color:var(--brand)"></i>
+          After confirming, you'll be taken to the order page to pay via
+          <strong>M-Pesa or PesaPal</strong>. Your money stays in escrow until you confirm receipt.
+        </div>
+
+        <button type="button" class="btn btn-link btn-sm w-100 p-0 mb-1"
+                style="color:var(--muted);font-size:.75rem;"
+                data-bs-dismiss="modal"
+                data-bs-toggle="modal" data-bs-target="#escrowHelpModal">
+          <i class="fas fa-question-circle me-1" style="color:var(--amber)"></i>
+          Learn more about how escrow works →
+        </button>
+      </div>
+      <!-- Footer -->
+      <div class="modal-footer border-0 px-4 pb-4 pt-1 flex-column gap-2">
+        <button type="button" class="btn w-100 fw-bold py-2"
+                style="background:var(--green);color:#fff;border-radius:20px;font-size:1rem;"
+                onclick="document.getElementById('escrow-order-form').submit();">
+          <i class="fas fa-lock me-2"></i>Yes, Create My Order
+        </button>
+        <button type="button" class="btn btn-outline-secondary w-100 btn-sm"
+                style="border-radius:20px;" data-bs-dismiss="modal">
+          Not now
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ── Report Modal ── -->
 <div class="modal fade" id="reportModal" tabindex="-1" aria-modal="true">
@@ -746,6 +901,50 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   {% endif %}
 });
+
+// ── Share (product detail) ────────────────────────────────────────
+(function(){
+  document.querySelectorAll('.share-trigger').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var title = btn.dataset.title;
+      var url   = btn.dataset.url;
+      var text  = btn.dataset.text;
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: url })
+          .catch(function(err){ if (err.name !== 'AbortError') console.warn('Share failed:', err); });
+        return;
+      }
+      var wrap = btn.closest('.position-relative');
+      var menu = wrap ? wrap.querySelector('[class*="share-menu"]') : null;
+      if (!menu) return;
+      var isOpen = menu.style.display === 'block';
+      document.querySelectorAll('[class*="share-menu"]').forEach(function(m){ m.style.display='none'; });
+      menu.style.display = isOpen ? 'none' : 'block';
+    });
+  });
+  document.querySelectorAll('.share-copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var url = btn.dataset.url;
+      (navigator.clipboard
+        ? navigator.clipboard.writeText(url)
+        : Promise.reject()
+      ).then(function(){
+        btn.innerHTML = '<i class="fas fa-check me-2" style="color:var(--green)"></i>Copied!';
+        setTimeout(function(){ btn.innerHTML = '<i class="fas fa-link me-2" style="color:var(--muted)"></i>Copy link'; }, 2000);
+      }).catch(function(){
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        btn.innerHTML = '<i class="fas fa-check me-2" style="color:var(--green)"></i>Copied!';
+        setTimeout(function(){ btn.innerHTML = '<i class="fas fa-link me-2" style="color:var(--muted)"></i>Copy link'; }, 2000);
+      });
+    });
+  });
+  document.addEventListener('click', function(){
+    document.querySelectorAll('[class*="share-menu-"]').forEach(function(m){ m.style.display='none'; });
+  });
+})();
 
 // ── Toast helper ──────────────────────────────────────────────────
 function showToast(msg, type) {

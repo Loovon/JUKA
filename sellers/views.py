@@ -297,9 +297,11 @@ def delete_advert(request, pk):
 @login_required
 def feedback(request):
     # all reviews for products belonging to this seller
-    adverts = Advert.objects.filter(seller=request.user)  # adjust if your relation is different
+    adverts = Advert.objects.filter(seller=request.user)
     reviews = Review.objects.filter(advert__in=adverts).select_related("user", "advert")
-
+    # Mark feedback as read by stamping the session
+    from django.utils import timezone
+    request.session['last_feedback_check'] = timezone.now().isoformat()
     return render(request, "feedback.html", {"reviews": reviews})
 
 
@@ -420,7 +422,7 @@ def performance(request, seller_id):
         'cat_labels': cat_labels,
         'cat_counts': cat_counts,
         'insights': insights,
-        'show_sidebar': True,
+        'show_sidebar': False,  # analytics uses full-width layout
     }
     return render(request, "performance.html", context)
 

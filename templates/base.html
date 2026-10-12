@@ -119,6 +119,14 @@
           </a>
           {% endif %}
         </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item mx-1 position-relative">
+          <a class="nav-link" href="{% url 'my_orders' %}" title="My Orders">
+            <i class="fas fa-box fa-lg"></i>
+            {% if actionable_orders > 0 %}<span class="badge rounded-pill notif-badge">{{ actionable_orders }}</span>{% endif %}
+          </a>
+        </li>
+        {% endif %}
       </ul>
 
       <!-- Search -->
@@ -152,11 +160,16 @@
             {% if user.is_seller %}
             <li><a class="dropdown-item" href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}"><i class="fas fa-store me-2 text-muted fa-sm"></i>My Shop</a></li>
             <li><a class="dropdown-item" href="{% url 'my_adverts' %}"><i class="fas fa-list me-2 text-muted fa-sm"></i>My Adverts</a></li>
-            <li><a class="dropdown-item" href="{% url 'feedback' %}"><i class="fas fa-star me-2 text-muted fa-sm"></i>Feedback</a></li>
+            <li><a class="dropdown-item" href="{% url 'feedback' %}"><i class="fas fa-star me-2 text-muted fa-sm"></i>Feedback{% if unread_feedback > 0 %} <span class="badge rounded-pill ms-1" style="background:var(--brand);font-size:.6rem;padding:2px 6px;">{{ unread_feedback }}</span>{% endif %}</a></li>
             <li><a class="dropdown-item" href="{% url 'performance' seller_id=request.user.id %}"><i class="fas fa-chart-line me-2 text-muted fa-sm"></i>Analytics</a></li>
             <li><a class="dropdown-item" href="{% url 'settings' %}"><i class="fas fa-cog me-2 text-muted fa-sm"></i>Settings</a></li>
             {% endif %}
             <li><hr class="dropdown-divider"></li>
+            <li>
+              <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#escrowHelpModal">
+                <i class="fas fa-question-circle me-2" style="color:var(--amber)"></i>How Escrow Works
+              </button>
+            </li>
             <li>
               <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">
                 <i class="fas fa-sign-out-alt me-2"></i>Sign Out
@@ -203,7 +216,7 @@
       <div class="modal-body text-center p-4">
         <p class="text-muted small mb-4">Save listings, chat with sellers, and join the community.</p>
         <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-juka-primary w-100 mb-3">
-          <i class="fas fa-user me-2"></i>Login with Usrename and Password
+          <i class="fas fa-user me-2"></i>Login with Username and Password
         </a>
         <a href="{% provider_login_url 'google' %}?next={{ request.path }}" class="btn btn-outline-danger w-100 mb-3">
           <i class="fab fa-google me-2"></i>Continue with Google
@@ -387,6 +400,14 @@
     {% endif %}
 
     {% if user.is_authenticated %}
+    <a href="{% url 'my_orders' %}" class="bn-item {% if request.resolver_match.url_name == 'my_orders' or request.resolver_match.url_name == 'order_detail' %}active{% endif %}" title="My Orders">
+      <i class="fas fa-box"></i>
+      {% if actionable_orders > 0 %}<span class="bn-badge">{{ actionable_orders }}</span>{% endif %}
+      <span>Orders</span>
+    </a>
+    {% endif %}
+
+    {% if user.is_authenticated %}
     <a href="{% url 'profile' %}" class="bn-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" title="Profile">
       <i class="fas fa-user"></i>
       <span>Me</span>
@@ -399,6 +420,92 @@
     {% endif %}
   </div>
 </nav>
+
+<!-- ═══════════ ESCROW HELP MODAL ═══════════ -->
+<div class="modal fade" id="escrowHelpModal" tabindex="-1" aria-labelledby="escrowHelpLabel" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--brand),#c23a15);">
+        <h5 class="modal-title" id="escrowHelpLabel">
+          <i class="fas fa-shield-alt me-2"></i>How JUKA Escrow Works
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+
+        <!-- What is escrow -->
+        <div class="mb-4 p-3 rounded" style="background:var(--bg);border:1px solid var(--border);">
+          <h6 class="fw-bold mb-2"><i class="fas fa-lock me-2" style="color:var(--brand)"></i>What is Escrow?</h6>
+          <p class="mb-0 small">Escrow means <strong>JUKA holds your payment safely</strong> until the deal is complete. When you pay for an order, the money goes to JUKA — not directly to the seller. The seller only receives it after you confirm the goods or service were delivered. This protects you from scams and protects sellers from non-payment.</p>
+        </div>
+
+        <!-- Steps -->
+        <h6 class="fw-bold mb-3">The 5-Step Process</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6">
+            <div class="d-flex gap-3 align-items-start">
+              <div style="min-width:36px;height:36px;background:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">1</div>
+              <div><strong class="d-block small">Buyer Places Order</strong><span class="small text-muted">Browse, select, and place your order on JUKA.</span></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <div class="d-flex gap-3 align-items-start">
+              <div style="min-width:36px;height:36px;background:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">2</div>
+              <div><strong class="d-block small">Payment Held by JUKA</strong><span class="small text-muted">Pay via M-Pesa or PesaPal. Funds go to JUKA escrow — not the seller yet.</span></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <div class="d-flex gap-3 align-items-start">
+              <div style="min-width:36px;height:36px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#3d1c00;font-weight:700;flex-shrink:0;">3</div>
+              <div><strong class="d-block small">Seller Fulfils Order</strong><span class="small text-muted">Seller ships goods or delivers the service and marks the order fulfilled.</span></div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <div class="d-flex gap-3 align-items-start">
+              <div style="min-width:36px;height:36px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#3d1c00;font-weight:700;flex-shrink:0;">4</div>
+              <div><strong class="d-block small">Buyer Confirms Receipt</strong><span class="small text-muted">Once you're happy, click "Confirm Delivery" to release funds to the seller.</span></div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="d-flex gap-3 align-items-start">
+              <div style="min-width:36px;height:36px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">5</div>
+              <div><strong class="d-block small">Seller Gets Paid</strong><span class="small text-muted">Funds are released to the seller minus JUKA's escrow commission.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Commission -->
+        <div class="p-3 rounded mb-3" style="background:#fff8f0;border:1px solid var(--border);">
+          <h6 class="fw-bold mb-2"><i class="fas fa-percent me-2" style="color:var(--amber)"></i>Escrow Commission Rates</h6>
+          <div class="row g-2 text-center small">
+            <div class="col-4"><div class="p-2 rounded" style="background:#f8d7da;"><strong>Hustler</strong><br>8%</div></div>
+            <div class="col-4"><div class="p-2 rounded" style="background:#fff3f0;border:1px solid var(--brand);"><strong>Verified</strong><br><span style="color:var(--brand)">5%</span></div></div>
+            <div class="col-4"><div class="p-2 rounded" style="background:#fffbeb;"><strong>Pro</strong><br><span style="color:#7c4e00">2.5%</span></div></div>
+          </div>
+          <p class="small text-muted mt-2 mb-0">Commission is only charged on <strong>completed, released transactions</strong>. No commission on refunds.</p>
+        </div>
+
+        <!-- Dispute & Refund -->
+        <div class="p-3 rounded" style="background:var(--bg);border:1px solid var(--border);">
+          <h6 class="fw-bold mb-2"><i class="fas fa-balance-scale me-2" style="color:var(--brand)"></i>Disputes &amp; Refunds</h6>
+          <ul class="small mb-0">
+            <li>If you're not happy, open a dispute before confirming delivery.</li>
+            <li>JUKA's team reviews disputes within 48 hours.</li>
+            <li>If resolved in your favour, the full amount is refunded — no commission charged.</li>
+            <li>Funds are auto-released to the seller after 7 days if you don't respond.</li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="modal-footer justify-content-between">
+        <a href="{% url 'terms' %}#escrow" class="btn btn-juka-outline btn-sm" target="_blank">
+          <i class="fas fa-file-alt me-1"></i>Full Terms
+        </a>
+        <button type="button" class="btn btn-juka-primary btn-sm" data-bs-dismiss="modal">Got it!</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

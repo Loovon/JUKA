@@ -74,8 +74,6 @@ class AdvertModelTest(TestCase):
             role="seller"
         )
 
-        self.category = Category.objects.create(name="Electronics")
-
         self.shop = Shop.objects.create(
             seller=self.user,
             shop_name="JUKA Shop"
@@ -92,7 +90,6 @@ class AdvertModelTest(TestCase):
             shop=self.shop,
             seller=self.user,
             title="Phone",
-            category=self.category,
             price=10000,
             image=self.image
         )
@@ -106,7 +103,6 @@ class AdvertModelTest(TestCase):
             shop=self.shop,
             seller=self.user,
             title="TV",
-            category=self.category,
             price=50000,
             image=self.image
         )
@@ -118,14 +114,12 @@ class AdvertVariantTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username="seller2", password="pass")
-        self.category = Category.objects.create(name="Furniture")
         self.shop = Shop.objects.create(seller=self.user, shop_name="FurniShop")
 
         self.advert = Advert.objects.create(
             shop=self.shop,
             seller=self.user,
             title="Table",
-            category=self.category,
             price=2000,
             image=SimpleUploadedFile("a.jpg", b"img")
         )
@@ -134,10 +128,11 @@ class AdvertVariantTest(TestCase):
         variant = AdvertVariant.objects.create(
             advert=self.advert,
             color="Brown",
-            type="Wood"
+            type="Wood",
+            price=2500
         )
 
-        self.assertEqual(str(variant), "Variant of Table")
+        self.assertEqual(str(variant), "Variant of Table ( Brown)")
 
 
 class ShopImageTest(TestCase):

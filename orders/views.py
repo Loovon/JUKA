@@ -13,8 +13,13 @@ Flow:
 """
 import json
 import logging
+from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -22,6 +27,18 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from sellers.models import Advert
+from escrow.models import Escrow
+from escrow.services import (
+    EscrowTransitionError,
+    PayoutError,
+    mark_seller_fulfilled,
+    open_escrow_dispute,
+    release_escrow,
+    request_escrow_release,
+)
+from payments.gateways.pesapal import PaymentGatewayError
+from payments.models import Payment, PaymentEvent
+from payments.services import PaymentVerificationError, mark_payment_verified, start_payment
 from .models import Dispute, DisputeEvidence, EscrowTransaction, Order, OrderEvidence
 
 logger = logging.getLogger(__name__)
@@ -54,15 +71,17 @@ def create_order(request, advert_id):
 
 @login_required
 def order_detail(request, order_id):
-    order = get_object_or_404(Order, id=order_id)
+    order = get_object_or_404(Order.objects.select_related('buyer', 'seller', 'advert'), id=order_id)
     if request.user not in (order.buyer, order.seller) and not request.user.is_staff:
         return redirect('home')
     evidences = order.evidences.all()
     dispute = getattr(order, 'dispute', None)
+    escrow = Escrow.objects.filter(order=order).first()
     return render(request, 'orders/order_detail.html', {
         'order': order,
         'evidences': evidences,
         'dispute': dispute,
+        'escrow': escrow,
         'is_buyer': request.user == order.buyer,
         'is_seller': request.user == order.seller,
     })
@@ -84,34 +103,74 @@ def my_orders(request):
 def initiate_payment(request, order_id):
     order = get_object_or_404(Order, id=order_id, buyer=request.user)
 
-    if order.funds_held:
-        return JsonResponse({'success': False, 'message': 'Payment already completed.'})
+    if order.funds_held or order.status != 'pending':
+        return JsonResponse({'success': False, 'message': 'This order is not awaiting payment.'}, status=409)
+
+    gateway_name = request.POST.get('gateway', Payment.PAYMENT_GATEWAY_MPESA).strip().lower()
+    if gateway_name not in {Payment.PAYMENT_GATEWAY_MPESA, Payment.PAYMENT_GATEWAY_PESAPAL}:
+        return JsonResponse({'success': False, 'message': 'Choose M-Pesa or PesaPal.'}, status=400)
+
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order.pk)
+        payment = Payment.objects.filter(
+            order=order,
+            user=request.user,
+            gateway=gateway_name,
+            status=Payment.STATUS_PENDING,
+        ).order_by('-created_at').first()
+        if payment is None:
+            payment = Payment.objects.create(
+                order=order,
+                user=request.user,
+                gateway=gateway_name,
+                amount=order.amount,
+                currency='KES',
+            )
+        elif payment.provider_response:
+            prior_response = payment.provider_response
+            if gateway_name == Payment.PAYMENT_GATEWAY_PESAPAL and prior_response.get('redirect_url'):
+                return JsonResponse({'success': True, 'redirect_url': prior_response['redirect_url']})
+            if gateway_name == Payment.PAYMENT_GATEWAY_MPESA and prior_response.get('checkout_request_id'):
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Payment request is already in progress. Check your phone to complete it.',
+                })
+
+    if gateway_name == Payment.PAYMENT_GATEWAY_PESAPAL:
+        callback_url = getattr(settings, 'PESAPAL_CALLBACK_URL', '').strip()
+        if not callback_url:
+            return JsonResponse({'success': False, 'message': 'PesaPal HTTPS callback URL is not configured.'}, status=503)
+        try:
+            response = start_payment(payment, callback_url)
+        except (PaymentGatewayError, ImproperlyConfigured) as exc:
+            return JsonResponse({'success': False, 'message': str(exc)}, status=503)
+        checkout_url = response.get('redirect_url')
+        if not checkout_url:
+            return JsonResponse({'success': False, 'message': 'PesaPal did not return a checkout URL.'}, status=502)
+        return JsonResponse({'success': True, 'redirect_url': checkout_url})
+
+    if order.amount != order.amount.to_integral_value():
+        return JsonResponse({'success': False, 'message': 'M-Pesa checkout requires a whole-shilling order amount.'}, status=400)
 
     phone = request.POST.get('phone', '').strip().replace(' ', '').replace('+', '')
     if not phone:
-        # Try from user profile
         phone = getattr(request.user, 'phone_number', '') or ''
-    if not phone:
-        return JsonResponse({'success': False, 'message': 'Please provide your M-Pesa phone number.'}, status=400)
-
-    # Normalise to 2547XXXXXXXX
-    if phone.startswith('07') or phone.startswith('01'):
-        phone = '254' + phone[1:]
-    elif phone.startswith('7') or phone.startswith('1'):
-        phone = '254' + phone
 
     from orders.mpesa import stk_push
     result = stk_push(
         phone_number=phone,
         amount=int(order.amount),
-        account_reference=f'JUKA{order.id}',
+        account_reference=str(payment.provider_reference),
         description=f'Order #{order.id}',
     )
 
     if result['success']:
-        # Store checkout_request_id for callback matching
-        order.seller_notes = result.get('checkout_request_id', '')  # reuse field temporarily
-        order.save(update_fields=['seller_notes'])
+        payment.provider_response = result
+        payment.save(update_fields=['provider_response', 'updated_at'])
+    else:
+        payment.status = Payment.STATUS_FAILED
+        payment.provider_response = {'message': result.get('message', 'M-Pesa request failed.')}
+        payment.save(update_fields=['status', 'provider_response', 'updated_at'])
 
     return JsonResponse(result)
 
@@ -120,56 +179,69 @@ def initiate_payment(request, order_id):
 
 @csrf_exempt
 def mpesa_callback(request):
-    """Receive M-Pesa payment confirmation from Safaricom."""
+    """Verify M-Pesa callbacks against the server-side Daraja transaction query."""
     if request.method != 'POST':
         return JsonResponse({'ResultCode': 0, 'ResultDesc': 'Accepted'})
 
     try:
         data = json.loads(request.body)
         stk = data.get('Body', {}).get('stkCallback', {})
-        result_code = stk.get('ResultCode')
+        try:
+            result_code = int(stk.get('ResultCode'))
+        except (TypeError, ValueError):
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Invalid provider result code'}, status=400)
         checkout_id = stk.get('CheckoutRequestID', '')
+        if not checkout_id:
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Missing checkout reference'}, status=400)
+        payment = Payment.objects.filter(
+            gateway=Payment.PAYMENT_GATEWAY_MPESA,
+            provider_response__checkout_request_id=checkout_id,
+        ).select_related('order').first()
+        if payment is None:
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Payment not found'}, status=404)
 
-        if result_code == 0:
-            # Payment successful — find the order
-            order = Order.objects.filter(seller_notes=checkout_id).first()
-            if order and not order.funds_held:
-                order.funds_held = True
-                order.status = 'accepted'
-                order.save(update_fields=['funds_held', 'status'])
-
-                # Create escrow transaction record
-                metadata = stk.get('CallbackMetadata', {}).get('Item', [])
-                mpesa_ref = next((i['Value'] for i in metadata if i['Name'] == 'MpesaReceiptNumber'), '')
-                EscrowTransaction.objects.create(
-                    order=order,
-                    amount=order.amount,
-                    transaction_type='hold',
-                    status='completed',
-                    payment_method='mpesa',
-                    payment_reference=mpesa_ref,
-                    completed_at=timezone.now(),
+        if result_code != 0:
+            if payment.status == Payment.STATUS_PENDING:
+                payment.status = Payment.STATUS_FAILED
+                payment.save(update_fields=['status', 'updated_at'])
+                PaymentEvent.objects.get_or_create(
+                    payment=payment,
+                    event_type='payment_failed',
+                    defaults={'payload': {'result_code': result_code, 'checkout_request_id': checkout_id}},
                 )
+            return JsonResponse({'ResultCode': 0, 'ResultDesc': 'Accepted'})
 
-                # Notify seller
-                from django.core.mail import send_mail
-                from django.conf import settings as dj_settings
-                try:
-                    send_mail(
-                        f'New Order #{order.id} — Payment Received',
-                        f'Hi {order.seller.first_name or order.seller.username},\n\n'
-                        f'Buyer {order.buyer.username} has paid KSh {order.amount} for '
-                        f'"{order.advert.title if order.advert else "your listing"}".\n\n'
-                        'Log in to JUKA to confirm and fulfil the order.',
-                        dj_settings.DEFAULT_FROM_EMAIL,
-                        [order.seller.email],
-                        fail_silently=True,
-                    )
-                except Exception:
-                    pass
+        from orders.mpesa import verify_stk_push
+        verification = verify_stk_push(checkout_id)
+        if not verification.get('success') or not verification.get('paid'):
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Transaction verification is pending'}, status=503)
 
-    except Exception as e:
-        logger.error(f'M-Pesa callback error: {e}')
+        metadata_items = stk.get('CallbackMetadata', {}).get('Item', [])
+        metadata = {item.get('Name'): item.get('Value') for item in metadata_items if isinstance(item, dict)}
+        try:
+            callback_amount = Decimal(str(metadata['Amount']))
+        except (KeyError, InvalidOperation, TypeError):
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Invalid payment amount'}, status=400)
+        receipt = str(metadata.get('MpesaReceiptNumber') or '').strip()
+        if callback_amount != payment.amount or not receipt:
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Payment details do not match'}, status=400)
+
+        verified_data = {
+            'status': 'completed',
+            'merchant_reference': str(payment.provider_reference),
+            'amount': str(callback_amount),
+            'currency': 'KES',
+            'transaction_id': receipt,
+            'checkout_request_id': checkout_id,
+            'mpesa_receipt_number': receipt,
+        }
+        mark_payment_verified(payment, verified_data)
+    except (json.JSONDecodeError, TypeError, AttributeError) as exc:
+        logger.warning('Invalid M-Pesa callback payload: %s', type(exc).__name__)
+        return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Invalid callback payload'}, status=400)
+    except (PaymentVerificationError, PaymentGatewayError) as exc:
+        logger.warning('M-Pesa verification rejected: %s', str(exc))
+        return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Payment verification failed'}, status=400)
 
     return JsonResponse({'ResultCode': 0, 'ResultDesc': 'Accepted'})
 
@@ -180,11 +252,27 @@ def mpesa_callback(request):
 @require_POST
 def accept_order(request, order_id):
     order = get_object_or_404(Order, id=order_id, seller=request.user)
-    if order.status == 'pending':
+    if order.status == 'accepted' and order.funds_held:
         order.status = 'in_progress'
         order.save(update_fields=['status'])
+    else:
+        return JsonResponse({'success': False, 'message': 'Only paid orders can be accepted.'}, status=400)
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True})
+    return redirect('order_detail', order_id=order.id)
+
+
+@login_required
+@require_POST
+def fulfill_order(request, order_id):
+    order = get_object_or_404(Order, id=order_id, seller=request.user)
+    if order.status != 'in_progress':
+        return JsonResponse({'success': False, 'message': 'Accept the paid order before marking it fulfilled.'}, status=400)
+    try:
+        escrow = Escrow.objects.get(order=order)
+        mark_seller_fulfilled(escrow.pk, request.user)
+    except (Escrow.DoesNotExist, EscrowTransitionError) as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
     return redirect('order_detail', order_id=order.id)
 
 
@@ -221,22 +309,29 @@ def upload_evidence(request, order_id):
 def complete_order(request, order_id):
     order = get_object_or_404(Order, id=order_id, buyer=request.user)
 
-    if order.status not in ('in_progress', 'accepted'):
-        return JsonResponse({'success': False, 'message': 'Order cannot be completed at this stage.'}, status=400)
+    if order.status not in ('in_progress', 'accepted') or not order.funds_held:
+        return JsonResponse({'success': False, 'message': 'Only paid orders in progress can be completed.'}, status=400)
+
+    try:
+        escrow = Escrow.objects.get(order=order)
+        request_escrow_release(escrow.pk, request.user)
+        release_escrow(escrow.pk)
+    except Escrow.DoesNotExist:
+        return JsonResponse({'success': False, 'message': 'This order has no funded escrow.'}, status=409)
+    except EscrowTransitionError as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+    except PayoutError as exc:
+        message = f'{exc} Your funds remain protected in escrow.'
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({'success': False, 'message': message}, status=503)
+        messages.warning(request, message)
+        return redirect('order_detail', order_id=order.id)
 
     order.status = 'completed'
     order.funds_released = True
     order.completed_at = timezone.now()
     order.released_at = timezone.now()
     order.save(update_fields=['status', 'funds_released', 'completed_at', 'released_at'])
-
-    # Update escrow
-    tx = EscrowTransaction.objects.filter(order=order, transaction_type='hold').first()
-    if tx:
-        EscrowTransaction.objects.create(
-            order=order, amount=order.amount,
-            transaction_type='release', status='completed', completed_at=timezone.now()
-        )
 
     # Email seller
     from django.core.mail import send_mail
@@ -246,7 +341,7 @@ def complete_order(request, order_id):
             f'Order #{order.id} Completed — Funds Released',
             f'Hi {order.seller.first_name or order.seller.username},\n\n'
             f'The buyer has confirmed delivery of Order #{order.id}. '
-            f'KSh {order.amount} has been released to you.\n\nThank you for selling on JUKA!',
+            f'The payout provider has confirmed release of KSh {order.amount}.\n\nThank you for selling on JUKA!',
             dj_settings.DEFAULT_FROM_EMAIL, [order.seller.email], fail_silently=True,
         )
     except Exception:
@@ -273,6 +368,13 @@ def raise_dispute(request, order_id):
     description = request.POST.get('description', '').strip()
     if not reason or not description:
         return JsonResponse({'success': False, 'message': 'Reason and description required.'}, status=400)
+
+    escrow = Escrow.objects.filter(order=order).first()
+    if escrow:
+        try:
+            open_escrow_dispute(escrow.pk, reason=f'{reason}: {description}')
+        except EscrowTransitionError as exc:
+            return JsonResponse({'success': False, 'message': str(exc)}, status=400)
 
     Dispute.objects.create(
         order=order, initiated_by=request.user,
@@ -313,10 +415,7 @@ def resolve_dispute(request, dispute_id):
     dispute.resolved_at = timezone.now()
     dispute.save()
 
-    dispute.order.status = 'completed' if decision == 'favor_seller' else 'cancelled'
-    if decision == 'favor_seller':
-        dispute.order.funds_released = True
-        dispute.order.released_at = timezone.now()
+    dispute.order.status = 'disputed' if decision == 'favor_seller' else 'cancelled'
     dispute.order.save()
 
     return JsonResponse({'success': True, 'message': 'Dispute resolved.'})

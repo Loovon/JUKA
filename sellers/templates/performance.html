@@ -139,21 +139,30 @@
     </div>
 
     <div class="mt-5 card shadow-sm p-3">
-        <h5>Upload Support Files</h5>
-        <p class="text-muted">Upload a text document to extract notes or strategy ideas for your shop.</p>
-        <form method="post" enctype="multipart/form-data">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="fas fa-file-upload fa-lg" style="color:var(--brand)"></i>
+            <h5 class="mb-0">Upload Strategy Document</h5>
+        </div>
+        <p class="text-muted small mb-3">Upload a <strong>.txt</strong> file — shop notes, pricing strategy, product ideas. JUKA will parse and display the text alongside your live analytics.</p>
+        <form method="post" enctype="multipart/form-data" class="d-flex align-items-end gap-3 flex-wrap">
             {% csrf_token %}
-            <div class="mb-3">
-                <input type="file" name="document" class="form-control" required>
+            <div class="flex-grow-1">
+                <label class="form-label small fw-semibold">Choose file (.txt)</label>
+                <input type="file" name="document" accept=".txt" class="form-control form-control-sm" required>
             </div>
-            <button type="submit" class="btn btn-primary">Analyze</button>
+            <button type="submit" class="btn btn-juka-primary btn-sm px-4">
+                <i class="fas fa-bolt me-1"></i>Analyse
+            </button>
         </form>
 
         {% if extracted_text %}
-            <div class="mt-3 p-3 border rounded bg-light">
-                <h6>Extracted Text</h6>
-                <pre class="mb-0">{{ extracted_text }}</pre>
+        <div class="mt-4 p-3 rounded" style="background:var(--bg);border:1px solid var(--border);">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="fas fa-check-circle" style="color:var(--green)"></i>
+                <strong class="small">Document imported — strategy notes</strong>
             </div>
+            <pre class="mb-0 small" style="white-space:pre-wrap;max-height:320px;overflow-y:auto;font-family:inherit;color:var(--text);">{{ extracted_text }}</pre>
+        </div>
         {% endif %}
     </div>
 </div>

@@ -131,11 +131,6 @@ class MessageWithAdvertIntegrationTest(TestCase):
             username="buyer", email="buyer@test.com", password="pass1234"
         )
 
-        # Category (REQUIRED)
-        self.category = Category.objects.create(
-            name="Electronics"
-        )
-
         # Shop (REQUIRED)
         self.shop = Shop.objects.create(
             seller=self.seller,
@@ -155,7 +150,6 @@ class MessageWithAdvertIntegrationTest(TestCase):
             shop=self.shop,
             seller=self.seller,
             title="Test Advert",
-            category=self.category,
             price=1000.00,
             image=self.image,
             description="Advert description",
@@ -175,7 +169,6 @@ class MessageWithAdvertIntegrationTest(TestCase):
     def test_advert_shop_relationship(self):
         self.assertEqual(self.advert.shop, self.shop)
         self.assertEqual(self.advert.seller, self.seller)
-        self.assertEqual(self.advert.category, self.category)
 
     def test_message_flow(self):
         self.assertEqual(self.message.sender, self.buyer)

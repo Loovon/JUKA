@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}How to Sell on JUKA – Seller Guide{% endblock %}
+{% block meta_description %}Learn how to open a shop, list your products, and get paid safely through JUKA's escrow system. Kenya's artisan marketplace.{% endblock %}
+
+{% block content %}
+<div class="col-12">
+<div class="row justify-content-center py-4">
+<div class="col-lg-9">
+
+<!-- Header -->
+<div class="text-center mb-5">
+  <h1 class="fw-bold" style="font-family:'Sora',sans-serif;color:var(--text);">
+    How to Sell on JUKA
+  </h1>
+  <p class="text-muted" style="max-width:560px;margin:0 auto;">Everything you need to know to open your shop, list products and get paid — step by step.</p>
+  <div class="mt-4 d-flex flex-wrap gap-3 justify-content-center">
+    {% if user.is_authenticated and user.sellerprofile %}
+    <a href="{% url 'create_advert' %}" class="btn btn-juka-primary px-4">
+      <i class="fas fa-plus-circle me-2"></i>Post a Listing Now
+    </a>
+    <a href="{% url 'my_shop' seller_id=request.user.sellerprofile.id %}" class="btn btn-juka-outline px-4">
+      <i class="fas fa-store me-2"></i>My Seller Dashboard
+    </a>
+    {% else %}
+    <a href="{% url 'setup_seller_profile' %}" class="btn btn-juka-primary px-4">
+      <i class="fas fa-rocket me-2"></i>Start Selling Free
+    </a>
+    <a href="{% url 'subscription_plans' %}" class="btn btn-juka-outline px-4">
+      <i class="fas fa-tags me-2"></i>View Plans &amp; Pricing
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Why sell on JUKA -->
+<div class="card mb-5" style="border:none;background:linear-gradient(135deg,#fff8f0,#fff3e8);border-radius:var(--radius-lg);">
+  <div class="card-body p-4">
+    <h3 class="fw-bold mb-4 text-center" style="font-family:'Sora',sans-serif;">Why Sell on JUKA?</h3>
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="p-3 h-100 rounded" style="background:var(--surface);border:1px solid var(--border);">
+          <i class="fas fa-users fa-2x mb-2" style="color:var(--brand);display:block"></i>
+          <strong class="small">Thousands of Buyers</strong>
+          <p class="small text-muted mb-0 mt-1">Reach verified buyers across Kenya instantly</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 h-100 rounded" style="background:var(--surface);border:1px solid var(--border);">
+          <i class="fas fa-shield-alt fa-2x mb-2" style="color:var(--green);display:block"></i>
+          <strong class="small">Secure Escrow Payments</strong>
+          <p class="small text-muted mb-0 mt-1">Get paid safely — JUKA holds funds until delivery confirmed</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 h-100 rounded" style="background:var(--surface);border:1px solid var(--border);">
+          <i class="fas fa-chart-line fa-2x mb-2" style="color:var(--amber);display:block"></i>
+          <strong class="small">Free Analytics</strong>
+          <p class="small text-muted mb-0 mt-1">Track saves, views, messages and orders in real time</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 h-100 rounded" style="background:var(--surface);border:1px solid var(--border);">
+          <i class="fas fa-mobile-alt fa-2x mb-2" style="color:var(--brand);display:block"></i>
+          <strong class="small">Mobile First</strong>
+          <p class="small text-muted mb-0 mt-1">Manage your shop entirely from your phone</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step-by-step guide -->
+<h2 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Step-by-Step Seller Guide</h2>
+
+{% for step in steps %}{% endfor %}
+
+<!-- Step 1 -->
+<div class="card mb-3" style="border-left:4px solid var(--brand);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;flex-shrink:0;">1</div>
+      <div>
+        <h5 class="fw-bold mb-1">Create an Account or Sign In</h5>
+        <p class="mb-2 text-muted small">Free to join. Use your email or continue with Google. Your account is the foundation of your JUKA seller identity.</p>
+        <a href="{% url 'account_signup' %}" class="btn btn-juka-outline btn-sm">Create Account →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 2 -->
+<div class="card mb-3" style="border-left:4px solid var(--amber);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#3d1c00;font-weight:800;font-size:1.1rem;flex-shrink:0;">2</div>
+      <div>
+        <h5 class="fw-bold mb-1">Set Up Your Seller Profile &amp; Shop</h5>
+        <p class="mb-2 text-muted small">Go to <strong>Sell → Set Up Profile</strong>. Add your shop name, what you sell, your location and phone number. This creates your public shop page that buyers can visit. <strong>Phone number is required</strong> — buyers contact you via it and it links to M-Pesa payouts.</p>
+        <a href="{% url 'setup_seller_profile' %}" class="btn btn-juka-outline btn-sm">Open My Shop →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 3 -->
+<div class="card mb-3" style="border-left:4px solid var(--green);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;flex-shrink:0;">3</div>
+      <div>
+        <h5 class="fw-bold mb-1">Create Your First Listing</h5>
+        <p class="mb-2 text-muted small">Click <strong>+ Sell</strong> to post an advert. Fill in:</p>
+        <ul class="small text-muted mb-2">
+          <li><strong>Title</strong> — clear and descriptive (e.g. "Roofing Iron Sheets Gauge 28 — 12ft")</li>
+          <li><strong>Category &amp; Subcategory</strong> — helps buyers find you in search</li>
+          <li><strong>Price</strong> — the amount buyers will pay through escrow</li>
+          <li><strong>Images</strong> — at least one clear photo; multiple angles sell faster</li>
+          <li><strong>Description</strong> — dimensions, material, condition, delivery info</li>
+        </ul>
+        <p class="small text-muted mb-2">Add product variants (sizes, colours) if applicable. Adverts without images receive significantly less engagement — always add at least one photo.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'create_advert' %}" class="btn btn-juka-outline btn-sm">Post a Listing →</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 4 -->
+<div class="card mb-3" style="border-left:4px solid var(--brand);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;flex-shrink:0;">4</div>
+      <div>
+        <h5 class="fw-bold mb-1">Publish &amp; Manage Adverts</h5>
+        <p class="mb-2 text-muted small">New adverts default to Published. You can toggle them to Draft at any time from <strong>My Adverts</strong>. Keep listings up to date — remove sold-out items and update prices promptly to build buyer trust.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 5 -->
+<div class="card mb-3" style="border-left:4px solid var(--amber);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#3d1c00;font-weight:800;font-size:1.1rem;flex-shrink:0;">5</div>
+      <div>
+        <h5 class="fw-bold mb-1">Receive &amp; Manage Orders</h5>
+        <p class="mb-2 text-muted small">When a buyer places an order you receive a notification in the JUKA app and by email (if configured). Check <strong>My Orders</strong> to review all incoming orders. Respond to buyer messages promptly — fast response time improves your shop ranking.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 6 -->
+<div class="card mb-3" style="border-left:4px solid var(--green);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;flex-shrink:0;">6</div>
+      <div>
+        <h5 class="fw-bold mb-1">Fulfil the Order</h5>
+        <p class="mb-2 text-muted small">Once a buyer has paid, accept the order and deliver or ship the goods. Upload a delivery photo or proof of dispatch through the order page. Click <strong>Mark Fulfilled</strong> to tell the buyer you're done.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 7 — ESCROW -->
+<div class="card mb-3" style="border-left:4px solid var(--brand);background:#fff8f0;">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;flex-shrink:0;">7</div>
+      <div>
+        <h5 class="fw-bold mb-1">
+          <i class="fas fa-shield-alt me-1" style="color:var(--brand)"></i>
+          Escrow, Payments &amp; Payouts
+        </h5>
+        <p class="mb-2 text-muted small">JUKA uses <strong>escrow</strong> — the buyer's payment is held securely by JUKA until you mark the order fulfilled and the buyer confirms receipt. This protects both parties.</p>
+        <div class="table-responsive mb-2">
+          <table class="table table-sm small mb-0" style="background:transparent;">
+            <thead style="background:rgba(232,71,29,.08);">
+              <tr><th>Plan</th><th>Escrow Commission</th><th>Example (KSh 10,000 sale)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Hustler</td><td>8%</td><td>You receive KSh 9,200</td></tr>
+              <tr><td>Verified</td><td>5%</td><td>You receive KSh 9,500</td></tr>
+              <tr><td>Pro</td><td>2.5%</td><td>You receive KSh 9,750</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="small text-muted mb-2">
+          <li>Funds release when buyer confirms delivery, or automatically after 7 days.</li>
+          <li>Disputes freeze the escrow — JUKA reviews within 48 hours.</li>
+          <li>No commission is charged on refunded transactions.</li>
+        </ul>
+        <button class="btn btn-juka-outline btn-sm" data-bs-toggle="modal" data-bs-target="#escrowHelpModal">
+          <i class="fas fa-question-circle me-1"></i>Full Escrow Guide
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 8 -->
+<div class="card mb-5" style="border-left:4px solid var(--amber);">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-start">
+      <div style="min-width:44px;height:44px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#3d1c00;font-weight:800;font-size:1.1rem;flex-shrink:0;">8</div>
+      <div>
+        <h5 class="fw-bold mb-1">Grow Your Shop with Analytics</h5>
+        <p class="mb-2 text-muted small">Visit <strong>Analytics</strong> in your seller dashboard to see saves, messages, reviews and listing trends. Use this data to improve titles, update prices and focus on your best-performing categories. Verified and Pro sellers get access to advanced charts.</p>
+        {% if user.is_authenticated and user.sellerprofile %}
+        <a href="{% url 'performance' seller_id=request.user.id %}" class="btn btn-juka-outline btn-sm">View My Analytics →</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Plans CTA -->
+<div class="card mb-4" style="background:linear-gradient(135deg,var(--brand),#a02a0a);border:none;border-radius:var(--radius-lg);color:#fff;">
+  <div class="card-body p-4 text-center">
+    <h4 class="fw-bold mb-2" style="font-family:'Sora',sans-serif;">Ready to start?</h4>
+    <p class="mb-4 opacity-75 small">Choose a plan and open your shop in under 2 minutes.</p>
+    <div class="d-flex flex-wrap gap-3 justify-content-center">
+      <a href="{% url 'setup_seller_profile' %}" class="btn fw-bold px-4" style="background:#fff;color:var(--brand);border-radius:24px;">
+        <i class="fas fa-rocket me-2"></i>Start Selling
+      </a>
+      <a href="{% url 'subscription_plans' %}" class="btn fw-bold px-4" style="background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:24px;">
+        <i class="fas fa-tags me-2"></i>View Plans
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ quick access -->
+<div class="text-center mb-4">
+  <p class="text-muted small">
+    <i class="fas fa-question-circle me-1" style="color:var(--amber)"></i>
+    Questions? Read our <a href="{% url 'terms' %}" style="color:var(--brand)">Terms &amp; Conditions</a> or
+    <a href="#" data-bs-toggle="modal" data-bs-target="#escrowHelpModal" style="color:var(--brand)">learn how escrow works</a>.
+  </p>
+</div>
+
+</div>
+</div>
+</div>
+{% endblock %}

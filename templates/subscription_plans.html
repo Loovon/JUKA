@@ -32,6 +32,11 @@
       <div class="card-header py-3" style="background:var(--bg);">
         <span class="badge mb-2" style="background:#6c757d;color:#fff;font-size:.75rem;padding:4px 12px;border-radius:20px;">HUSTLER</span>
         <h3 style="font-family:'Sora',sans-serif;color:var(--text);">KSh 500<small class="text-muted fs-6">/month</small></h3>
+        <div class="mt-1">
+          <span class="badge" style="background:#f8d7da;color:#842029;font-size:.78rem;padding:4px 10px;border-radius:20px;">
+            <i class="fas fa-percent me-1"></i>8% escrow commission
+          </span>
+        </div>
       </div>
       <div class="card-body text-start">
         <ul class="list-unstyled mb-4">
@@ -68,6 +73,11 @@
       <div class="card-header py-3 mt-2" style="background:#fff3f0;border-bottom:1px solid var(--border);">
         <span class="badge mb-2" style="background:var(--brand);color:#fff;font-size:.75rem;padding:4px 12px;border-radius:20px;">VERIFIED</span>
         <h3 style="font-family:'Sora',sans-serif;color:var(--brand);">KSh 2,500<small class="text-muted fs-6">/month</small></h3>
+        <div class="mt-1">
+          <span class="badge" style="background:var(--brand);color:#fff;font-size:.78rem;padding:4px 10px;border-radius:20px;">
+            <i class="fas fa-percent me-1"></i>5% escrow commission
+          </span>
+        </div>
       </div>
       <div class="card-body text-start">
         <ul class="list-unstyled mb-4">
@@ -76,7 +86,7 @@
           <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Verified ✓ badge</li>
           <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Priority search ranking</li>
           <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Analytics dashboard</li>
-          <li class="mb-2 text-muted"><i class="fas fa-times me-2"></i>No Pro features</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Save 3% vs Hustler</li>
         </ul>
         {% if user.is_authenticated %}
         <form method="post" action="{% url 'activate_subscription' %}">
@@ -101,6 +111,11 @@
       <div class="card-header py-3" style="background:#fffbeb;">
         <span class="badge mb-2" style="background:#f5a623;color:#3d1c00;font-size:.75rem;padding:4px 12px;border-radius:20px;">PRO</span>
         <h3 style="font-family:'Sora',sans-serif;color:#7c4e00;">KSh 5,000<small class="text-muted fs-6">/month</small></h3>
+        <div class="mt-1">
+          <span class="badge" style="background:var(--amber);color:#3d1c00;font-size:.78rem;padding:4px 10px;border-radius:20px;">
+            <i class="fas fa-percent me-1"></i>2.5% escrow commission
+          </span>
+        </div>
       </div>
       <div class="card-body text-start">
         <ul class="list-unstyled mb-4">
@@ -109,7 +124,7 @@
           <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Featured homepage placement</li>
           <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Advanced analytics</li>
           <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Bulk advert upload</li>
-          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Dedicated support</li>
+          <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Lowest 2.5% commission</li>
         </ul>
         {% if user.is_authenticated %}
         <form method="post" action="{% url 'activate_subscription' %}">
@@ -129,6 +144,27 @@
   </div>
 
 </div><!-- /row -->
+
+<!-- Commission explainer -->
+<div class="card mb-4" style="border-left:4px solid var(--amber);">
+  <div class="card-body">
+    <h5 class="mb-3"><i class="fas fa-chart-line me-2" style="color:var(--amber)"></i>Why upgrade? Commission savings add up fast</h5>
+    <p class="small text-muted mb-3">Every time you complete a sale through JUKA escrow, a commission is deducted before payout. A higher plan means a lower rate — which means more money in your pocket on every sale.</p>
+    <div class="table-responsive">
+      <table class="table table-sm small mb-0">
+        <thead style="background:var(--bg);">
+          <tr><th>Monthly Sales</th><th style="color:#6c757d;">Hustler (8%)</th><th style="color:var(--brand);">Verified (5%)</th><th style="color:#7c4e00;">Pro (2.5%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>KSh 20,000</td><td style="color:#842029;">−KSh 1,600</td><td style="color:var(--brand);">−KSh 1,000</td><td style="color:var(--green);">−KSh 500</td></tr>
+          <tr><td>KSh 50,000</td><td style="color:#842029;">−KSh 4,000</td><td style="color:var(--brand);">−KSh 2,500</td><td style="color:var(--green);">−KSh 1,250</td></tr>
+          <tr><td>KSh 100,000</td><td style="color:#842029;">−KSh 8,000</td><td style="color:var(--brand);">−KSh 5,000</td><td style="color:var(--green);">−KSh 2,500</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Amounts shown are escrow commissions only and exclude the monthly subscription fee.</p>
+  </div>
+</div>
 
 <!-- Payment instructions -->
 <div class="card mb-4" style="border-left:4px solid var(--brand);">

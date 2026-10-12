@@ -1,41 +1,142 @@
 {% extends "base.html" %}
 {% load static %}
+{% block title %}Become a Seller – JUKA{% endblock %}
+{% block meta_description %}Set up your JUKA seller profile and start listing products to thousands of buyers across Kenya.{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card shadow-lg border-0 rounded-3">
-                <div class="card-header bg-warning text-white text-center">
-                    <h4 class="mb-0">Set Up Your Seller Profile</h4>
-                </div>
-                <div class="card-body p-4">
-                    <form method="POST">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="form-label">Store Name</label>
-                            {{ form.store_name }}
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Store Description</label>
-                            {{ form.store_description }}
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Address</label>
-                            {{ form.address }}
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Phone Number</label>
-                            {{ form.phone_number }}
-                        </div>
-                        <button type="submit" class="btn btn-warning w-100">Save & Continue</button>
-                    </form>
-                </div>
-                <div class="card-footer text-center">
-                    <small class="text-muted">By becoming a seller, you agree to our terms & conditions.</small>
-                </div>
-            </div>
-        </div>
+<div class="col-12">
+<div class="row justify-content-center py-4">
+<div class="col-lg-7 col-md-9">
+
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <div class="mb-3">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:linear-gradient(135deg,var(--brand),var(--amber));border-radius:50%;">
+        <i class="fas fa-store fa-xl" style="color:#fff"></i>
+      </span>
     </div>
+    <h2 style="font-family:'Sora',sans-serif;color:var(--text);">Open Your JUKA Shop</h2>
+    <p class="text-muted">Fill in your shop details below. Fields marked <span style="color:var(--brand)">*</span> are required.</p>
+  </div>
+
+  <!-- Trust indicators -->
+  <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
+    <span class="trust-badge"><i class="fas fa-shield-alt me-1" style="color:var(--green)"></i>Secure Profile</span>
+    <span class="trust-badge"><i class="fas fa-lock me-1" style="color:var(--brand)"></i>Escrow Protected Sales</span>
+    <span class="trust-badge"><i class="fas fa-users me-1" style="color:var(--amber)"></i>Thousands of Buyers</span>
+  </div>
+
+  <div class="card shadow-sm" style="border-radius:var(--radius-lg);border:1px solid var(--border);">
+    <div class="card-header text-center py-3" style="background:linear-gradient(135deg,var(--brand) 0%,#c23a15 100%);border-radius:var(--radius-lg) var(--radius-lg) 0 0;">
+      <h5 class="mb-0 fw-bold" style="color:#fff;font-family:'Sora',sans-serif;">
+        <i class="fas fa-id-card me-2"></i>Seller Profile Details
+      </h5>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="alert alert-danger mb-4" role="alert">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          <strong>Please fix the errors below before continuing.</strong>
+          {% for field in form %}{% for error in field.errors %}
+          <div class="small mt-1">{{ field.label }}: {{ error }}</div>
+          {% endfor %}{% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Shop / Store Name -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            Shop / Store Name <span style="color:var(--brand)">*</span>
+          </label>
+          {{ form.store_name }}
+          <div class="form-text">This is the public name buyers will see. Make it clear and memorable.</div>
+          {% if form.store_name.errors %}<div class="text-danger small mt-1">{{ form.store_name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            What do you sell? <span style="color:var(--brand)">*</span>
+          </label>
+          {{ form.store_description }}
+          <div class="form-text">Describe your products, materials, and what makes your shop unique. At least 20 characters.</div>
+          {% if form.store_description.errors %}<div class="text-danger small mt-1">{{ form.store_description.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="row g-3 mb-4">
+          <!-- Phone -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              Phone Number <span style="color:var(--brand)">*</span>
+            </label>
+            {{ form.phone_number }}
+            <div class="form-text">M-Pesa number buyers can reach you on (e.g. 07XX XXX XXX).</div>
+            {% if form.phone_number.errors %}<div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>{% endif %}
+          </div>
+          <!-- Address / Location -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Your Location</label>
+            {{ form.address }}
+            <div class="form-text">Town or area (e.g. Nairobi CBD, Mombasa Road). Helps buyers find you.</div>
+            {% if form.address.errors %}<div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- Consent -->
+        <div class="mb-4 p-3 rounded" style="background:var(--bg);border:1px solid var(--border);">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="agreeTerms" name="agree_terms" required>
+            <label class="form-check-label small" for="agreeTerms">
+              I have read and agree to the
+              <a href="{% url 'terms' %}" target="_blank" style="color:var(--brand);">Terms &amp; Conditions</a>,
+              including the escrow commission structure and seller obligations.
+              <span style="color:var(--brand)">*</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-juka-primary w-100 py-2 fw-bold" style="font-size:1rem;">
+          <i class="fas fa-rocket me-2"></i>Create My Shop &amp; Start Selling
+        </button>
+      </form>
+    </div><!-- /card-body -->
+
+    <div class="card-footer text-center py-3" style="background:var(--bg);border-radius:0 0 var(--radius-lg) var(--radius-lg);border-top:1px solid var(--border);">
+      <small class="text-muted">
+        <i class="fas fa-info-circle me-1" style="color:var(--amber)"></i>
+        After setup you can upgrade your plan and publish your first listing immediately.
+        All sales go through JUKA's secure <a href="{% url 'terms' %}#escrow" style="color:var(--brand);">escrow system</a>.
+      </small>
+    </div>
+  </div><!-- /card -->
+
+  <!-- What happens next -->
+  <div class="mt-4 row g-3 text-center">
+    <div class="col-4">
+      <div class="p-3 rounded" style="background:var(--surface);border:1px solid var(--border);">
+        <i class="fas fa-store fa-lg mb-2" style="color:var(--brand);display:block"></i>
+        <div class="small fw-semibold">1. Shop Created</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="p-3 rounded" style="background:var(--surface);border:1px solid var(--border);">
+        <i class="fas fa-tags fa-lg mb-2" style="color:var(--amber);display:block"></i>
+        <div class="small fw-semibold">2. Post Adverts</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="p-3 rounded" style="background:var(--surface);border:1px solid var(--border);">
+        <i class="fas fa-money-bill-wave fa-lg mb-2" style="color:var(--green);display:block"></i>
+        <div class="small fw-semibold">3. Get Paid Safely</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
 </div>
 {% endblock %}

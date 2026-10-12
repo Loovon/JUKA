@@ -1,1 +1,28 @@
-node_modules
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Local databases and backups
+db.sqlite3
+db-from-*.sqlite3
+*-DATABASE-BACKUPS/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/*.log
+
+# User-uploaded media
+media/
+
+# Test and diagnostic artifacts
+.pytest_cache/
+.coverage
+htmlcov/

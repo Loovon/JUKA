@@ -6,7 +6,8 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect
-from django.db.models import Q, Count
+from django.db.models import Q, Count, F
+from django.utils import timezone
 from sellers.models import Advert
 from django.conf import settings
 from products.models import Product
@@ -164,3 +165,84 @@ def product_list(request):
 
 
 
+
+
+def hottest_deals(request):
+    """
+    Hottest Deals — ranked by a weighted engagement score:
+      score = (saves × 3) + (likes × 2) + (orders × 5) + (views × 1)
+    Personalised further for authenticated users: adverts in categories
+    they have previously saved or viewed are boosted to the top section.
+    Falls back gracefully when activity data is sparse.
+    """
+    from django.core.paginator import Paginator
+    from customers.models import AdvertLike, ProductView
+    from orders.models import Order
+
+    # Build base queryset with engagement counts
+    adverts_qs = (
+        Advert.objects.filter(active=True)
+        .select_related('shop', 'seller')
+        .prefetch_related('images', 'saveditem_set', 'likes')
+        .annotate(
+            save_count=Count('saveditem', distinct=True),
+            like_count=Count('likes', distinct=True),
+            order_count=Count('orders', distinct=True),
+            view_count=Count('page_views', distinct=True),
+        )
+        .order_by(
+            # Weighted score: saves×3 + likes×2 + orders×5 + views×1
+            # Django doesn't support arithmetic in order_by directly,
+            # so we bring the scoring into Python after a capped queryset.
+        )
+    )
+
+    # Compute score in Python — cap at 200 adverts to avoid heavy scans
+    adverts_list = list(adverts_qs[:200])
+    for a in adverts_list:
+        a._score = (
+            (a.save_count * 3) +
+            (a.like_count * 2) +
+            (a.order_count * 5) +
+            (a.view_count * 1)
+        )
+    adverts_list.sort(key=lambda a: a._score, reverse=True)
+
+    # Personalise: if logged in, surface adverts from preferred categories first
+    preferred_category_ids = set()
+    if request.user.is_authenticated:
+        preferred_category_ids = set(
+            SavedItem.objects.filter(user=request.user)
+            .values_list('advert__subcategory_id', flat=True)
+            .exclude(advert__subcategory_id=None)[:20]
+        )
+
+    if preferred_category_ids:
+        personal = [a for a in adverts_list if getattr(a.subcategory, 'id', None) in preferred_category_ids]
+        rest = [a for a in adverts_list if a not in personal]
+        adverts_list = personal + rest
+
+    paginator = Paginator(adverts_list, 24)
+    page_obj = paginator.get_page(request.GET.get('page', 1))
+
+    # Recently added — separate section on page 1
+    recent = (
+        Advert.objects.filter(active=True)
+        .select_related('shop', 'seller')
+        .prefetch_related('images', 'saveditem_set', 'likes')
+        .order_by('-created_at')[:8]
+    )
+
+    return render(request, 'hottest_deals.html', {
+        'adverts': page_obj.object_list,
+        'page_obj': page_obj,
+        'recent': recent,
+        'show_sidebar': False,
+    })
+
+
+def how_to_sell(request):
+    """Seller guide — public page explaining the selling process on JUKA."""
+    return render(request, 'how_to_sell.html', {
+        'show_sidebar': False,
+    })
