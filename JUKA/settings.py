@@ -50,6 +50,12 @@ SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
+# Allow all Vercel preview and production deployment URLs.
+# Django's leading-dot syntax matches any subdomain:
+#   '.vercel.app' matches foo.vercel.app, foo-bar.vercel.app, etc.
+# This is additive — it never removes hosts already present in the env var.
+if '.vercel.app' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('.vercel.app')
 # Application definition
 
 INSTALLED_APPS = [
