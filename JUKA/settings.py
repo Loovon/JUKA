@@ -361,6 +361,20 @@ SESSION_COOKIE_AGE = 3600  # 1 hour
 SESSION_SAVE_EVERY_REQUEST = True
 
 # Logging Configuration for Audit Trail
+# On read-only filesystems (Vercel) we fall back to console-only logging.
+# On Render and local dev the rotating file handler is used alongside console.
+_LOG_FILE = os.path.join(BASE_DIR, 'logs', 'juka.log')
+_LOG_DIR  = os.path.dirname(_LOG_FILE)
+_can_write_log = False
+try:
+    os.makedirs(_LOG_DIR, exist_ok=True)
+    # Probe writeability with a non-destructive open
+    with open(_LOG_FILE, 'a'):
+        pass
+    _can_write_log = True
+except OSError:
+    pass  # read-only filesystem (Vercel) — use console only
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -371,14 +385,16 @@ LOGGING = {
         },
     },
     'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'juka.log'),
-            'maxBytes': 1024 * 1024 * 10,  # 10MB
-            'backupCount': 10,
-            'formatter': 'verbose',
-        },
+        **({
+            'file': {
+                'level': 'INFO',
+                'class': 'logging.handlers.RotatingFileHandler',
+                'filename': _LOG_FILE,
+                'maxBytes': 1024 * 1024 * 10,  # 10MB
+                'backupCount': 10,
+                'formatter': 'verbose',
+            },
+        } if _can_write_log else {}),
         'console': {
             'level': 'DEBUG',
             'class': 'logging.StreamHandler',
@@ -387,20 +403,18 @@ LOGGING = {
     },
     'loggers': {
         'django': {
-            'handlers': ['file', 'console'],
+            'handlers': ['file', 'console'] if _can_write_log else ['console'],
             'level': 'INFO',
         },
         'audit': {
-            'handlers': ['file'],
+            'handlers': ['file'] if _can_write_log else ['console'],
             'level': 'INFO',
         },
     },
 }
 
-# Ensure logs directory exists
-LOG_DIR = os.path.join(BASE_DIR, 'logs')
-if not os.path.exists(LOG_DIR):
-    os.makedirs(LOG_DIR)
+# LOG_DIR kept for any code that references it directly
+LOG_DIR = _LOG_DIR
 
 # Rate Limiting (requires django-ratelimit)
 RATELIMIT_ENABLE = os.environ.get('RATELIMIT_ENABLE', 'True') == 'True'
