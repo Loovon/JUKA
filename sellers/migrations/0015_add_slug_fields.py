@@ -30,32 +30,45 @@ def populate_slugs(apps, schema_editor):
             advert.save(update_fields=['slug'])
 
 
+def ensure_slug_columns(apps, schema_editor):
+    """
+    On PostgreSQL only: add slug columns idempotently so the migration is safe
+    to re-run on a database where a previous partial attempt already added them.
+
+    On SQLite and other backends: do nothing — the preceding AddField operations
+    already created the columns via Django's normal schema editor.
+
+    PostgreSQL's ADD COLUMN IF NOT EXISTS (≥9.6) makes this fully idempotent.
+    """
+    if schema_editor.connection.vendor != 'postgresql':
+        return
+    schema_editor.execute(
+        "ALTER TABLE sellers_shop "
+        "ADD COLUMN IF NOT EXISTS slug varchar(120) NULL"
+    )
+    schema_editor.execute(
+        "ALTER TABLE sellers_advert "
+        "ADD COLUMN IF NOT EXISTS slug varchar(255) NULL"
+    )
+
+
 def add_slug_unique_indexes(apps, schema_editor):
     """
     Create UNIQUE indexes for slug on sellers_shop and sellers_advert using
-    IF NOT EXISTS so this step is idempotent on both a fresh database and one
-    where a previous failed migration attempt already created these objects.
+    IF NOT EXISTS — idempotent on any database that has been partially migrated.
 
     We use raw SQL instead of AlterField because on PostgreSQL, AlterField
-    unconditionally emits a secondary varchar_pattern_ops (_like) index the
-    moment it detects a uniqueness change, and there is no field option that
-    suppresses it.  IF NOT EXISTS is supported on both SQLite (≥3.24) and
-    PostgreSQL (≥9.5), covering all supported versions.
-
-    The matching state_operations below keep Django's internal migration state
-    consistent with what the database now contains.
+    unconditionally emits a secondary varchar_pattern_ops (_like) index whenever
+    it detects a uniqueness change, causing 'relation already exists' errors on
+    re-runs.  IF NOT EXISTS avoids this entirely.
     """
     vendor = schema_editor.connection.vendor
 
-    # --- sellers_shop.slug ---
     schema_editor.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS sellers_shop_slug_96ffc67a_uniq "
         "ON sellers_shop (slug)"
     )
     if vendor == 'postgresql':
-        # PostgreSQL needs a varchar_pattern_ops index for correct LIKE queries
-        # outside the C locale (Django would normally create this alongside the
-        # unique index; we do it explicitly here so it is also idempotent).
         schema_editor.execute(
             "CREATE INDEX IF NOT EXISTS sellers_shop_slug_96ffc67a_like "
             "ON sellers_shop (slug varchar_pattern_ops)"
@@ -64,7 +77,6 @@ def add_slug_unique_indexes(apps, schema_editor):
             "ALTER TABLE sellers_shop ALTER COLUMN slug SET NOT NULL"
         )
 
-    # --- sellers_advert.slug ---
     schema_editor.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS sellers_advert_slug_dd71e6d0_uniq "
         "ON sellers_advert (slug)"
@@ -86,26 +98,38 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Step 1: add nullable slug columns — no index yet.
+        # ── Step 1a: add nullable slug columns via Django's normal AddField ──
+        # This runs real SQL on SQLite and other backends.
+        # On PostgreSQL the SQL is also run here on a fresh database.
         migrations.AddField(
             model_name='shop',
             name='slug',
-            field=models.SlugField(blank=True, max_length=120, null=True, db_index=False),
+            field=models.SlugField(blank=True, max_length=120, null=True,
+                                   db_index=False),
         ),
         migrations.AddField(
             model_name='advert',
             name='slug',
-            field=models.SlugField(blank=True, max_length=255, null=True, db_index=False),
+            field=models.SlugField(blank=True, max_length=255, null=True,
+                                   db_index=False),
         ),
 
-        # Step 2: fill slug values before enforcing uniqueness.
+        # ── Step 1b: PostgreSQL partial-run guard ─────────────────────────────
+        # If the AddField steps above failed on a previous run (e.g. connection
+        # drop during deployment) and were retried, the columns may already
+        # exist.  This RunPython re-adds them with IF NOT EXISTS, making the
+        # migration safe to re-run.  On SQLite this is a no-op.
+        migrations.RunPython(
+            ensure_slug_columns,
+            reverse_code=migrations.RunPython.noop,
+        ),
+
+        # ── Step 2: populate slug values before enforcing uniqueness ──────────
         migrations.RunPython(populate_slugs, reverse_code=migrations.RunPython.noop),
 
-        # Step 3: enforce uniqueness.
-        #
-        # database_operations: idempotent raw SQL on every backend.
-        # state_operations:    update Django's migration state so it knows the
-        #                      field is now unique=True (no SQL is run for these).
+        # ── Step 3: enforce uniqueness ────────────────────────────────────────
+        # database_operations: idempotent raw SQL (IF NOT EXISTS on all backends)
+        # state_operations:    tell Django the field is now unique=True
         migrations.SeparateDatabaseAndState(
             database_operations=[
                 migrations.RunPython(

@@ -21,16 +21,11 @@ import django
 django.setup()
 
 # ── Run migrations on cold start ──────────────────────────────────────────────
-# This is safe to call on every cold start: Django checks django_migrations and
-# only applies unapplied migrations. If nothing is pending it returns immediately.
-try:
-    from django.core.management import call_command
-    call_command('migrate', '--noinput', verbosity=0)
-except Exception as e:
-    # Log but do not crash — a migration failure should surface in logs, not
-    # prevent the app from starting for requests that don't need the new schema.
-    import logging
-    logging.getLogger(__name__).error('migrate failed on cold start: %s', e)
+# This is idempotent: Django checks django_migrations and only applies what is
+# pending. Re-raises on failure so Vercel surfaces the error in function logs
+# rather than starting the app with an inconsistent schema.
+from django.core.management import call_command
+call_command('migrate', '--noinput', verbosity=1)
 
 # ── Collect static files ───────────────────────────────────────────────────────
 try:
