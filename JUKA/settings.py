@@ -48,15 +48,15 @@ CSRF_COOKIE_SECURE = os.environ.get('CSRF_COOKIE_SECURE', str(not DEBUG)).strip(
 SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'False').strip().lower() == 'true'
 SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1' 'juka.co.ke', 'www.juka.co.ke', 'localhost',).split(',')
+ALLOWED_HOSTS = os.environ.get(
+    'ALLOWED_HOSTS',
+    'localhost,127.0.0.1,juka-1.onrender.com,juka.co.ke,www.juka.co.ke'
+).strip().split(',')
 
-# Allow all Vercel preview and production deployment URLs.
-# Django's leading-dot syntax matches any subdomain:
-#   '.vercel.app' matches foo.vercel.app, foo-bar.vercel.app, etc.
-# This is additive — it never removes hosts already present in the env var.
+ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS if host.strip()]
+
 if '.vercel.app' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('.vercel.app')
-# Application definition
 
 INSTALLED_APPS = [
     'customers',
