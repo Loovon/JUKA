@@ -218,10 +218,11 @@
         <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-juka-primary w-100 mb-3">
           <i class="fas fa-user me-2"></i>Login with Username and Password
         </a>
-        {# TODO: re-enable once Google SocialApp is configured in the Vercel production admin #}
-        {# <a href="{% provider_login_url 'google' %}?next={{ request.path }}" class="btn btn-outline-danger w-100 mb-3"> #}
-        {#   <i class="fab fa-google me-2"></i>Continue with Google #}
-        {# </a> #}
+        {% if google_login_available %}
+        <a href="{% provider_login_url 'google' %}?next={{ request.path }}" class="btn btn-outline-danger w-100 mb-3">
+          <i class="fab fa-google me-2"></i>Continue with Google
+        </a>
+        {% endif %}
         <p class="small text-muted mb-0">New here? <a href="{% url 'account_signup' %}" style="color:var(--brand);font-weight:600;">Create an account</a></p>
       </div>
     </div>

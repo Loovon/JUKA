@@ -13,6 +13,8 @@ class StaticViewSitemap(Sitemap):
             "home",
             "search",
             "map",
+            "hottest_deals",
+            "how_to_sell",
         ]
 
     def location(self, item):
@@ -29,6 +31,9 @@ class AdvertSitemap(Sitemap):
     def lastmod(self, obj):
         return obj.created_at
 
+    def location(self, obj):
+        return obj.get_absolute_url()
+
 
 class ShopSitemap(Sitemap):
     changefreq = "weekly"
@@ -39,6 +44,9 @@ class ShopSitemap(Sitemap):
 
     def lastmod(self, obj):
         return obj.created_at
+
+    def location(self, obj):
+        return obj.get_absolute_url()
 
 
 class CategorySitemap(Sitemap):

@@ -22,9 +22,9 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
       <p class="card-price">KSh {{ advert.price }}</p>
     </a>
     {% if advert.shop.rank == 'pro' %}
-    <span style="font-size:.6rem;font-weight:700;color:var(--amber);">⭐ Pro</span>
+    <span class="advert-rank-badge advert-rank-badge--pro">⭐ Pro</span>
     {% elif advert.shop.rank == 'verified' %}
-    <span style="font-size:.6rem;font-weight:700;color:var(--green);"><i class="fas fa-check-circle"></i> Verified</span>
+    <span class="advert-rank-badge advert-rank-badge--verified"><i class="fas fa-check-circle"></i> Verified</span>
     {% endif %}
   </div>
 

@@ -212,7 +212,10 @@
   <!-- Attributes -->
   <h5 class="fw-semibold mt-4 mb-2">Product Details</h5>
   <ul class="list-group list-group-flush mb-4">
-    {% if advert.subcategory %}<li class="list-group-item small"><strong>Category:</strong> {{ advert.subcategory.name }}</li>{% endif %}
+    {% if advert.subcategory %}<li class="list-group-item small"><strong>Category:</strong>
+      <a href="{% url 'product_list_by_category' advert.subcategory.slug %}" class="advert-cat-label advert-cat-label-link ms-1">{{ advert.subcategory.name }}</a>
+      {% if advert.parent_category %}<a href="{% url 'product_list_by_category' advert.parent_category.slug %}" class="advert-cat-label advert-cat-label-link ms-1">{{ advert.parent_category.name }}</a>{% endif %}
+    </li>{% endif %}
     {% if advert.type %}<li class="list-group-item small"><strong>Type:</strong> {{ advert.type }}</li>{% endif %}
     {% if advert.size %}<li class="list-group-item small"><strong>Size:</strong> {{ advert.size }}</li>{% endif %}
     {% if advert.thickness %}<li class="list-group-item small"><strong>Thickness:</strong> {{ advert.thickness }}</li>{% endif %}
@@ -466,7 +469,7 @@
         </div>
       </div>
 
-      <a href="{% url 'my_shop' seller_id=advert.seller.sellerprofile.id %}"
+      <a href="{% url 'public_shop' shop_slug=advert.seller.shop.slug %}"
          class="btn btn-outline-secondary btn-sm w-100 mb-2">Visit Shop</a>
 
       {% if user.is_authenticated %}

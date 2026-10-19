@@ -7,7 +7,7 @@
             <h2 class="mb-1">{{ shop.shop_name }} Performance</h2>
             <p class="text-muted mb-0">Real-time shop insights for your active listings.</p>
         </div>
-        <a href="{% url 'my_shop' seller_id=shop.seller.id %}" class="btn btn-outline-secondary">
+        <a href="{% url 'public_shop' shop_slug=shop.slug %}" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-left me-1"></i> Back to Shop
         </a>
     </div>

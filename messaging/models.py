@@ -24,7 +24,17 @@ class Message(models.Model):
         return f"{self.sender} → {self.receiver}: {self.content[:20]}"
 
     def get_absolute_url(self):
-        return f"/messages/conversation/{self.sender.id}/"
+        from django.urls import reverse as _reverse
+        # Requires both user_id and advert_id; fall back to inbox if advert is gone
+        if self.advert_id:
+            try:
+                return _reverse('conversation', kwargs={
+                    'user_id': self.sender_id,
+                    'advert_id': self.advert_id,
+                })
+            except Exception:
+                pass
+        return _reverse('inbox')
 
 class Conversation(models.Model):
     participants = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="conversations")

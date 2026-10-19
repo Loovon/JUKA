@@ -1134,8 +1134,52 @@ img[loading="lazy"].loaded { opacity: 1; }
 /* ── Conversation / inbox ── */
 .chat-bubble { max-width: 75%; word-break: break-word; }
 
-/* ── Utility ── */
-.text-brand { color: var(--brand) !important; }
+/* ── Advert category / attribute labels (product detail + card) ── */
+/* Used in the "Product Details" list-group and any inline category pill.    */
+/* Ensures legible size, weight, and contrast on both light and dark themes. */
+.advert-cat-label {
+  display: inline-block;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: .82rem;        /* 12.3px at 15px base — never goes below 12px */
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2px 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.advert-cat-label-link {
+  color: var(--brand) !important;
+  text-decoration: none;
+}
+.advert-cat-label-link:hover { text-decoration: underline; }
+
+/* Rank badge on product cards — previously .6rem inline, now legible */
+.advert-rank-badge {
+  display: inline-block;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 1px 7px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.advert-rank-badge--pro      { color: var(--amber); background: #fff8e7; border: 1px solid #ffe5a0; }
+.advert-rank-badge--verified { color: var(--green); background: var(--green-light); border: 1px solid #a5d6a7; }
+
+@media (prefers-color-scheme: dark) {
+  .advert-cat-label { background: var(--surface) !important; border-color: var(--border) !important; color: var(--text) !important; }
+  .advert-rank-badge--pro      { background: #2e2000 !important; color: var(--amber) !important; }
+  .advert-rank-badge--verified { background: #0d2e10 !important; color: #81c784 !important; }
+}
+
+
 .bg-brand  { background: var(--brand) !important; }
 .border-brand { border-color: var(--brand) !important; }
 .rounded-brand { border-radius: var(--radius) !important; }

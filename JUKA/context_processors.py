@@ -2,9 +2,17 @@ from categories.models import Category
 from django.conf import settings as dj_settings
 
 def categories_processor(request):
+    # Expose whether Google OAuth credentials are configured so templates can
+    # show or hide the Google sign-in button without calling provider_login_url
+    # (which crashes when no SocialApp / APP config exists).
+    _google_creds = bool(
+        getattr(dj_settings, '_GOOGLE_CLIENT_ID', '').strip()
+        and getattr(dj_settings, '_GOOGLE_CLIENT_SECRET', '').strip()
+    )
     return {
         "categories": Category.objects.prefetch_related('children').all(),
         "GOOGLE_MAPS_API_KEY": dj_settings.GOOGLE_MAPS_API_KEY,
+        "google_login_available": _google_creds,
     }
 
 from customers.models import SavedItem, AdvertLike

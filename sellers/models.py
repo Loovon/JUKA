@@ -75,7 +75,7 @@ class Shop(models.Model):
         return self.shop_name
 
     def get_absolute_url(self):
-        return reverse('my_shop', kwargs={'seller_id': self.seller.id})
+        return reverse('public_shop', kwargs={'shop_slug': self.slug})
 
 
 class Advert(models.Model):
@@ -115,7 +115,8 @@ class Advert(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse('product_detail_with_slug', kwargs={'advert_id': self.id, 'advert_slug': self.slug})
+        # Canonical URL: slug-only, no numeric ID exposed
+        return reverse('product_detail_with_slug', kwargs={'advert_slug': self.slug})
 
     def __str__(self):
         return self.title

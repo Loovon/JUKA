@@ -55,14 +55,26 @@ class JukaIntegrationTest(TestCase):
         # -------------------------
         # SocialApp (allauth safety)
         # -------------------------
-        site = Site.objects.get_current()
-        app = SocialApp.objects.create(
-            provider="google",
-            name="Google",
-            client_id="dummy",
-            secret="dummy"
+        # When GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET are set in the
+        # environment, allauth reads the app from settings (no DB record
+        # needed).  Creating an additional DB record in that case would make
+        # get_app() see two apps and raise MultipleObjectsReturned.
+        # We only create a dummy DB record when the settings-backed app is
+        # absent, exactly matching production behaviour.
+        from django.conf import settings as _s
+        _has_settings_app = bool(
+            getattr(_s, '_GOOGLE_CLIENT_ID', '').strip()
+            and getattr(_s, '_GOOGLE_CLIENT_SECRET', '').strip()
         )
-        app.sites.add(site)
+        if not _has_settings_app:
+            site = Site.objects.get_current()
+            app = SocialApp.objects.create(
+                provider="google",
+                name="Google",
+                client_id="dummy",
+                secret="dummy"
+            )
+            app.sites.add(site)
 
     # ==================================================
     # HAPPY PATH (MODEL-LEVEL INTEGRATION)
@@ -212,14 +224,22 @@ class JukaUITemplateTest(TestCase):
         self.category = Category.objects.create(name="Construction")
 
         # --- Add SocialApp to prevent template errors ---
-        site = Site.objects.get_current()
-        app = SocialApp.objects.create(
-            provider="google",
-            name="Google",
-            client_id="dummy",
-            secret="dummy"
+        # Only create a DB record when settings-backed credentials are absent;
+        # if they are present a DB record would cause MultipleObjectsReturned.
+        from django.conf import settings as _s
+        _has_settings_app = bool(
+            getattr(_s, '_GOOGLE_CLIENT_ID', '').strip()
+            and getattr(_s, '_GOOGLE_CLIENT_SECRET', '').strip()
         )
-        app.sites.add(site)
+        if not _has_settings_app:
+            site = Site.objects.get_current()
+            app = SocialApp.objects.create(
+                provider="google",
+                name="Google",
+                client_id="dummy",
+                secret="dummy"
+            )
+            app.sites.add(site)
 
     def test_home_page_renders(self):
         response = self.client.get(reverse("home"))

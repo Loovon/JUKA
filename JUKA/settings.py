@@ -226,20 +226,50 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
-SOCIALACCOUNT_PROVIDERS = {
-    'google': {
-        'SCOPE': [
-            'profile',
-            'email',
-            'openid',
-            'https://www.googleapis.com/auth/cloud-platform',
-            'https://www.googleapis.com/auth/bigquery',
-            'https://www.googleapis.com/auth/contacts.readonly',
-        ],
-        'AUTH_PARAMS': {
-            'access_type': 'offline',
-        }
+# ---------------------------------------------------------------------------
+# Google OAuth via django-allauth 65.x
+#
+# allauth 65.x can source OAuth app credentials from settings (no DB record
+# required).  An "APP" sub-dict is injected only when BOTH env vars are set;
+# if either is absent the provider config stays credential-free and
+# get_app() will raise SocialApp.DoesNotExist — the templates guard against
+# this by checking `google_login_available` (see context_processors.py).
+#
+# Required Render / .env variables:
+#   GOOGLE_CLIENT_ID      – from Google Cloud Console → OAuth 2.0 Client IDs
+#   GOOGLE_CLIENT_SECRET  – same credential, "Client Secret" field
+#
+# Authorised redirect URI to register in Google Cloud Console:
+#   https://<your-render-hostname>/accounts/google/login/callback/
+#
+# Django site domain (django.contrib.sites, SITE_ID = 1) must match your
+# deployed hostname.  Set it in Django Admin → Sites, or in a data migration.
+# ---------------------------------------------------------------------------
+_GOOGLE_CLIENT_ID     = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+_GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
+
+_google_provider_cfg: dict = {
+    # Only request scopes that Google's standard OAuth2 flow needs.
+    # The Cloud Platform / BigQuery / Contacts scopes previously here are
+    # not appropriate for a login-only flow and will trigger Google's
+    # "unverified app" review warning for new users.
+    'SCOPE': ['profile', 'email'],
+    'AUTH_PARAMS': {'access_type': 'online'},
+}
+
+if _GOOGLE_CLIENT_ID and _GOOGLE_CLIENT_SECRET:
+    # Credentials present → allauth will find a settings-backed SocialApp.
+    _google_provider_cfg['APP'] = {
+        'client_id': _GOOGLE_CLIENT_ID,
+        'secret':    _GOOGLE_CLIENT_SECRET,
+        'key':       '',
     }
+# If credentials are absent the 'APP' key is simply not present.
+# allauth's get_app() will raise SocialApp.DoesNotExist, but the templates
+# never call provider_login_url when google_login_available is False.
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': _google_provider_cfg,
 }
 
 GOOGLE_MAPS_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY', 'AIzaSyBIhAbVO5R5Ttc1GdS4hCmDtf5bmt9J4tM')

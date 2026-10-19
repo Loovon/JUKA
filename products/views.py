@@ -1,7 +1,7 @@
 ﻿from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Avg
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponsePermanentRedirect
 from django.core.paginator import Paginator
 
 from categories.models import Category
@@ -111,15 +111,27 @@ def product_list_by_category(request, category_slug):
     })
 
 
-def product_detail(request, advert_id, advert_slug=None):
-    advert = get_object_or_404(
-        Advert.objects.select_related('shop', 'seller', 'parent_category', 'subcategory')
-                      .prefetch_related('reviews__user', 'variants__images', 'images', 'saveditem_set', 'likes'),
-        id=advert_id
-    )
-
-    if advert_slug and advert_slug != advert.slug and advert.slug:
-        return redirect(advert.get_absolute_url(), permanent=True)
+def product_detail(request, advert_slug=None, advert_id=None):
+    """
+    Canonical view: looks up by slug.
+    advert_id is kept as an optional kwarg only so old internal callers
+    (redirect helpers below) can reuse this function signature cleanly.
+    """
+    if advert_slug:
+        advert = get_object_or_404(
+            Advert.objects.select_related('shop', 'seller', 'parent_category', 'subcategory')
+                          .prefetch_related('reviews__user', 'variants__images', 'images',
+                                            'saveditem_set', 'likes'),
+            slug=advert_slug
+        )
+    else:
+        # Fallback path used by redirect helpers — never reached by normal navigation
+        advert = get_object_or_404(
+            Advert.objects.select_related('shop', 'seller', 'parent_category', 'subcategory')
+                          .prefetch_related('reviews__user', 'variants__images', 'images',
+                                            'saveditem_set', 'likes'),
+            id=advert_id
+        )
 
     # ── Track this page view ──────────────────────────────────────────────────
     from django.utils import timezone
@@ -195,7 +207,7 @@ def product_detail(request, advert_id, advert_slug=None):
 def save_advert(request, advert_id):
     advert = get_object_or_404(Advert, id=advert_id)
     SavedItem.objects.get_or_create(user=request.user, advert=advert)
-    return redirect("product_detail", advert_id=advert.id)
+    return HttpResponsePermanentRedirect(advert.get_absolute_url())
 
 
 @login_required
@@ -216,7 +228,7 @@ def edit_review(request, review_id):
         form = ReviewForm(request.POST, request.FILES, instance=review)
         if form.is_valid():
             form.save()
-            return redirect("product_detail", advert_id=review.advert.id)
+            return redirect(review.advert.get_absolute_url())
     else:
         form = ReviewForm(instance=review)
     return render(request, "edit_review.html", {"form": form, "review": review})
@@ -225,6 +237,42 @@ def edit_review(request, review_id):
 @login_required
 def delete_review(request, review_id):
     review = get_object_or_404(Review, id=review_id, user=request.user)
-    advert_id = review.advert.id
+    advert_url = review.advert.get_absolute_url()
     review.delete()
-    return redirect("product_detail", advert_id=advert_id)
+    return redirect(advert_url)
+
+
+# ---------------------------------------------------------------------------
+# 301 redirect helpers — preserve old URLs permanently
+# ---------------------------------------------------------------------------
+
+def redirect_old_advert_url(request, advert_id, advert_slug):
+    """
+    /products/products/<int:advert_id>/<slug:advert_slug>/
+    → 301 to /listings/<canonical-slug>/
+
+    Always look up by ID (most reliable) and redirect to the current slug,
+    handling cases where the slug may have been corrected since the link was made.
+    """
+    advert = get_object_or_404(Advert, id=advert_id)
+    return HttpResponsePermanentRedirect(advert.get_absolute_url())
+
+
+def redirect_old_advert_id_url(request, advert_id):
+    """
+    /products/products/<int:advert_id>/
+    → 301 to /listings/<slug>/
+    """
+    advert = get_object_or_404(Advert, id=advert_id)
+    return HttpResponsePermanentRedirect(advert.get_absolute_url())
+
+
+def redirect_old_category_url(request, category_slug):
+    """
+    /products/products/category/<slug>/
+    → 301 to /listings/category/<slug>/
+    """
+    from django.urls import reverse
+    return HttpResponsePermanentRedirect(
+        reverse('product_list_by_category', kwargs={'category_slug': category_slug})
+    )

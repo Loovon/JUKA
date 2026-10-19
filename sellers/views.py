@@ -501,3 +501,55 @@ def edit_shop_image(request, image_id):
     return render(request, "edit_shop_image.html", {"form": form, "image": image})
 
 
+
+
+# ---------------------------------------------------------------------------
+# Public shop page  →  /shops/<slug>/
+# Distinct from the seller dashboard (my_shop).  No login required.
+# Owners see the same page but also get edit/manage buttons via is_owner.
+# ---------------------------------------------------------------------------
+
+def public_shop(request, shop_slug):
+    shop = get_object_or_404(Shop, slug=shop_slug)
+
+    adverts = (Advert.objects.filter(shop=shop, active=True)
+               .select_related('shop', 'seller')
+               .prefetch_related('images', 'saveditem_set', 'likes'))
+    reviews = Review.objects.filter(advert__shop=shop).select_related('advert', 'user')
+    total_listings = adverts.count()
+    active_ads = total_listings
+    draft_ads = Advert.objects.filter(shop=shop, active=False).count()
+    total_saves = SavedItem.objects.filter(advert__shop=shop).count()
+    total_messages = Message.objects.filter(advert__shop=shop).count()
+    avg_rating = round(reviews.aggregate(avg=Avg('rating'))['avg'] or 0, 1)
+
+    is_owner = request.user.is_authenticated and request.user == shop.seller
+
+    return render(request, 'sellers/shop_public.html', {
+        'shop': shop,
+        'adverts': adverts,
+        'reviews': reviews,
+        'is_owner': is_owner,
+        'show_sidebar': False,
+        'total_listings': total_listings,
+        'active_ads': active_ads,
+        'draft_ads': draft_ads,
+        'total_saves': total_saves,
+        'total_messages': total_messages,
+        'avg_rating': avg_rating,
+    })
+
+
+def redirect_old_my_shop(request, seller_id):
+    """
+    301 from /seller/my-shop/<int:seller_id>/ → /shops/<shop-slug>/
+    Owners are redirected to the public page too; they can click through to
+    their dashboard from there.
+    """
+    from django.http import HttpResponsePermanentRedirect
+    from django.urls import reverse
+    seller_profile = get_object_or_404(SellerProfile, id=seller_id)
+    shop = get_object_or_404(Shop, seller=seller_profile.user)
+    return HttpResponsePermanentRedirect(
+        reverse('public_shop', kwargs={'shop_slug': shop.slug})
+    )
