@@ -159,11 +159,25 @@ class PesaPalGateway(PaymentGateway):
             headers={'Authorization': f'Bearer {token}'},
             json=payload,
         )
-        if isinstance(response, dict) and response.get('status') not in {None, 'success', 'SUCCESS', 'OK'}:
+        # PesaPal's production API returns "status": "200" (the HTTP code as a
+        # string) on success. Accept null, recognised success words, and 2xx
+        # HTTP-code strings.  Reject anything else (genuine API error responses).
+        _raw_status = response.get('status') if isinstance(response, dict) else None
+        _status_str = str(_raw_status).strip() if _raw_status is not None else ''
+        _ACCEPTED = {'success', 'SUCCESS', 'ok', 'OK', '200', '201', ''}
+        if isinstance(response, dict) and _status_str not in _ACCEPTED:
             raise PaymentGatewayError(response.get('message', 'PesaPal rejected the order submission.'))
+
+        # Normalise redirect_url key (PesaPal sometimes uses redirectUrl).
         redirect_url_value = response.get('redirect_url') or response.get('redirectUrl')
-        if redirect_url_value:
-            response['redirect_url'] = redirect_url_value
+
+        # Require a non-empty, absolute HTTPS redirect URL before declaring success.
+        if not redirect_url_value or not str(redirect_url_value).startswith('https://'):
+            raise PaymentGatewayError(
+                'PesaPal did not return a valid HTTPS checkout URL.'
+            )
+
+        response['redirect_url'] = redirect_url_value
         return response
 
     def verify_transaction(self, transaction_id):
