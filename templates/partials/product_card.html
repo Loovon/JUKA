@@ -8,9 +8,10 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
   <div class="card-img-wrapper">
     <a href="{{ advert.get_absolute_url }}" class="card-img-link">
       {% with advert.images.first as gf %}
-      <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA{% endif %}"
+      <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300/F4EDE3/C93A12?text=JUKA{% endif %}"
            class="card-img-top"
-           onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'"
+           width="400" height="300"
+           onerror="this.onerror=null;this.src='https://placehold.co/400x300/F4EDE3/C93A12?text=JUKA'"
            alt="{{ advert.title }}" loading="lazy">
       {% endwith %}
     </a>
