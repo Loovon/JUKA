@@ -35,6 +35,12 @@ class Order(models.Model):
     funds_released = models.BooleanField(default=False)
     released_at = models.DateTimeField(null=True, blank=True)
 
+    # "Seen" tracking — set when the buyer/seller opens order detail.
+    # Null means never seen since the last status change.
+    # These are additive, nullable fields; they never alter financial data.
+    buyer_seen_at  = models.DateTimeField(null=True, blank=True, db_index=False)
+    seller_seen_at = models.DateTimeField(null=True, blank=True, db_index=False)
+
     class Meta:
         ordering = ['-created_at']
         indexes = [

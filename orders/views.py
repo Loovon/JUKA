@@ -44,6 +44,23 @@ from .models import Dispute, DisputeEvidence, EscrowTransaction, Order, OrderEvi
 logger = logging.getLogger(__name__)
 
 
+def _reset_seen_for_counterparty(order, acting_user):
+    """
+    When an order changes state, clear the OTHER party's seen timestamp
+    so their badge reappears to prompt them to act.
+    Call this after every status transition.
+    Acting as buyer → clear seller's seen flag.
+    Acting as seller → clear buyer's seen flag.
+    Never touches financial/escrow fields.
+    """
+    if acting_user == order.buyer:
+        if order.seller_seen_at is not None:
+            Order.objects.filter(pk=order.pk).update(seller_seen_at=None)
+    elif acting_user == order.seller:
+        if order.buyer_seen_at is not None:
+            Order.objects.filter(pk=order.pk).update(buyer_seen_at=None)
+
+
 # ─── Create Order ─────────────────────────────────────────────────────────────
 
 @login_required
@@ -74,6 +91,17 @@ def order_detail(request, order_id):
     order = get_object_or_404(Order.objects.select_related('buyer', 'seller', 'advert'), id=order_id)
     if request.user not in (order.buyer, order.seller) and not request.user.is_staff:
         return redirect('home')
+
+    # Mark the order as seen for this user so the badge clears.
+    # Only update if not already seen (avoids a write on every page reload).
+    now = timezone.now()
+    if request.user == order.buyer and order.buyer_seen_at is None:
+        order.buyer_seen_at = now
+        order.save(update_fields=['buyer_seen_at'])
+    elif request.user == order.seller and order.seller_seen_at is None:
+        order.seller_seen_at = now
+        order.save(update_fields=['seller_seen_at'])
+
     evidences = order.evidences.all()
     dispute = getattr(order, 'dispute', None)
     escrow = Escrow.objects.filter(order=order).first()
@@ -255,6 +283,8 @@ def accept_order(request, order_id):
     if order.status == 'accepted' and order.funds_held:
         order.status = 'in_progress'
         order.save(update_fields=['status'])
+        # Buyer's badge should reappear: seller moved the order forward
+        _reset_seen_for_counterparty(order, request.user)
     else:
         return JsonResponse({'success': False, 'message': 'Only paid orders can be accepted.'}, status=400)
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -273,6 +303,8 @@ def fulfill_order(request, order_id):
         mark_seller_fulfilled(escrow.pk, request.user)
     except (Escrow.DoesNotExist, EscrowTransitionError) as exc:
         return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+    # Buyer's badge should reappear: seller has fulfilled the order
+    _reset_seen_for_counterparty(order, request.user)
     return redirect('order_detail', order_id=order.id)
 
 

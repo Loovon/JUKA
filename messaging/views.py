@@ -164,11 +164,39 @@ def notification_detail(request, notif_id):
     return render(request, "notification_detail.html", {"notif": notif})
 
 
-@login_required
 def get_unread_counts(request):
+    """
+    Returns unread/unseen counts as JSON.
+    Safe for anonymous users — returns all-zero counts instead of a redirect.
+    Also used by the navbar polling script (runs every 10 s).
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            "unread_messages": 0,
+            "unread_notifications": 0,
+            "actionable_orders": 0,
+        })
+    from orders.models import Order
     unread_messages = Message.objects.filter(receiver=request.user, is_read=False).count()
     unread_notifications = Notification.objects.filter(user=request.user, is_read=False).count()
+    actionable_orders = (
+        Order.objects.filter(
+            buyer=request.user, status='pending', buyer_seen_at__isnull=True,
+        ).count()
+        + Order.objects.filter(
+            buyer=request.user,
+            status='in_progress',
+            escrow__seller_fulfilled_at__isnull=False,
+            buyer_seen_at__isnull=True,
+        ).count()
+        + Order.objects.filter(
+            seller=request.user,
+            status__in=['accepted', 'in_progress'],
+            seller_seen_at__isnull=True,
+        ).count()
+    )
     return JsonResponse({
         "unread_messages": unread_messages,
         "unread_notifications": unread_notifications,
+        "actionable_orders": actionable_orders,
     })

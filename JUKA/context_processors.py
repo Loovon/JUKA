@@ -37,13 +37,24 @@ def unread_counts(request):
         unread_messages = Message.objects.filter(receiver=request.user, is_read=False).count()
         unread_notifications = Notification.objects.filter(user=request.user, is_read=False).count()
         actionable_orders = (
-            Order.objects.filter(buyer=request.user, status='pending').count()
+            # Buyer: paid order awaiting seller acceptance (pending + funds held)
+            # — show until buyer has seen it
+            Order.objects.filter(
+                buyer=request.user, status='pending', buyer_seen_at__isnull=True,
+            ).count()
+            # Buyer: seller has fulfilled — needs buyer confirmation
             + Order.objects.filter(
                 buyer=request.user,
                 status='in_progress',
                 escrow__seller_fulfilled_at__isnull=False,
+                buyer_seen_at__isnull=True,
             ).count()
-            + Order.objects.filter(seller=request.user, status__in=['accepted', 'in_progress']).count()
+            # Seller: new paid order waiting for acceptance
+            + Order.objects.filter(
+                seller=request.user,
+                status__in=['accepted', 'in_progress'],
+                seller_seen_at__isnull=True,
+            ).count()
         )
         # Unread feedback: reviews on seller's adverts that were created after the seller
         # last visited the feedback page. We use a simple proxy: reviews in the last 7 days
