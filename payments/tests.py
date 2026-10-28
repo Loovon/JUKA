@@ -1,4 +1,4 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
@@ -369,3 +369,196 @@ class PayoutProtectionTests(TestCase):
         escrow = Escrow.objects.get(order=self.order)
         self.assertEqual(escrow.status, Escrow.Status.FUNDED)
         self.assertIsNone(escrow.released_at)
+
+
+# ---------------------------------------------------------------------------
+# IpnHardeningTests — Phase 2
+# ---------------------------------------------------------------------------
+
+class IpnHardeningTests(TestCase):
+    """
+    Tests for the hardened pesapal_callback view (Phase 2).
+    All gateway calls are mocked — no real network requests.
+    """
+
+    def setUp(self):
+        self.buyer  = User.objects.create_user(username='ipn_buyer',  password='password')
+        self.seller = User.objects.create_user(username='ipn_seller', password='password')
+        shop   = Shop.objects.create(seller=self.seller, shop_name='IPN Shop')
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Widget', price=Decimal('500.00'))
+        self.order = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert,
+            amount=Decimal('500.00'),
+        )
+        self.payment = Payment.objects.create(
+            user=self.buyer, order=self.order,
+            amount=Decimal('500.00'), currency='KES',
+            gateway=Payment.PAYMENT_GATEWAY_PESAPAL,
+        )
+        self.url = reverse('pesapal_callback')
+
+    def _verified_payload(self):
+        return {
+            'status': 'completed',
+            'merchant_reference': str(self.payment.provider_reference),
+            'amount': '500.00',
+            'currency': 'KES',
+            'OrderTrackingId': 'abc12345-1234-1234-1234-abcdef123456',
+        }
+
+    # ── Tracking-id hygiene ───────────────────────────────────────────────
+
+    def test_invalid_tracking_id_returns_400_and_no_gateway_call(self):
+        """Non-[A-Za-z0-9-] characters must return 400 without calling the gateway."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            resp = Client().get(self.url, {
+                'OrderTrackingId': '<script>alert(1)</script>',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertEqual(resp.status_code, 400)
+        mock_gw.assert_not_called()
+
+    def test_tracking_id_over_64_chars_returns_400(self):
+        """A tracking id longer than 64 characters is rejected with 400."""
+        long_id = 'a' * 65
+        with patch('payments.views.get_gateway') as mock_gw:
+            resp = Client().get(self.url, {
+                'OrderTrackingId': long_id,
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertEqual(resp.status_code, 400)
+        mock_gw.assert_not_called()
+
+    def test_valid_tracking_id_proceeds_to_verification(self):
+        """A valid tracking id (letters, digits, hyphens, ≤64) passes the gate."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+            resp = Client().get(self.url, {
+                'OrderTrackingId': 'abc-123-DEF',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        # verify_transaction should have been called (gate passed)
+        mock_gw.return_value.verify_transaction.assert_called_once()
+
+    def test_merchant_ref_only_does_not_trigger_tracking_id_gate(self):
+        """When no tracking id is provided, the UUID gate must not block the request."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+            resp = Client().get(self.url, {
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        # Gate must not have returned 400
+        self.assertNotEqual(resp.status_code, 400)
+
+    # ── IPN logging ───────────────────────────────────────────────────────
+
+    def test_ipn_logs_ip_and_masked_tracking_id(self):
+        """Every IPN call must emit an INFO log with ip= and tracking_id= (masked)."""
+        with self.assertLogs('payments.views', level='INFO') as cm:
+            with patch('payments.views.get_gateway') as mock_gw:
+                mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+                Client().get(self.url, {
+                    'OrderTrackingId': 'abc12345-1234-1234-1234-abcdef123456',
+                    'OrderMerchantReference': str(self.payment.provider_reference),
+                })
+        log_text = '\n'.join(cm.output)
+        self.assertIn('ip=', log_text)
+        self.assertIn('tracking_id=', log_text)
+        # Full tracking id must NOT appear in logs (masking)
+        self.assertNotIn('abc12345-1234-1234-1234-abcdef123456', log_text)
+
+    def test_malformed_tracking_id_logged_at_warning(self):
+        """A malformed tracking id must be logged at WARNING before the 400."""
+        with self.assertLogs('payments.views', level='WARNING') as cm:
+            Client().get(self.url, {
+                'OrderTrackingId': '../../etc/passwd',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        log_text = '\n'.join(cm.output)
+        self.assertIn('WARNING', log_text)
+        self.assertIn('malformed', log_text.lower())
+
+    # ── No payment state in error responses ──────────────────────────────
+
+    def test_error_response_contains_no_payment_state(self):
+        """Error bodies must not expose amount, order id, or escrow status."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.side_effect = Exception('boom')
+            resp = Client().get(self.url, {
+                'OrderTrackingId': 'abc-123',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertEqual(resp.status_code, 400)
+        body = resp.content.decode()
+        self.assertNotIn('500', body)
+        self.assertNotIn(str(self.order.id), body)
+        self.assertNotIn(str(self.payment.amount), body)
+
+    # ── GET and POST both accepted ────────────────────────────────────────
+
+    def test_get_method_accepted(self):
+        """PesaPal v3 delivers IPNs as GET; the endpoint must accept GET."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+            resp = Client().get(self.url, {
+                'OrderTrackingId': 'abc-123',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertNotEqual(resp.status_code, 405)
+
+    def test_post_method_accepted(self):
+        """Endpoint must also accept POST (some proxy/webhook setups use POST)."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+            resp = Client().post(self.url, {
+                'OrderTrackingId': 'abc-123',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertNotEqual(resp.status_code, 405)
+
+    # ── Acknowledgement format ────────────────────────────────────────────
+
+    def test_successful_ipn_returns_json_acknowledgement(self):
+        """A successfully processed IPN returns the PesaPal v3 JSON acknowledgement."""
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+            resp = Client().get(self.url, {
+                'OrderTrackingId': 'abc-123',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+                'OrderNotificationType': 'IPNCHANGE',
+            })
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertIn('orderNotificationType', data)
+        self.assertIn('orderTrackingId', data)
+        self.assertIn('orderMerchantReference', data)
+        self.assertEqual(data['status'], 200)
+
+    # ── Terms §4 escrow limits ────────────────────────────────────────────
+
+    def test_order_below_minimum_is_rejected_at_initiation(self):
+        """Orders below KSh 100 must be rejected at payment initiation."""
+        shop, _ = Shop.objects.get_or_create(seller=self.seller, defaults={'shop_name': 'IPN Shop'})
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Cheap', price=Decimal('50.00'))
+        order  = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert, amount=Decimal('50.00'),
+        )
+        c = Client()
+        c.login(username='ipn_buyer', password='password')
+        resp = c.post(reverse('initiate_payment', kwargs={'order_id': order.id}), {'gateway': 'pesapal'})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('100', resp.json()['message'])
+
+    def test_order_above_maximum_is_rejected_at_initiation(self):
+        """Orders above KSh 500,000 must be rejected at payment initiation."""
+        shop, _ = Shop.objects.get_or_create(seller=self.seller, defaults={'shop_name': 'IPN Shop'})
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Expensive', price=Decimal('600000.00'))
+        order  = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert, amount=Decimal('600000.00'),
+        )
+        c = Client()
+        c.login(username='ipn_buyer', password='password')
+        resp = c.post(reverse('initiate_payment', kwargs={'order_id': order.id}), {'gateway': 'pesapal'})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('500,000', resp.json()['message'])
+

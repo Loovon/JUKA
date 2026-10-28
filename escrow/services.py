@@ -1,4 +1,4 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
@@ -133,13 +133,23 @@ def mark_escrow_refunded(escrow_id, refund_reference=''):
         escrow = Escrow.objects.select_for_update().get(pk=escrow_id)
         if escrow.status == Escrow.Status.REFUNDED:
             return escrow
-        if escrow.status not in (Escrow.Status.FUNDED, Escrow.Status.RELEASE_REQUESTED):
+        if escrow.status not in (Escrow.Status.FUNDED, Escrow.Status.RELEASE_REQUESTED, Escrow.Status.DISPUTED):
             raise EscrowTransitionError('Only unreleased escrow can be refunded.')
         _record_event(escrow, EscrowTransaction.EventType.REFUND_REQUESTED)
         escrow.status = Escrow.Status.REFUNDED
         escrow.refunded_at = timezone.now()
         escrow.save(update_fields=['status', 'refunded_at', 'updated_at'])
-        _record_event(escrow, EscrowTransaction.EventType.ESCROW_REFUNDED, {'reference': refund_reference})
+        _record_event(
+            escrow,
+            EscrowTransaction.EventType.ESCROW_REFUNDED,
+            {
+                'reference': refund_reference,
+                # Wording: "approved, being processed" — money has NOT moved.
+                # A manual refund to the buyer is required.
+                'note': 'Refund approved. Manual refund processing required. Money has not moved.',
+                'manual_refund_required': True,
+            },
+        )
     return escrow
 
 
@@ -153,4 +163,73 @@ def open_escrow_dispute(escrow_id, reason=''):
         escrow.status = Escrow.Status.DISPUTED
         escrow.save(update_fields=['status', 'updated_at'])
         _record_event(escrow, EscrowTransaction.EventType.DISPUTE_OPENED, {'reason': reason})
+    return escrow
+
+
+def resolve_escrow_dispute(escrow_id, decision, resolved_by_id, refund_reference=''):
+    """
+    Resolve a DISPUTED escrow.
+
+    decision='refund_buyer':
+        Transitions DISPUTED → REFUNDED.
+        Records a manual-refund-required note.  No money moves.
+        Blocks any future seller payout on this escrow.
+
+    decision='favor_seller':
+        Transitions DISPUTED → FUNDED.
+        This restores the escrow to the state it was in before the dispute,
+        allowing the normal buyer-release flow (request_escrow_release →
+        release_escrow) to proceed.  The seller does NOT receive an automatic
+        payout — the buyer must still confirm delivery or the admin must
+        trigger the release flow separately.
+
+        NOTE: There is no DISPUTED → RELEASED direct transition in this state
+        machine.  A favor_seller decision only unlocks the escrow; it does not
+        itself pay the seller.  This is intentional — a separate payout action
+        is required after resolution.  See AUDIT_REPORT.md §F13 for the
+        payout-adapter gap.
+
+    Raises EscrowTransitionError if the escrow is not in DISPUTED status.
+    """
+    if decision not in ('refund_buyer', 'favor_seller'):
+        raise EscrowTransitionError(f'Unknown dispute decision: {decision!r}')
+
+    with transaction.atomic():
+        escrow = Escrow.objects.select_for_update().get(pk=escrow_id)
+        if escrow.status != Escrow.Status.DISPUTED:
+            raise EscrowTransitionError(
+                f'Cannot resolve: escrow is in state {escrow.status!r}, not DISPUTED.'
+            )
+
+        if decision == 'refund_buyer':
+            _record_event(escrow, EscrowTransaction.EventType.REFUND_REQUESTED)
+            escrow.status = Escrow.Status.REFUNDED
+            escrow.refunded_at = timezone.now()
+            escrow.save(update_fields=['status', 'refunded_at', 'updated_at'])
+            _record_event(
+                escrow,
+                EscrowTransaction.EventType.ESCROW_REFUNDED,
+                {
+                    'reference': refund_reference,
+                    'resolved_by': resolved_by_id,
+                    'note': 'Refund approved. Manual refund processing required. Money has not moved.',
+                    'manual_refund_required': True,
+                },
+            )
+
+        else:  # favor_seller
+            # Restore to FUNDED so the buyer-release flow can proceed.
+            # No automatic payout — a separate release action is required.
+            escrow.status = Escrow.Status.FUNDED
+            escrow.save(update_fields=['status', 'updated_at'])
+            _record_event(
+                escrow,
+                EscrowTransaction.EventType.ESCROW_FUNDED,
+                {
+                    'note': 'Dispute resolved in favour of seller. Escrow restored to FUNDED. '
+                            'Manual release or buyer confirmation required to pay seller.',
+                    'resolved_by': resolved_by_id,
+                },
+            )
+
     return escrow

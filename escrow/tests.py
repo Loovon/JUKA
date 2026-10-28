@@ -1,4 +1,4 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 from unittest.mock import Mock
 
 from django.contrib.auth import get_user_model
@@ -111,3 +111,4 @@ class EscrowBehaviorTests(TestCase):
 
         completed = mark_seller_fulfilled(escrow.pk, self.seller)
         self.assertIsNotNone(completed.seller_fulfilled_at)
+

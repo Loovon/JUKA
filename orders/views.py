@@ -1,4 +1,4 @@
-"""
+﻿"""
 Orders / Escrow views for JUKA.
 
 Flow:
@@ -119,8 +119,14 @@ def order_detail(request, order_id):
 
 @login_required
 def my_orders(request):
+    now = timezone.now()
     bought = Order.objects.filter(buyer=request.user).select_related('advert', 'seller').order_by('-created_at')
-    sold = Order.objects.filter(seller=request.user).select_related('advert', 'buyer').order_by('-created_at')
+    sold   = Order.objects.filter(seller=request.user).select_related('advert', 'buyer').order_by('-created_at')
+
+    # Mark all unseen orders as seen for this user when they open the list.
+    # Uses bulk update; does not trigger the post_save signal (queryset update).
+    Order.objects.filter(buyer=request.user,  buyer_seen_at__isnull=True).update(buyer_seen_at=now)
+    Order.objects.filter(seller=request.user, seller_seen_at__isnull=True).update(seller_seen_at=now)
     return render(request, 'orders/my_orders.html', {'bought': bought, 'sold': sold})
 
 
@@ -134,6 +140,23 @@ def initiate_payment(request, order_id):
     if order.funds_held or order.status != 'pending':
         return JsonResponse({'success': False, 'message': 'This order is not awaiting payment.'}, status=409)
 
+
+    # ── Terms §4 escrow limits — enforced before any money is taken ──────
+    # Minimum: KSh 100  Maximum: KSh 500,000.
+    # Daily seller cap (KSh 1,000,000) and KSh 100,000 extra-verification
+    # are deferred — see AUDIT_REPORT.md.
+    _ESCROW_MIN = Decimal('100')
+    _ESCROW_MAX = Decimal('500000')
+    if order.amount < _ESCROW_MIN:
+        return JsonResponse(
+            {'success': False, 'message': 'Escrow orders must be at least KSh 100.'},
+            status=400,
+        )
+    if order.amount > _ESCROW_MAX:
+        return JsonResponse(
+            {'success': False, 'message': 'Escrow orders cannot exceed KSh 500,000 per transaction.'},
+            status=400,
+        )
     gateway_name = request.POST.get('gateway', Payment.PAYMENT_GATEWAY_MPESA).strip().lower()
     if gateway_name not in {Payment.PAYMENT_GATEWAY_MPESA, Payment.PAYMENT_GATEWAY_PESAPAL}:
         return JsonResponse({'success': False, 'message': 'Choose M-Pesa or PesaPal.'}, status=400)
@@ -341,8 +364,15 @@ def upload_evidence(request, order_id):
 def complete_order(request, order_id):
     order = get_object_or_404(Order, id=order_id, buyer=request.user)
 
-    if order.status not in ('in_progress', 'accepted') or not order.funds_held:
-        return JsonResponse({'success': False, 'message': 'Only paid orders in progress can be completed.'}, status=400)
+    # Phase 3 fix: require exactly 'in_progress' + funds_held.
+    # 'accepted' means seller has not yet accepted the paid order (in_progress);
+    # allowing release from 'accepted' bypasses the fulfillment requirement.
+    if order.status != 'in_progress' or not order.funds_held:
+        return JsonResponse(
+            {'success': False,
+             'message': 'Only paid orders that are in progress can be completed.'},
+            status=400,
+        )
 
     try:
         escrow = Escrow.objects.get(order=order)
@@ -351,7 +381,11 @@ def complete_order(request, order_id):
     except Escrow.DoesNotExist:
         return JsonResponse({'success': False, 'message': 'This order has no funded escrow.'}, status=409)
     except EscrowTransitionError as exc:
-        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+        # Catch service errors including unfulfilled order — never let these become a 500.
+        msg = str(exc)
+        if 'seller must fulfill' in msg.lower() or 'fulfilled' in msg.lower():
+            msg = 'The seller must mark the order fulfilled before you can confirm delivery.'
+        return JsonResponse({'success': False, 'message': msg}, status=400)
     except PayoutError as exc:
         message = f'{exc} Your funds remain protected in escrow.'
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -440,14 +474,54 @@ def resolve_dispute(request, dispute_id):
     decision = request.POST.get('decision', '')
     resolution = request.POST.get('resolution', '').strip()
 
-    dispute.status = 'resolved'
-    dispute.decision = decision
-    dispute.resolution = resolution
-    dispute.resolved_by = request.user
-    dispute.resolved_at = timezone.now()
-    dispute.save()
+    # Phase 3 fix: wrap dispute, order and escrow updates in one transaction
+    # so a failure leaves nothing half-updated.
+    from django.db import transaction as _tx
+    from escrow.services import resolve_escrow_dispute, EscrowTransitionError
 
-    dispute.order.status = 'disputed' if decision == 'favor_seller' else 'cancelled'
-    dispute.order.save()
+    try:
+        with _tx.atomic():
+            escrow = Escrow.objects.filter(order=dispute.order).first()
 
-    return JsonResponse({'success': True, 'message': 'Dispute resolved.'})
+            if escrow is not None:
+                # This transitions DISPUTED → REFUNDED or DISPUTED → FUNDED.
+                # For refund_buyer: records manual_refund_required, no money moves.
+                # For favor_seller: restores FUNDED so buyer-release flow can proceed.
+                resolve_escrow_dispute(
+                    escrow.pk,
+                    decision=decision,
+                    resolved_by_id=request.user.pk,
+                    refund_reference=f'dispute-{dispute.pk}-staff-{request.user.pk}',
+                )
+            else:
+                logger.warning(
+                    'resolve_dispute: no escrow for order %s (dispute %s)',
+                    dispute.order_id, dispute.pk,
+                )
+
+            dispute.status = 'resolved'
+            dispute.decision = decision
+            dispute.resolution = resolution
+            dispute.resolved_by = request.user
+            dispute.resolved_at = timezone.now()
+            dispute.save()
+
+            # Order status after resolution:
+            #   refund_buyer  → 'cancelled' (escrow is REFUNDED, payout blocked)
+            #   favor_seller  → 'in_progress' (escrow is FUNDED, release flow resumes)
+            if decision == 'favor_seller':
+                dispute.order.status = 'in_progress'
+            else:
+                dispute.order.status = 'cancelled'
+            dispute.order.save(update_fields=['status'])
+
+    except EscrowTransitionError as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=409)
+
+    # Message to staff: do NOT say 'refunded' or imply money moved.
+    if decision == 'refund_buyer':
+        msg = 'Dispute resolved. Refund approved and being processed. Manual refund to buyer required.'
+    else:
+        msg = 'Dispute resolved in favour of seller. Escrow restored — release flow now available.'
+    return JsonResponse({'success': True, 'message': msg})
+
