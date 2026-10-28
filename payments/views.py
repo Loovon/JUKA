@@ -1,4 +1,4 @@
-﻿import json
+import json
 import logging
 import re
 
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 # permissive so a non-UUID value is never silently swallowed — it is
 # rejected with 400 and no gateway call.
 # ---------------------------------------------------------------------------
-_TRACKING_ID_RE = re.compile(r'^[A-Za-z0-9\-]{1,64}$')
+_TRACKING_ID_RE = re.compile(r'^[A-Za-z0-9\-]{8,64}$')
 
 
 def _safe_ip(request):
@@ -141,8 +141,11 @@ def pesapal_callback(request):
             tracking_id or merchant_reference
         )
         mark_payment_verified(payment, verified_data)
+    except (PaymentVerificationError, PaymentGatewayError) as exc:
+        logger.warning('PesaPal IPN verification rejected ip=%s reason=%s', caller_ip, type(exc).__name__)
+        return JsonResponse({'detail': 'Payment verification failed.'}, status=400)
     except Exception:
-        logger.exception('PesaPal IPN verification failed ip=%s', caller_ip)
+        logger.error('PesaPal IPN unexpected error ip=%s', caller_ip, exc_info=True)
         return JsonResponse({'detail': 'Payment verification failed.'}, status=400)
 
     # ── Step 7: PesaPal v3 IPN acknowledgement ────────────────────────────

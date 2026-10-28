@@ -1,4 +1,4 @@
-﻿"""
+"""
 Orders / Escrow views for JUKA.
 
 Flow:
@@ -35,6 +35,7 @@ from escrow.services import (
     open_escrow_dispute,
     release_escrow,
     request_escrow_release,
+    resolve_escrow_dispute,
 )
 from payments.gateways.pesapal import PaymentGatewayError
 from payments.models import Payment, PaymentEvent
@@ -474,13 +475,16 @@ def resolve_dispute(request, dispute_id):
     decision = request.POST.get('decision', '')
     resolution = request.POST.get('resolution', '').strip()
 
+    if decision not in ('refund_buyer', 'favor_seller'):
+        return JsonResponse({'success': False, 'message': 'Invalid dispute decision.'}, status=400)
+
+    if dispute.status == 'resolved':
+        return JsonResponse({'success': False, 'message': 'This dispute has already been resolved.'}, status=409)
+
     # Phase 3 fix: wrap dispute, order and escrow updates in one transaction
     # so a failure leaves nothing half-updated.
-    from django.db import transaction as _tx
-    from escrow.services import resolve_escrow_dispute, EscrowTransitionError
-
     try:
-        with _tx.atomic():
+        with transaction.atomic():
             escrow = Escrow.objects.filter(order=dispute.order).first()
 
             if escrow is not None:
@@ -522,6 +526,6 @@ def resolve_dispute(request, dispute_id):
     if decision == 'refund_buyer':
         msg = 'Dispute resolved. Refund approved and being processed. Manual refund to buyer required.'
     else:
-        msg = 'Dispute resolved in favour of seller. Escrow restored — release flow now available.'
+        msg = 'Dispute resolved in favour of seller. Escrow unlocked; the seller is not paid until release is completed.'
     return JsonResponse({'success': True, 'message': msg})
 

@@ -38,6 +38,7 @@ class EscrowTransaction(models.Model):
         REFUND_REQUESTED = 'refund_requested', 'Refund request'
         ESCROW_REFUNDED = 'escrow_refunded', 'Escrow refunded'
         DISPUTE_OPENED = 'dispute_opened', 'Dispute opened'
+        DISPUTE_RESOLVED = 'dispute_resolved', 'Dispute resolved'
         PAYOUT_FAILED = 'payout_failed', 'Payout failed'
 
     escrow = models.ForeignKey(Escrow, on_delete=models.CASCADE, related_name='transactions')

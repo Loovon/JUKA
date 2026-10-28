@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
@@ -523,7 +523,7 @@ class IpnHardeningTests(TestCase):
         with patch('payments.views.get_gateway') as mock_gw:
             mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
             resp = Client().get(self.url, {
-                'OrderTrackingId': 'abc-123',
+                'OrderTrackingId': 'abc-12345',
                 'OrderMerchantReference': str(self.payment.provider_reference),
                 'OrderNotificationType': 'IPNCHANGE',
             })
@@ -562,3 +562,55 @@ class IpnHardeningTests(TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertIn('500,000', resp.json()['message'])
 
+    def test_tracking_id_exactly_8_chars_is_accepted(self):
+        # Minimum valid tracking id is 8 characters.
+        with patch('payments.views.get_gateway') as mock_gw:
+            mock_gw.return_value.verify_transaction.return_value = self._verified_payload()
+            resp = Client().get(self.url, {
+                'OrderTrackingId': 'abc-1234',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertNotEqual(resp.status_code, 400)
+
+    def test_tracking_id_7_chars_is_rejected(self):
+        # A tracking id shorter than 8 characters must be rejected.
+        with patch('payments.views.get_gateway') as mock_gw:
+            resp = Client().get(self.url, {
+                'OrderTrackingId': 'abc-123',
+                'OrderMerchantReference': str(self.payment.provider_reference),
+            })
+        self.assertEqual(resp.status_code, 400)
+        mock_gw.assert_not_called()
+
+    @override_settings(PESAPAL_CALLBACK_URL='https://example.com/cb/')
+    def test_order_exactly_minimum_is_accepted(self):
+        # An order of exactly KSh 100 must pass the escrow limit check.
+        from decimal import Decimal as D
+        from django.core.exceptions import ImproperlyConfigured
+        shop, _ = Shop.objects.get_or_create(seller=self.seller, defaults={'shop_name': 'IPN Shop'})
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Min', price=D('100.00'))
+        order = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert, amount=D('100.00'),
+        )
+        c = Client()
+        c.login(username='ipn_buyer', password='password')
+        # Will fail at gateway level (no real PesaPal) but must NOT return 400 from the limits check
+        with patch('orders.views.start_payment', side_effect=ImproperlyConfigured('gateway')):
+            resp = c.post(reverse('initiate_payment', kwargs={'order_id': order.id}), {'gateway': 'pesapal'})
+        self.assertNotEqual(resp.status_code, 400)
+
+    @override_settings(PESAPAL_CALLBACK_URL='https://example.com/cb/')
+    def test_order_exactly_maximum_is_accepted(self):
+        # An order of exactly KSh 500,000 must pass the escrow limit check.
+        from decimal import Decimal as D
+        from django.core.exceptions import ImproperlyConfigured
+        shop, _ = Shop.objects.get_or_create(seller=self.seller, defaults={'shop_name': 'IPN Shop'})
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Max', price=D('500000.00'))
+        order = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert, amount=D('500000.00'),
+        )
+        c = Client()
+        c.login(username='ipn_buyer', password='password')
+        with patch('orders.views.start_payment', side_effect=ImproperlyConfigured('gateway')):
+            resp = c.post(reverse('initiate_payment', kwargs={'order_id': order.id}), {'gateway': 'pesapal'})
+        self.assertNotEqual(resp.status_code, 400)

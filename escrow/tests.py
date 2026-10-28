@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 from unittest.mock import Mock
 
 from django.contrib.auth import get_user_model
@@ -112,3 +112,121 @@ class EscrowBehaviorTests(TestCase):
         completed = mark_seller_fulfilled(escrow.pk, self.seller)
         self.assertIsNotNone(completed.seller_fulfilled_at)
 
+
+# ---------------------------------------------------------------------------
+# DisputeResolutionTests
+# ---------------------------------------------------------------------------
+
+class DisputeResolutionTests(TestCase):
+    def setUp(self):
+        from django.urls import reverse
+        from orders.models import Dispute
+
+        self.staff   = User.objects.create_user(username='staff_user',  password='password', is_staff=True)
+        self.buyer   = User.objects.create_user(username='disp_buyer',  password='password')
+        self.seller  = User.objects.create_user(username='disp_seller', password='password')
+        shop         = Shop.objects.create(seller=self.seller, shop_name='Disp Shop')
+        advert       = Advert.objects.create(shop=shop, seller=self.seller, title='Item', price=Decimal('200.00'))
+        self.order   = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert,
+            amount=Decimal('200.00'), status='disputed', funds_held=True,
+        )
+        self.payment = Payment.objects.create(
+            user=self.buyer, order=self.order,
+            amount=Decimal('200.00'), currency='KES',
+            status=Payment.STATUS_VERIFIED,
+        )
+        self.escrow  = Escrow.objects.create(
+            order=self.order, amount=Decimal('200.00'), currency='KES',
+            status=Escrow.Status.DISPUTED,
+        )
+        self.dispute = Dispute.objects.create(
+            order=self.order, initiated_by=self.buyer,
+            reason='damaged', description='Item arrived broken.',
+        )
+        self.url = reverse('resolve_dispute', kwargs={'dispute_id': self.dispute.pk})
+
+    def test_invalid_decision_returns_400(self):
+        # A decision value other than refund_buyer/favor_seller must return 400.
+        from django.test import Client
+        c = Client()
+        c.login(username='staff_user', password='password')
+        resp = c.post(self.url, {'decision': 'dismiss', 'resolution': 'test'})
+        self.assertEqual(resp.status_code, 400)
+
+    def test_already_resolved_dispute_returns_409(self):
+        # Resolving an already-resolved dispute must return 409.
+        from orders.models import Dispute as D
+        D.objects.filter(pk=self.dispute.pk).update(status='resolved')
+        from django.test import Client
+        c = Client()
+        c.login(username='staff_user', password='password')
+        resp = c.post(self.url, {'decision': 'favor_seller', 'resolution': 'test'})
+        self.assertEqual(resp.status_code, 409)
+
+    def test_transaction_rollback_on_escrow_error(self):
+        # If resolve_escrow_dispute raises EscrowTransitionError, the dispute
+        # and order must remain unchanged (atomic rollback).
+        from unittest.mock import patch
+        from django.test import Client
+        c = Client()
+        c.login(username='staff_user', password='password')
+        with patch('orders.views.resolve_escrow_dispute',
+                   side_effect=EscrowTransitionError('forced error')):
+            resp = c.post(self.url, {'decision': 'refund_buyer', 'resolution': 'test'})
+        self.assertEqual(resp.status_code, 409)
+        self.dispute.refresh_from_db()
+        self.assertEqual(self.dispute.status, 'open')  # unchanged
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'disputed')  # unchanged
+
+    def test_favor_seller_records_dispute_resolved_event(self):
+        # favor_seller must record a DISPUTE_RESOLVED EscrowTransaction.
+        from django.test import Client
+        c = Client()
+        c.login(username='staff_user', password='password')
+        c.post(self.url, {'decision': 'favor_seller', 'resolution': 'Seller wins.'})
+        self.assertTrue(
+            EscrowTransaction.objects.filter(
+                escrow=self.escrow,
+                event_type='dispute_resolved',
+            ).exists()
+        )
+
+    def test_favor_seller_message_does_not_say_paid(self):
+        # The favor_seller response message must match the required wording.
+        from django.test import Client
+        c = Client()
+        c.login(username='staff_user', password='password')
+        resp = c.post(self.url, {'decision': 'favor_seller', 'resolution': 'Seller wins.'})
+        msg = resp.json().get('message', '')
+        self.assertIn('seller is not paid until release is completed', msg)
+
+
+# ---------------------------------------------------------------------------
+# CompleteOrderGateTests
+# ---------------------------------------------------------------------------
+
+class CompleteOrderGateTests(TestCase):
+    def setUp(self):
+        from django.urls import reverse
+
+        self.buyer  = User.objects.create_user(username='gate_buyer',  password='password')
+        self.seller = User.objects.create_user(username='gate_seller', password='password')
+        shop        = Shop.objects.create(seller=self.seller, shop_name='Gate Shop')
+        advert      = Advert.objects.create(shop=shop, seller=self.seller, title='Widget', price=Decimal('150.00'))
+        self.order  = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert,
+            amount=Decimal('150.00'), status='accepted', funds_held=True,
+        )
+        self.url = reverse('complete_order', kwargs={'order_id': self.order.pk})
+
+    def test_seller_cannot_call_complete_order(self):
+        # complete_order is buyer-only; the seller must get a 404 (order lookup filters by buyer).
+        from django.test import Client
+        self.order.status = 'in_progress'
+        self.order.save(update_fields=['status'])
+        c = Client()
+        c.login(username='gate_seller', password='password')
+        resp = c.post(self.url)
+        self.assertEqual(resp.status_code, 404)

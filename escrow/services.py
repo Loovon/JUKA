@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
@@ -216,6 +216,14 @@ def resolve_escrow_dispute(escrow_id, decision, resolved_by_id, refund_reference
                     'manual_refund_required': True,
                 },
             )
+            _record_event(
+                escrow,
+                EscrowTransaction.EventType.DISPUTE_RESOLVED,
+                {
+                    'decision': 'refund_buyer',
+                    'resolved_by': resolved_by_id,
+                },
+            )
 
         else:  # favor_seller
             # Restore to FUNDED so the buyer-release flow can proceed.
@@ -224,11 +232,14 @@ def resolve_escrow_dispute(escrow_id, decision, resolved_by_id, refund_reference
             escrow.save(update_fields=['status', 'updated_at'])
             _record_event(
                 escrow,
-                EscrowTransaction.EventType.ESCROW_FUNDED,
+                EscrowTransaction.EventType.DISPUTE_RESOLVED,
                 {
-                    'note': 'Dispute resolved in favour of seller. Escrow restored to FUNDED. '
-                            'Manual release or buyer confirmation required to pay seller.',
+                    'decision': 'favor_seller',
                     'resolved_by': resolved_by_id,
+                    'note': (
+                        'Dispute resolved in favour of seller. Escrow restored to FUNDED. '
+                        'Manual release or buyer confirmation required to pay seller.'
+                    ),
                 },
             )
 
