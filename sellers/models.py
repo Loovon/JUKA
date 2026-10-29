@@ -59,17 +59,55 @@ class Shop(models.Model):
         default="hustler"
     )
     avg_response_hours = models.FloatField(null=True, blank=True, help_text="Average seller response time in hours")
-
     def save(self, *args, **kwargs):
+        # Slug generation (existing)
         if not self.slug:
             base_slug = slugify(self.shop_name) or 'shop'
             slug = base_slug
             counter = 1
             while Shop.objects.filter(slug=slug).exists():
-                slug = f"{base_slug}-{counter}"
+                slug = f'{base_slug}-{counter}'
                 counter += 1
             self.slug = slug
-        super().save(*args, **kwargs)
+
+        # Payout account audit (Phase 5)
+        # Fetch old values only when needed: no update_fields, or
+        # update_fields includes a payout field. Avoids extra DB read.
+        _PAYOUT_FIELDS = ('payment_number', 'bank_account')
+        _should_audit = (
+            self.pk is not None
+            and (
+                not kwargs.get("update_fields")
+                or any(f in (kwargs.get("update_fields") or []) for f in _PAYOUT_FIELDS)
+            )
+        )
+        _old_shop = None
+        if _should_audit:
+            try:
+                _old_shop = Shop.objects.get(pk=self.pk)
+            except Shop.DoesNotExist:
+                _old_shop = None
+
+        from django.db import transaction as _tx_audit
+        with _tx_audit.atomic():
+            super().save(*args, **kwargs)
+            if _old_shop is not None:
+                _ip    = getattr(self, '_change_ip', None)
+                _actor = getattr(self, '_changed_by', None)
+                for _field in _PAYOUT_FIELDS:
+                    _old_val = getattr(_old_shop, _field) or ''
+                    _new_val = getattr(self, _field) or ''
+                    if _old_val != _new_val:
+                        PayoutAccountChange.objects.create(
+                            seller=self,
+                            changed_by=_actor,
+                            field_name=_field,
+                            old_value_hmac=_hmac_value(_old_val),
+                            new_value_hmac=_hmac_value(_new_val),
+                            masked_new_value=_mask_account(_new_val),
+                            ip_address=_ip,
+                        )
+                        _notify_payout_change(self, _actor, _field)
 
     def __str__(self):
         return self.shop_name
@@ -305,3 +343,86 @@ class SellerReview(models.Model):
 
     def __str__(self):
         return f"{self.reviewer.username} → {self.seller.username}: {self.sentiment}"
+
+
+# ---------------------------------------------------------------------------
+# Payout-account audit helpers (used by Shop.save() and ShopAdmin)
+# ---------------------------------------------------------------------------
+import hashlib as _hashlib
+import hmac as _hmac_mod
+
+
+def _get_audit_key():
+    from django.conf import settings as _s
+    from django.core.exceptions import ImproperlyConfigured
+    key = getattr(_s, 'PAYOUT_AUDIT_HMAC_KEY', '').strip()
+    if not key:
+        if not _s.DEBUG:
+            raise ImproperlyConfigured('PAYOUT_AUDIT_HMAC_KEY must be set in production.')
+        key = 'dev-insecure-hmac-key'
+    return key.encode('utf-8')
+
+
+def _hmac_value(value):
+    return _hmac_mod.new(_get_audit_key(), (value or '').encode('utf-8'), _hashlib.sha256).hexdigest()
+
+
+def _mask_account(value):
+    v = (value or '').strip()
+    if len(v) <= 5:
+        return v[:2] + '***'
+    return v[:2] + '****' + v[-3:]
+
+
+def _notify_payout_change(shop, actor, field_name):
+    from messaging.models import Notification
+    from django.core.mail import send_mail
+    from django.conf import settings as _s
+    owner = shop.seller
+    label = 'M-Pesa number' if field_name == 'payment_number' else 'bank account'
+    msg = (
+        f'Your {label} for {shop.shop_name} was updated. '
+        f'If you did not make this change, contact support immediately.'
+    )
+    Notification.objects.create(user=owner, message=msg)
+    if getattr(owner, 'email', ''):
+        try:
+            send_mail(
+                f'JUKA: Payout account changed \u2014 {shop.shop_name}',
+                msg,
+                _s.DEFAULT_FROM_EMAIL,
+                [owner.email],
+                fail_silently=True,
+            )
+        except Exception:
+            pass
+
+
+class PayoutAccountChange(models.Model):
+    """
+    Immutable audit trail for changes to seller payout account fields.
+    Stores HMAC-SHA256 (keyed with PAYOUT_AUDIT_HMAC_KEY) of old/new values
+    and a masked display. Never stores raw plaintext.
+
+    Limitation: HMAC is tamper-evident, not encryption. A compromised server
+    key allows HMAC forgery. Full field-level encryption is deferred.
+    See AUDIT_REPORT.md.
+    """
+    seller           = models.ForeignKey('Shop', on_delete=models.CASCADE,
+                                         related_name='payout_account_changes')
+    changed_by       = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                         on_delete=models.SET_NULL,
+                                         related_name='payout_account_changes_made')
+    field_name       = models.CharField(max_length=50)
+    old_value_hmac   = models.CharField(max_length=64)
+    new_value_hmac   = models.CharField(max_length=64)
+    masked_new_value = models.CharField(max_length=20, blank=True,
+                                        help_text='Masked display, e.g. 07****678.')
+    changed_at       = models.DateTimeField(auto_now_add=True)
+    ip_address       = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-changed_at']
+
+    def __str__(self):
+        return f'PayoutAccountChange shop={self.seller_id} field={self.field_name} at={self.changed_at}'

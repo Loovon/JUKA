@@ -36,6 +36,7 @@ from escrow.services import (
     release_escrow,
     request_escrow_release,
     resolve_escrow_dispute,
+    staff_release_escrow,
 )
 from payments.gateways.pesapal import PaymentGatewayError
 from payments.models import Payment, PaymentEvent
@@ -529,3 +530,24 @@ def resolve_dispute(request, dispute_id):
         msg = 'Dispute resolved in favour of seller. Escrow unlocked; the seller is not paid until release is completed.'
     return JsonResponse({'success': True, 'message': msg})
 
+
+
+# ─── Staff-only post-dispute release (favor_seller) ──────────────────────────
+
+@login_required
+@require_POST
+def staff_escrow_release(request, escrow_id):
+    """
+    Staff-only release for escrows unlocked after a favor_seller dispute resolution.
+    The buyer and seller can never call this — is_staff enforced in staff_release_escrow().
+    """
+    if not request.user.is_staff:
+        return JsonResponse({'success': False, 'message': 'Unauthorized.'}, status=403)
+    escrow = get_object_or_404(Escrow, pk=escrow_id)
+    try:
+        staff_release_escrow(escrow.pk, request.user)
+    except EscrowTransitionError as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+    except PayoutError as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=503)
+    return JsonResponse({'success': True, 'message': 'Escrow released by staff.'})

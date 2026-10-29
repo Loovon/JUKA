@@ -22,6 +22,23 @@ class Escrow(models.Model):
     released_at = models.DateTimeField(blank=True, null=True)
     refunded_at = models.DateTimeField(blank=True, null=True)
     payout_reference = models.CharField(max_length=255, blank=True)
+    # Commission fields — populated at release time by escrow/commission.py
+    gross_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        help_text='Buyer payment amount before commission.',
+    )
+    commission_rate = models.DecimalField(
+        max_digits=5, decimal_places=4, null=True, blank=True,
+        help_text='Commission rate applied at release (e.g. 0.0800).',
+    )
+    commission_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        help_text='Platform commission deducted at release.',
+    )
+    payout_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        help_text='Net seller payout after commission.',
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

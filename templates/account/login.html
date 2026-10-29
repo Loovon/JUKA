@@ -10,7 +10,7 @@
 
   <div class="text-center mb-4">
     <img src="{% static 'logo.png' %}" height="48" alt="JUKA" class="mb-2">
-    <h2 style="font-family:var(--font-head);color:var(--primary);">Welcome back</h2>
+    <h2 style="font-family:'Sora',sans-serif;color:var(--brand);">Welcome back</h2>
     <p class="text-muted small">Sign in to save listings, chat with sellers and shop securely.</p>
   </div>
 
@@ -64,7 +64,7 @@
             <input class="form-check-input" type="checkbox" name="remember" id="id_remember">
             <label class="form-check-label small" for="id_remember">Remember me</label>
           </div>
-          <a href="{% url 'account_reset_password' %}" class="small" style="color:var(--primary)">Forgot password?</a>
+          <a href="{% url 'account_reset_password' %}" class="small" style="color:var(--brand)">Forgot password?</a>
         </div>
         <button type="submit" class="btn btn-juka-primary w-100 fw-bold">Sign In</button>
       </form>
@@ -72,12 +72,7 @@
   </div>
 
   <p class="text-center mt-3 small text-muted">
-    New to JUKA? <a href="{% url 'account_signup' %}" style="color:var(--primary);font-weight:600;">Create an account</a>
-  </p>
-  <p class="text-center mt-2" style="font-size:.78rem;color:var(--text-muted);">
-    By signing in you agree to our
-    <a href="{% url 'terms' %}" style="color:var(--primary);">Terms</a> and
-    <a href="{% url 'privacy_policy' %}" style="color:var(--primary);">Privacy Policy</a>.
+    New to JUKA? <a href="{% url 'account_signup' %}" style="color:var(--brand);font-weight:600;">Create an account</a>
   </p>
 
 </div>

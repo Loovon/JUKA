@@ -230,3 +230,178 @@ class CompleteOrderGateTests(TestCase):
         c.login(username='gate_seller', password='password')
         resp = c.post(self.url)
         self.assertEqual(resp.status_code, 404)
+
+
+# ---------------------------------------------------------------------------
+# CommissionEngineTests -- Phase 4B
+# ---------------------------------------------------------------------------
+
+class CommissionEngineTests(TestCase):
+    def test_typical_hustler_rate(self):
+        from escrow.commission import calculate_commission, calculate_seller_net
+        commission = calculate_commission(Decimal('1000.00'), Decimal('0.08'))
+        self.assertEqual(commission, Decimal('80.00'))
+        self.assertEqual(calculate_seller_net(Decimal('1000.00'), Decimal('0.08')), Decimal('920.00'))
+
+    def test_gross_equals_commission_plus_net(self):
+        from escrow.commission import calculate_commission, calculate_seller_net
+        for amount in [Decimal('100.00'), Decimal('500000.00'), Decimal('333.33'), Decimal('0.00')]:
+            with self.subTest(amount=amount):
+                c = calculate_commission(amount, Decimal('0.05'))
+                n = calculate_seller_net(amount, Decimal('0.05'))
+                self.assertEqual(amount, c + n)
+
+    def test_zero_amount_returns_zero(self):
+        from escrow.commission import calculate_commission
+        self.assertEqual(calculate_commission(Decimal('0'), Decimal('0.08')), Decimal('0.00'))
+
+    def test_zero_rate_returns_zero_commission(self):
+        from escrow.commission import calculate_commission, calculate_seller_net
+        self.assertEqual(calculate_commission(Decimal('500.00'), Decimal('0')), Decimal('0.00'))
+        self.assertEqual(calculate_seller_net(Decimal('500.00'), Decimal('0')), Decimal('500.00'))
+
+    def test_negative_amount_raises(self):
+        from escrow.commission import calculate_commission
+        with self.assertRaises(ValueError):
+            calculate_commission(Decimal('-1.00'), Decimal('0.05'))
+
+    def test_rate_above_one_raises(self):
+        from escrow.commission import calculate_commission
+        with self.assertRaises(ValueError):
+            calculate_commission(Decimal('100.00'), Decimal('1.01'))
+
+    def test_rate_below_zero_raises(self):
+        from escrow.commission import calculate_commission
+        with self.assertRaises(ValueError):
+            calculate_commission(Decimal('100.00'), Decimal('-0.01'))
+
+    def test_rounding_half_up(self):
+        from escrow.commission import calculate_commission
+        # 66.67 * 0.025 = 1.66675 -- rounds UP to 1.67
+        self.assertEqual(calculate_commission(Decimal('66.67'), Decimal('0.025')), Decimal('1.67'))
+
+    def test_plan_based_rate_from_subscription(self):
+        from escrow.commission import get_commission_rate
+        from sellers.models import SellerSubscription
+        seller = User.objects.create_user(username='rate_seller', password='p')
+        SellerSubscription.objects.create(seller=seller, plan='pro', is_active=True)
+        self.assertEqual(get_commission_rate(seller), Decimal('0.025'))
+
+    def test_no_subscription_uses_hustler_fallback(self):
+        from escrow.commission import get_commission_rate
+        seller = User.objects.create_user(username='nosub_seller', password='p')
+        self.assertEqual(get_commission_rate(seller), Decimal('0.08'))
+
+    def test_inactive_subscription_uses_hustler_fallback(self):
+        from escrow.commission import get_commission_rate
+        from sellers.models import SellerSubscription
+        seller = User.objects.create_user(username='inactive_seller', password='p')
+        SellerSubscription.objects.create(seller=seller, plan='pro', is_active=False)
+        self.assertEqual(get_commission_rate(seller), Decimal('0.08'))
+
+
+# ---------------------------------------------------------------------------
+# ReleaseWithCommissionTests -- Phase 4B
+# ---------------------------------------------------------------------------
+
+class ReleaseWithCommissionTests(TestCase):
+    def setUp(self):
+        self.buyer  = User.objects.create_user(username='comm_buyer',  password='p')
+        self.seller = User.objects.create_user(username='comm_seller', password='p')
+        from sellers.models import SellerSubscription
+        SellerSubscription.objects.create(seller=self.seller, plan='verified', is_active=True)
+        shop   = Shop.objects.create(seller=self.seller, shop_name='Commission Shop')
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Item', price=Decimal('1000.00'))
+        self.order = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert,
+            amount=Decimal('1000.00'), status='in_progress', funds_held=True,
+        )
+        Payment.objects.create(
+            user=self.buyer, order=self.order,
+            amount=Decimal('1000.00'), currency='KES', status=Payment.STATUS_VERIFIED,
+        )
+        self.escrow = Escrow.objects.create(
+            order=self.order, amount=Decimal('1000.00'), currency='KES',
+            status=Escrow.Status.FUNDED, funded_at=timezone.now(),
+            seller_fulfilled_at=timezone.now(),
+        )
+
+    def test_release_records_commission_and_payout_amount(self):
+        payout = Mock()
+        payout.release.return_value = {'reference': 'ref-1', 'status': 'accepted'}
+        request_escrow_release(self.escrow.pk, self.buyer)
+        release_escrow(self.escrow.pk, payout)
+        self.escrow.refresh_from_db()
+        self.assertEqual(self.escrow.commission_rate, Decimal('0.05'))
+        self.assertEqual(self.escrow.commission_amount, Decimal('50.00'))
+        self.assertEqual(self.escrow.payout_amount, Decimal('950.00'))
+        self.assertEqual(self.escrow.gross_amount, Decimal('1000.00'))
+
+    def test_gross_equals_commission_plus_net_on_escrow(self):
+        payout = Mock()
+        payout.release.return_value = {'reference': 'ref-2', 'status': 'accepted'}
+        request_escrow_release(self.escrow.pk, self.buyer)
+        release_escrow(self.escrow.pk, payout)
+        self.escrow.refresh_from_db()
+        self.assertEqual(self.escrow.gross_amount,
+                         self.escrow.commission_amount + self.escrow.payout_amount)
+
+
+# ---------------------------------------------------------------------------
+# StaffReleaseTests -- Phase 4
+# ---------------------------------------------------------------------------
+
+class StaffReleaseTests(TestCase):
+    def setUp(self):
+        self.staff  = User.objects.create_user(username='staff_rel', password='p', is_staff=True)
+        self.buyer  = User.objects.create_user(username='sr_buyer',  password='p')
+        self.seller = User.objects.create_user(username='sr_seller', password='p')
+        shop   = Shop.objects.create(seller=self.seller, shop_name='SR Shop')
+        advert = Advert.objects.create(shop=shop, seller=self.seller, title='Item', price=Decimal('500.00'))
+        self.order = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=advert,
+            amount=Decimal('500.00'), status='in_progress', funds_held=True,
+        )
+        Payment.objects.create(
+            user=self.buyer, order=self.order,
+            amount=Decimal('500.00'), currency='KES', status=Payment.STATUS_VERIFIED,
+        )
+        self.escrow = Escrow.objects.create(
+            order=self.order, amount=Decimal('500.00'), currency='KES',
+            status=Escrow.Status.DISPUTED, funded_at=timezone.now(),
+            seller_fulfilled_at=timezone.now(),
+        )
+        from escrow.services import resolve_escrow_dispute
+        resolve_escrow_dispute(self.escrow.pk, 'favor_seller', self.staff.pk)
+        self.escrow.refresh_from_db()
+
+    def test_staff_can_release_after_favor_seller(self):
+        from escrow.services import staff_release_escrow
+        payout = Mock()
+        payout.release.return_value = {'reference': 'staff-ref', 'status': 'accepted'}
+        staff_release_escrow(self.escrow.pk, self.staff, payout_gateway=payout)
+        self.escrow.refresh_from_db()
+        self.assertEqual(self.escrow.status, Escrow.Status.RELEASED)
+        self.assertIsNotNone(self.escrow.released_at)
+
+    def test_non_staff_cannot_call_staff_release(self):
+        from escrow.services import staff_release_escrow
+        with self.assertRaises(EscrowTransitionError):
+            staff_release_escrow(self.escrow.pk, self.buyer)
+
+    def test_staff_release_without_favor_seller_event_is_rejected(self):
+        from escrow.services import staff_release_escrow
+        other_order = Order.objects.create(
+            buyer=self.buyer, seller=self.seller, advert=self.order.advert,
+            amount=Decimal('200.00'), status='in_progress', funds_held=True,
+        )
+        Payment.objects.create(
+            user=self.buyer, order=other_order,
+            amount=Decimal('200.00'), currency='KES', status=Payment.STATUS_VERIFIED,
+        )
+        other_escrow = Escrow.objects.create(
+            order=other_order, amount=Decimal('200.00'), currency='KES',
+            status=Escrow.Status.FUNDED, funded_at=timezone.now(),
+        )
+        with self.assertRaises(EscrowTransitionError):
+            staff_release_escrow(other_escrow.pk, self.staff)

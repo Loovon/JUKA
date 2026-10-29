@@ -148,3 +148,62 @@ class ShopImageTest(TestCase):
         )
 
         self.assertEqual(image.shop, self.shop)
+
+
+# ---------------------------------------------------------------------------
+# PayoutAccountAuditTests -- Phase 5
+# ---------------------------------------------------------------------------
+
+from decimal import Decimal
+from django.test import override_settings
+from sellers.models import PayoutAccountChange
+
+
+class PayoutAccountAuditTests(TestCase):
+    def setUp(self):
+        self.seller = User.objects.create_user(username="audit_seller", password="p")
+        self.shop = Shop.objects.create(seller=self.seller, shop_name="Audit Shop")
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_new_shop_creates_no_audit_record(self):
+        self.assertEqual(PayoutAccountChange.objects.count(), 0)
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_payment_number_change_creates_audit_record(self):
+        self.shop.payment_number = "0712345678"
+        self.shop.save()
+        self.assertEqual(PayoutAccountChange.objects.filter(field_name="payment_number").count(), 1)
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_audit_record_does_not_store_raw_value(self):
+        self.shop.payment_number = "0712345678"
+        self.shop.save()
+        rec = PayoutAccountChange.objects.get(field_name="payment_number")
+        self.assertNotEqual(rec.new_value_hmac, "0712345678")
+        self.assertNotIn("0712345678", rec.masked_new_value)
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_masked_value_shows_partial(self):
+        self.shop.payment_number = "0712345678"
+        self.shop.save()
+        rec = PayoutAccountChange.objects.get(field_name="payment_number")
+        self.assertIn("07", rec.masked_new_value)
+        self.assertIn("678", rec.masked_new_value)
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_bank_account_change_creates_audit_record(self):
+        self.shop.bank_account = "1234567890"
+        self.shop.save()
+        self.assertEqual(PayoutAccountChange.objects.filter(field_name="bank_account").count(), 1)
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_unchanged_fields_do_not_create_records(self):
+        self.shop.shop_name = "Updated Name"
+        self.shop.save(update_fields=["shop_name"])
+        self.assertEqual(PayoutAccountChange.objects.count(), 0)
+
+    @override_settings(PAYOUT_AUDIT_HMAC_KEY="test-hmac-key", DEBUG=True)
+    def test_update_fields_with_payout_field_audits(self):
+        self.shop.payment_number = "0799999999"
+        self.shop.save(update_fields=["payment_number"])
+        self.assertEqual(PayoutAccountChange.objects.filter(field_name="payment_number").count(), 1)

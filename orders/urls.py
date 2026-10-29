@@ -14,4 +14,5 @@ urlpatterns = [
     path('mpesa/callback/', views.mpesa_callback, name='mpesa_callback'),
     path('admin/disputes/', views.admin_disputes, name='admin_disputes'),
     path('admin/disputes/<int:dispute_id>/resolve/', views.resolve_dispute, name='resolve_dispute'),
+    path('admin/escrow/<int:escrow_id>/staff-release/', views.staff_escrow_release, name='staff_escrow_release'),
 ]

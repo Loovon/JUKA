@@ -1,32 +1,11 @@
 {% load static %}
 {% load socialaccount %}
 <!doctype html>
-<!--
-  data-theme is set by the inline script below BEFORE CSS paints.
-  Values: "light" | "dark" | "system" (default)
-  Bootstrap 5.3 data-bs-theme is kept in sync.
--->
-<html lang="en" data-theme="system" data-bs-theme="auto">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Anti-flash theme script — must be first, synchronous, no deps -->
-  <script>
-  (function(){
-    var K='juka_theme', h=document.documentElement;
-    var s; try{s=localStorage.getItem(K);}catch(e){s=null;}
-    var t=(s==='light'||s==='dark'||s==='system')?s:'system';
-    h.setAttribute('data-theme',t);
-    function resolve(t){
-      if(t==='light')return'light'; if(t==='dark')return'dark';
-      try{return window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}catch(e){return'light';}
-    }
-    h.setAttribute('data-bs-theme',resolve(t));
-  })();
-  </script>
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E8451E">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#C93A12">
-  <meta name="theme-color" content="#E8451E">
+  <meta name="theme-color" content="#e8471d">
   <meta name="description" content="{% block meta_description %}JUKA – Kenya's artisan marketplace. Buy and sell hardware, farm supplies, crafts and more from verified local sellers.{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}marketplace, Kenya, JUKA, artisan, hardware, iron sheets, buy, sell{% endblock %}">
   <meta name="robots" content="index, follow">
@@ -48,10 +27,10 @@
 
   <title>{% block title %}JUKA – Kenya's Artisan Marketplace{% endblock %}</title>
 
-  <!-- Fonts: Playfair Display (headings) + Inter (body) -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 
   <!-- DNS prefetch for CDNs -->
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
@@ -105,46 +84,46 @@
       <!-- Left icons -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-center">
         <li class="nav-item mx-1">
-          <a class="nav-link" href="{% url 'home' %}" aria-label="Home" title="Home"><i class="fas fa-home fa-lg" aria-hidden="true"></i></a>
+          <a class="nav-link" href="{% url 'home' %}" title="Home"><i class="fas fa-home fa-lg"></i></a>
         </li>
         <li class="nav-item mx-1 position-relative">
           {% if user.is_authenticated %}
-          <a class="nav-link" href="{% url 'notifications' %}" aria-label="Notifications{% if unread_notifications > 0 %} ({{ unread_notifications }} new){% endif %}" title="Notifications">
-            <i class="fas fa-bell fa-lg" aria-hidden="true"></i>
-            {% if unread_notifications > 0 %}<span class="badge rounded-pill notif-badge" aria-hidden="true">{{ unread_notifications }}</span>{% endif %}
+          <a class="nav-link" href="{% url 'notifications' %}" title="Notifications">
+            <i class="fas fa-bell fa-lg"></i>
+            {% if unread_notifications > 0 %}<span class="badge rounded-pill notif-badge">{{ unread_notifications }}</span>{% endif %}
           </a>
           {% else %}
-          <a class="nav-link" href="#" aria-label="Notifications" title="Notifications" data-bs-toggle="modal" data-bs-target="#loginModal">
-            <i class="fas fa-bell fa-lg" aria-hidden="true"></i>
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" title="Notifications">
+            <i class="fas fa-bell fa-lg"></i>
           </a>
           {% endif %}
         </li>
         <li class="nav-item mx-1">
           {% if user.is_authenticated %}
-          <a class="nav-link" href="{% url 'saved_items' %}" aria-label="Saved items" title="Saved"><i class="fas fa-heart fa-lg" aria-hidden="true"></i></a>
+          <a class="nav-link" href="{% url 'saved_items' %}" title="Saved"><i class="fas fa-heart fa-lg"></i></a>
           {% else %}
-          <a class="nav-link" href="#" aria-label="Saved" title="Saved" data-bs-toggle="modal" data-bs-target="#loginModal">
-            <i class="fas fa-heart fa-lg" aria-hidden="true"></i>
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" title="Saved">
+            <i class="fas fa-heart fa-lg"></i>
           </a>
           {% endif %}
         </li>
         <li class="nav-item mx-1 position-relative">
           {% if user.is_authenticated %}
-          <a class="nav-link" href="{% url 'inbox' %}" aria-label="Messages{% if unread_messages > 0 %} ({{ unread_messages }} unread){% endif %}" title="Messages">
-            <i class="fas fa-envelope fa-lg" aria-hidden="true"></i>
-            {% if unread_messages > 0 %}<span class="badge rounded-pill notif-badge" aria-hidden="true">{{ unread_messages }}</span>{% endif %}
+          <a class="nav-link" href="{% url 'inbox' %}" title="Messages">
+            <i class="fas fa-envelope fa-lg"></i>
+            {% if unread_messages > 0 %}<span class="badge rounded-pill notif-badge">{{ unread_messages }}</span>{% endif %}
           </a>
           {% else %}
-          <a class="nav-link" href="#" aria-label="Messages" title="Messages" data-bs-toggle="modal" data-bs-target="#loginModal">
-            <i class="fas fa-envelope fa-lg" aria-hidden="true"></i>
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" title="Messages">
+            <i class="fas fa-envelope fa-lg"></i>
           </a>
           {% endif %}
         </li>
         {% if user.is_authenticated %}
         <li class="nav-item mx-1 position-relative">
-          <a class="nav-link" href="{% url 'my_orders' %}" aria-label="My orders{% if actionable_orders > 0 %} ({{ actionable_orders }} need attention){% endif %}" title="My Orders">
-            <i class="fas fa-box fa-lg" aria-hidden="true"></i>
-            {% if actionable_orders > 0 %}<span class="badge rounded-pill notif-badge" aria-hidden="true">{{ actionable_orders }}</span>{% endif %}
+          <a class="nav-link" href="{% url 'my_orders' %}" title="My Orders">
+            <i class="fas fa-box fa-lg"></i>
+            {% if actionable_orders > 0 %}<span class="badge rounded-pill notif-badge">{{ actionable_orders }}</span>{% endif %}
           </a>
         </li>
         {% endif %}
@@ -165,7 +144,7 @@
              role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
                  class="rounded-circle" width="30" height="30" alt="Profile"
-                 style="border:2px solid var(--primary);object-fit:cover;">
+                 style="border:2px solid var(--brand);object-fit:cover;">
             <span class="d-none d-lg-inline" style="font-size:.88rem;font-weight:600;color:var(--text);">
               {{ user.first_name|default:user.username }}
             </span>
@@ -186,19 +165,9 @@
             <li><a class="dropdown-item" href="{% url 'settings' %}"><i class="fas fa-cog me-2 text-muted fa-sm"></i>Settings</a></li>
             {% endif %}
             <li><hr class="dropdown-divider"></li>
-            <!-- Theme toggle -->
-            <li class="px-3 py-2">
-              <small class="text-muted d-block mb-1" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;">Theme</small>
-              <div class="theme-toggle-wrap" role="group" aria-label="Choose colour theme">
-                <button class="theme-btn" data-theme-set="light" aria-label="Light theme" title="Light"><i class="fas fa-sun" aria-hidden="true"></i> Light</button>
-                <button class="theme-btn" data-theme-set="dark" aria-label="Dark theme" title="Dark"><i class="fas fa-moon" aria-hidden="true"></i> Dark</button>
-                <button class="theme-btn" data-theme-set="system" aria-label="System theme" title="Auto"><i class="fas fa-circle-half-stroke" aria-hidden="true"></i> Auto</button>
-              </div>
-            </li>
-            <li><hr class="dropdown-divider"></li>
             <li>
               <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#escrowHelpModal">
-                <i class="fas fa-question-circle me-2" style="color:var(--gold)" aria-hidden="true"></i>How Escrow Works
+                <i class="fas fa-question-circle me-2" style="color:var(--amber)"></i>How Escrow Works
               </button>
             </li>
             <li>
@@ -543,33 +512,6 @@
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{% static 'main.js' %}"></script>
-
-<!-- Theme switcher runtime -->
-<script>
-(function(){
-  var K='juka_theme', h=document.documentElement;
-  var mq=window.matchMedia('(prefers-color-scheme:dark)');
-  function resolve(t){ if(t==='light')return'light'; if(t==='dark')return'dark'; return mq.matches?'dark':'light'; }
-  function getT(){ try{return localStorage.getItem(K)||'system';}catch(e){return'system';} }
-  function apply(t,save){
-    h.setAttribute('data-theme',t);
-    h.setAttribute('data-bs-theme',resolve(t));
-    if(save){try{localStorage.setItem(K,t);}catch(e){}}
-    var isDark=resolve(t)==='dark';
-    document.querySelectorAll('meta[name="theme-color"]:not([media])').forEach(function(m){m.setAttribute('content',isDark?'#C93A12':'#E8451E');});
-    document.querySelectorAll('.theme-btn[data-theme-set]').forEach(function(b){
-      var a=b.dataset.themeSet===t; b.classList.toggle('active',a); b.setAttribute('aria-pressed',String(a));
-    });
-  }
-  try{ mq.addEventListener('change',function(){ if(getT()==='system') apply('system',false); }); }catch(e){}
-  document.addEventListener('DOMContentLoaded',function(){
-    document.querySelectorAll('.theme-btn[data-theme-set]').forEach(function(b){
-      b.addEventListener('click',function(){ apply(b.dataset.themeSet,true); });
-    });
-    apply(getT(),false);
-  });
-})();
-</script>
 
 <!-- Unread count polling -->
 {% if user.is_authenticated %}
