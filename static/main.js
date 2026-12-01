@@ -214,8 +214,8 @@ document.addEventListener('click', async function (event) {
       return;
     }
     const wrap = shareButton.closest('[class*="share-wrap-"]');
-    const menu = wrap && wrap.querySelector('.share-menu');
-    document.querySelectorAll('.share-menu').forEach(item => { if (item !== menu) item.style.display = 'none'; });
+    const menu = wrap && wrap.querySelector('[class*="share-menu-"]');
+    document.querySelectorAll('[class*="share-menu-"]').forEach(item => { if (item !== menu) item.style.display = 'none'; });
     if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
     return;
   }
