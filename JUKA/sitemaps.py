@@ -27,7 +27,7 @@ class AdvertSitemap(Sitemap):
         return Advert.objects.filter(active=True).select_related("shop", "seller").order_by("-updated_at", "-pk")
 
     def lastmod(self, obj):
-        return obj.created_at
+        return obj.updated_at
 
     def location(self, obj):
         return obj.get_absolute_url()
