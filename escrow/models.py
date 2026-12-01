@@ -65,9 +65,6 @@ class EscrowTransaction(models.Model):
 
     class Meta:
         ordering = ['created_at', 'pk']
-        constraints = [
-            models.UniqueConstraint(fields=['escrow', 'event_type'], name='unique_escrow_event_type'),
-        ]
 
     def __str__(self):
         return f'{self.escrow_id}: {self.event_type}'
