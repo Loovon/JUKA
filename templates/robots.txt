@@ -10,4 +10,4 @@ Disallow: /media/verification_docs/
 Disallow: /media/order_evidence/
 Disallow: /media/dispute_evidence/
 
-Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml
+Sitemap: https://juka.co.ke/sitemap.xml
