@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /search/
+Disallow: /map/
 Disallow: /admin/
 Disallow: /accounts/
 Disallow: /customers/cart/
