@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="{% static 'logo.png' %}">
   <meta name="description" content="{% block meta_description %}JUKA – Kenya's artisan marketplace. Buy and sell hardware, farm supplies, crafts and more from verified local sellers.{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}marketplace, Kenya, JUKA, artisan, hardware, iron sheets, buy, sell{% endblock %}">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="{{ meta_robots|default:'index, follow' }}">
   <link rel="canonical" href="https://juka.co.ke{{ request.path }}">
 
   <!-- Open Graph -->
