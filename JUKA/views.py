@@ -151,6 +151,7 @@ def search_results(request):
         "total_count": paginator.count,
         "categories": categories,
         "show_sidebar": False,
+        "meta_robots": "noindex, follow",
     })
 
 def product_list(request):
