@@ -15,6 +15,7 @@ def index(request):
     adverts = (Advert.objects.filter(active=True)
                .select_related('shop', 'seller')
                .prefetch_related('images')
+               .annotate(saved_count=Count('saveditem', distinct=True), like_count=Count('likes', distinct=True))
                .order_by('-created_at')[:100])
     return render(request, "index.html", {
         "adverts": adverts,
@@ -39,7 +40,8 @@ def product_list(request):
     if max_price:
         adverts = adverts.filter(price__lte=max_price)
 
-    paginator = Paginator(adverts.order_by('-created_at'), 24)
+    adverts = adverts.annotate(saved_count=Count('saveditem', distinct=True), like_count=Count('likes', distinct=True))
+    paginator = Paginator(adverts.order_by('-created_at', '-pk'), 24)
     page_obj = paginator.get_page(request.GET.get("page", 1))
 
     return render(request, "product_list.html", {
