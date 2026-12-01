@@ -1319,3 +1319,157 @@ img[loading="lazy"].loaded { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* ================================================================
+   JUKA MOBILE LIGHT SURFACES — independent of the phone's dark mode.
+   Desktop styling and JUKA brand colours remain unchanged.
+   ================================================================ */
+@media (max-width: 991.98px) {
+  :root {
+    color-scheme: light;
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --border: #e8e1d8;
+    --text: #24211e;
+    --muted: #70675f;
+    --brown: #493021;
+    --brown-mid: #70675f;
+    --green-light: #e8f5e9;
+    --bs-body-color: #24211e;
+    --bs-body-bg: #f7f4ef;
+  }
+
+  html, body {
+    background: #f7f4ef !important;
+    color: #24211e !important;
+  }
+
+  body, main, .main-content, .layout-fullwidth,
+  .layout-with-sidebar, .container, .container-fluid {
+    color: #24211e;
+  }
+
+  .navbar {
+    background: #ffffff !important;
+    border-bottom: 3px solid var(--brand) !important;
+    box-shadow: 0 2px 10px rgba(36, 33, 30, .07) !important;
+  }
+  .navbar .nav-link,
+  .navbar .navbar-toggler {
+    color: #493021 !important;
+  }
+  .navbar .navbar-toggler {
+    border-color: #e8e1d8 !important;
+  }
+
+  .trust-strip {
+    background: #ffffff !important;
+    border: 1px solid #e8e1d8 !important;
+    box-shadow: 0 2px 8px rgba(36, 33, 30, .045) !important;
+  }
+  .trust-badge {
+    background: #f7f4ef !important;
+    border-color: #e8e1d8 !important;
+    color: #302820 !important;
+  }
+
+  .section-heading,
+  .main-content h1, .main-content h2, .main-content h3,
+  .main-content h4, .main-content h5, .main-content h6 {
+    color: #302820 !important;
+  }
+
+  .product-card,
+  .product-card .card-body,
+  .product-card .card-footer,
+  .card,
+  .card-body,
+  .list-group-item {
+    background: #ffffff !important;
+    color: #24211e !important;
+    border-color: #e8e1d8 !important;
+  }
+  .product-card {
+    box-shadow: 0 2px 9px rgba(36, 33, 30, .065) !important;
+  }
+  .product-card .card-title,
+  .product-card .card-body a {
+    color: #24211e !important;
+  }
+  .product-card .card-price {
+    color: #28743a !important;
+  }
+  .product-card .card-footer {
+    border-top: 1px solid #eee8e1 !important;
+  }
+  .product-card .action-label {
+    color: #70675f !important;
+  }
+
+  .mobile-bottom-nav {
+    background: rgba(255, 255, 255, .98) !important;
+    border-top: 1px solid #e8e1d8 !important;
+    box-shadow: 0 -3px 14px rgba(36, 33, 30, .06) !important;
+  }
+  .mobile-bottom-nav .bn-item {
+    color: #70675f !important;
+  }
+  .mobile-bottom-nav .bn-item.active,
+  .mobile-bottom-nav .bn-item[aria-current="page"] {
+    color: var(--brand) !important;
+  }
+
+  .form-control, .form-select, textarea,
+  .navbar .form-control {
+    background: #ffffff !important;
+    color: #24211e !important;
+    border-color: #ded6cc !important;
+  }
+  .form-control::placeholder, textarea::placeholder {
+    color: #81776d !important;
+  }
+
+  .dropdown-menu, .modal-content, .offcanvas,
+  .search-filter-panel, .category-sidebar {
+    background: #ffffff !important;
+    color: #24211e !important;
+    border-color: #e8e1d8 !important;
+  }
+  .dropdown-item {
+    color: #302820 !important;
+  }
+  .dropdown-item:hover {
+    background: #f7f4ef !important;
+    color: var(--brand) !important;
+  }
+
+  .table, .table th, .table td,
+  .text-dark, .juka-body-text {
+    color: #302820 !important;
+  }
+  .text-muted {
+    color: #70675f !important;
+  }
+  .border, .border-top, .border-bottom {
+    border-color: #e8e1d8 !important;
+  }
+  .bg-light, .bg-white {
+    background: #ffffff !important;
+  }
+  .chat-feed {
+    background: #f7f4ef !important;
+  }
+  .bubble.theirs {
+    background: #ffffff !important;
+    color: #24211e !important;
+  }
+  .bubble.mine {
+    background: #e8f5e9 !important;
+    color: #24211e !important;
+  }
+  #cookieConsent {
+    background: #ffffff !important;
+    color: #24211e !important;
+  }
+}
