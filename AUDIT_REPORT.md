@@ -11,6 +11,13 @@ Updated: 2026-12-01
 
 ## Changes committed on the work branch
 - Removed the inline share/copy script from every product card and moved share/copy handling into one delegated listener in `static/main.js`.
+- Cached shared category context and short-lived authenticated unread-count summaries; removed unnecessary listing-card prefetches and annotated save/like counts to reduce per-card queries.
+- Consolidated seller trust review counts into one aggregate query and selected review users to avoid repeated lookups.
+- Forced a warm light palette on mobile even when Android requests dark mode; desktop theme behavior remains unchanged.
+- Added WebSite SearchAction structured data, fixed Organization structured-data URLs to the canonical domain, enriched Product JSON-LD and social preview image URLs, and published `/llms.txt` for AI discovery.
+- Updated listing sitemap last-modified metadata to use the listing update timestamp.
+- Removed event-type uniqueness constraints from PaymentEvent and EscrowTransaction with explicit migrations, allowing repeated event history; escrow event writes now append each attempt/transition.
+- Added escrow tests for order financial-state synchronization after release and preservation of repeated payout failures.
 - Added mobile spacing, product-card sizing, touch-target, form and reduced-motion refinements in `static/main.css`.
 - Reduced authenticated unread-count polling from every 10 seconds to every 60 seconds while the page is visible.
 - Set canonical and Open Graph URLs to the primary `https://juka.co.ke` host and added favicon/apple-touch references.
@@ -26,7 +33,7 @@ Updated: 2026-12-01
 2. **PesaPal live account not verified.** The application currently defaults to sandbox. Production mode requires live merchant consumer key/secret, a production IPN registration and its IPN ID, the public HTTPS callback URL, and successful live status verification. Do not set production mode until these exist and have been tested. Official API documentation confirms separate sandbox and live API base URLs and requires IPN registration before submitting orders.
 3. **Seller payout is not live.** `ESCROW_PAYOUT_MODE` defaults to `disabled`; the current code exposes only the sandbox payout adapter. A live PesaPal collection credential does not itself provide a seller-disbursement adapter. Do not release customer funds until an approved live payout provider, idempotency semantics, reconciliation, and failure recovery are implemented and tested.
 4. **External payout occurs inside a database transaction.** A provider may accept a payout while the local database transaction later rolls back. The stable idempotency key helps only if the live payout provider guarantees idempotent handling. A durable payout-attempt/outbox state machine and reconciliation worker are still required before live disbursement.
-5. **Ledger event history is constrained.** `PaymentEvent` and `EscrowTransaction` currently have unique constraints on (payment/escrow, event_type), which limits repeated attempt/failure history. A migration and idempotency design are needed before treating these tables as a complete append-only financial audit ledger.
+5. **Ledger event history is improved but not yet complete.** The work branch removes the one-event-type-per-payment/escrow constraints through new migrations, and escrow retry events are appended. Provider callback attempts still need explicit correlation/idempotency keys and a reconciliation process before this is a complete financial ledger.
 6. **Refund is not automated.** The current refund path explicitly records that a manual refund is required; it does not move funds back to the buyer.
 7. **No end-to-end tests have been executed in this audit session.** Django tests, migrations, static collection, mobile browser checks, payment sandbox callbacks, payout sandbox tests and production smoke tests remain outstanding.
 8. **Deployment has not been verified.** The Vercel status check for the latest work-branch commit was pending when inspected. No production Render deployment or live payment was performed.
@@ -42,7 +49,7 @@ Updated: 2026-12-01
 
 ## Verification status
 - Repository changes: committed to the isolated work branch.
-- Django checks/tests: not run.
+- Django checks/tests: not run; newly added migrations and tests remain unverified until executed against a disposable database.
 - Vercel check: pending at time of inspection.
 - Render deployment: not verified.
 - PesaPal live collection: not enabled or verified.
