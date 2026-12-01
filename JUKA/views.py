@@ -37,6 +37,7 @@ def home(request):
             Advert.objects.filter(active=True)
             .select_related('shop', 'seller')
             .prefetch_related('images')
+            .annotate(saved_count=Count('saveditem', distinct=True), like_count=Count('likes', distinct=True))
             .order_by('-created_at', '-pk')
         )
         page_obj = Paginator(adverts_qs, 24).get_page(page_num)
@@ -135,7 +136,11 @@ def search_results(request):
         except ValueError: pass
 
     # Order by save count (most popular first) then newest
-    results = results.annotate(save_count=Count('saveditem', distinct=True)).order_by('-save_count', '-created_at', '-pk')
+    results = results.annotate(
+        saved_count=Count('saveditem', distinct=True),
+        like_count=Count('likes', distinct=True),
+        save_count=Count('saveditem', distinct=True),
+    ).order_by('-save_count', '-created_at', '-pk')
 
     # Pagination
     from django.core.paginator import Paginator
