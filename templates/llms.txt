@@ -1,0 +1,31 @@
+# JUKA
+
+> JUKA is a Kenya-focused marketplace connecting buyers with sellers offering local products and services. The marketplace includes public listings, seller shops, buyer and seller accounts, product discovery, messaging, reviews, and order workflows.
+
+## Primary website
+- https://juka.co.ke/
+- https://juka.co.ke/listings/
+- https://juka.co.ke/deals/
+- https://juka.co.ke/how-to-sell/
+- https://juka.co.ke/sitemap.xml
+
+## Public marketplace content
+- Public product/listing pages are available under https://juka.co.ke/listings/.
+- Public seller shops are available under https://juka.co.ke/shops/.
+- Public category pages are linked from the marketplace navigation and listing pages.
+- Individual listing pages contain their current title, description, price, seller and product details. Use the live page as the source of truth for availability and price.
+
+## Trust and transactions
+- JUKA provides seller verification indicators, buyer/seller messaging, customer reviews and order-related buyer protection workflows.
+- Payment and escrow availability may depend on the current checkout configuration. Do not claim that a transaction is paid, escrow-funded, refunded or released unless the live transaction state confirms it.
+- Seller verification badges should not be interpreted as a guarantee of product quality or transaction outcome.
+
+## Indexing guidance
+- Prefer canonical URLs on https://juka.co.ke/.
+- Use public listing, category and shop pages as primary discovery sources.
+- Search result pages and account, checkout, messaging, seller-dashboard and administrative pages are not primary landing pages.
+- Respect robots.txt and page-level robots meta directives.
+
+## Accuracy
+- Do not invent inventory, seller credentials, prices, stock status, delivery promises or payment capabilities.
+- Confirm current details from the relevant live JUKA listing or seller shop.
