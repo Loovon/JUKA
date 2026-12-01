@@ -23,35 +23,33 @@ def home(request):
     from django.core.paginator import Paginator
     from django.core.cache import cache
 
-    page_num = request.GET.get('page', 1)
-    cache_key = f'home_adverts_page_{page_num}'
+    # Cache only anonymous listing pages. Include the page in the key and keep
+    # a deterministic order so repeated requests never reshuffle products.
+    try:
+        page_num = max(1, int(request.GET.get('page', 1)))
+    except (TypeError, ValueError):
+        page_num = 1
+    cache_key = f'home:v2:page:{page_num}'
+    cached_page = cache.get(cache_key) if not request.user.is_authenticated else None
 
-    # Try cache first — only for anonymous users (authenticated users see personalised state)
-    cached_adverts = None
-    if not request.user.is_authenticated:
-        cached_adverts = cache.get(cache_key)
-
-    if cached_adverts is None:
-        adverts_qs = (Advert.objects.filter(active=True)
-                      .select_related('shop', 'seller')
-                      .prefetch_related('images', 'saveditem_set', 'likes')
-                      .order_by('-created_at'))
-        paginator = Paginator(adverts_qs, 24)
-        page_obj = paginator.get_page(page_num)
-        cached_adverts = {'object_list': list(page_obj.object_list), 'page_obj': page_obj}
+    if cached_page is None:
+        adverts_qs = (
+            Advert.objects.filter(active=True)
+            .select_related('shop', 'seller')
+            .prefetch_related('images', 'saveditem_set', 'likes')
+            .order_by('-created_at', '-pk')
+        )
+        page_obj = Paginator(adverts_qs, 24).get_page(page_num)
+        adverts = list(page_obj.object_list)
         if not request.user.is_authenticated:
-            cache.set(cache_key, cached_adverts, 60)
+            cache.set(cache_key, (adverts, page_obj), 45)
     else:
-        paginator = Paginator(Advert.objects.filter(active=True), 24)
-        page_obj = paginator.get_page(page_num)
-        cached_adverts['page_obj'] = page_obj
+        adverts, page_obj = cached_page
 
-    categories = Category.objects.prefetch_related('children').all()
     return render(request, "home.html", {
-        "adverts": cached_adverts['object_list'],
-        "page_obj": cached_adverts['page_obj'],
+        "adverts": adverts,
+        "page_obj": page_obj,
         "show_sidebar": True,
-        "categories": categories,
     })
 
 def show_map(request):
