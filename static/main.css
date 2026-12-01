@@ -1473,3 +1473,38 @@ img[loading="lazy"].loaded { opacity: 1; }
     color: #24211e !important;
   }
 }
+
+
+/* Mobile presentation stays light regardless of Android dark-mode.
+   Desktop retains its existing system-preference behavior and JUKA palette. */
+@media (max-width: 767.98px) {
+  :root {
+    color-scheme: light;
+    --bg: #f7f4ef; --surface: #fff; --border: #e8dfd5;
+    --text: #29231f; --muted: #756b63; --green-light: #e8f5e9;
+    --bs-body-bg: #f7f4ef; --bs-body-color: #29231f;
+    --bs-secondary-color: #756b63;
+  }
+  body { background: #f7f4ef !important; color: #29231f !important; }
+  .navbar, .trust-strip { background: #fff !important; }
+  .navbar .nav-link { color: #3d1c00 !important; }
+  .trust-strip, .product-card, .card, .stat-card, .list-group-item,
+  .dropdown-menu, .modal-content, .search-filter-panel, .category-sidebar,
+  .shop-info-bar, .inbox-wrap, .product-card .card-body, .product-card .card-footer,
+  .card-header, .table, .table th, .table td {
+    background: #fff !important; color: #29231f !important; border-color: #e8dfd5 !important;
+  }
+  .trust-badge { background: #fbf8f4 !important; color: #3d1c00 !important; border-color: #e8dfd5 !important; }
+  .product-card .card-title, .card-title, .card-body, .list-group-item,
+  .dropdown-item { color: #29231f !important; }
+  .text-muted, .small.text-muted, .form-text { color: #756b63 !important; }
+  .form-control, .form-select, textarea {
+    background: #fff !important; color: #29231f !important; border-color: #d9cec3 !important;
+  }
+  .hero-carousel-inner, .chat-feed { background: #f7f4ef !important; }
+  .bubble.theirs { background: #fff !important; color: #29231f !important; }
+  .bg-light, .bg-white { background: #fff !important; }
+  .text-dark { color: #29231f !important; }
+  .border-bottom, .border-top { border-color: #e8dfd5 !important; }
+  .dropdown-item:hover { background: #f7f4ef !important; color: #e8471d !important; }
+}
