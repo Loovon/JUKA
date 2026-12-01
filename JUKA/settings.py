@@ -30,7 +30,7 @@ GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in {'1', 'true', 'yes', 'on'}
+DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in {'1', 'true', 'yes', 'on'}
 configured_secret_key = os.environ.get('SECRET_KEY', '').strip()
 if DEBUG:
     SECRET_KEY = configured_secret_key or 'django-insecure-fallback-key-change-in-production'
@@ -272,7 +272,7 @@ SOCIALACCOUNT_PROVIDERS = {
     'google': _google_provider_cfg,
 }
 
-GOOGLE_MAPS_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY', 'AIzaSyBIhAbVO5R5Ttc1GdS4hCmDtf5bmt9J4tM')
+GOOGLE_MAPS_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY', '').strip()
 
 # M-Pesa Daraja API (Lipa na M-Pesa STK Push)
 # Set these in your .env file for production
