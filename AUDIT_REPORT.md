@@ -12,6 +12,8 @@ Updated: 2026-12-01
 ## Changes committed on the work branch
 - Removed the inline share/copy script from every product card and moved share/copy handling into one delegated listener in `static/main.js`.
 - Cached shared category context and short-lived authenticated unread-count summaries; removed unnecessary listing-card prefetches and annotated save/like counts to reduce per-card queries.
+- Added the Redis Python client dependency because production shared-cache configuration uses Django's Redis backend when `REDIS_URL` is supplied.
+- Added a GitHub Actions workflow to run Django system checks, migration consistency, disposable-database migrations and the test suite on the work branch.
 - Consolidated seller trust review counts into one aggregate query and selected review users to avoid repeated lookups.
 - Forced a warm light palette on mobile even when Android requests dark mode; desktop theme behavior remains unchanged.
 - Added WebSite SearchAction structured data, fixed Organization structured-data URLs to the canonical domain, enriched Product JSON-LD and social preview image URLs, and published `/llms.txt` for AI discovery.
@@ -49,7 +51,7 @@ Updated: 2026-12-01
 
 ## Verification status
 - Repository changes: committed to the isolated work branch.
-- Django checks/tests: not run; newly added migrations and tests remain unverified until executed against a disposable database.
+- Django checks/tests: a CI workflow has been added, but no completed run is available yet. Newly added migrations and tests remain unverified until execution succeeds.
 - Vercel check: pending at time of inspection.
 - Render deployment: not verified.
 - PesaPal live collection: not enabled or verified.
