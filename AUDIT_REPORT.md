@@ -16,7 +16,7 @@ Updated: 2026-12-01
 - Set canonical and Open Graph URLs to the primary `https://juka.co.ke` host and added favicon/apple-touch references.
 - Added a noindex directive for internal search results, while allowing crawlers to read it; removed internal search and map pages from the sitemap.
 - Made homepage listing order deterministic and cache anonymous listing pages briefly; removed the redundant categories query from the homepage view (the global context processor supplies categories).
-- Moved SMTP credentials and the Google Maps key to environment variables instead of hardcoding them in settings.
+- Moved SMTP credentials to environment variables; the Google Maps key was subsequently confirmed hardcoded and has now been removed from settings. DEBUG now defaults to False unless explicitly enabled for local development.
 - Added explicit `PESAPAL_ENVIRONMENT` selection with sandbox as the safe default and the documented production API base URL when production is deliberately selected.
 - Removed duplicate commission calculation/write work in escrow release.
 - Synchronized the parent order's completed/released state when escrow release succeeds, including staff-triggered releases.
