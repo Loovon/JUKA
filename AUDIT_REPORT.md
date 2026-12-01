@@ -15,6 +15,7 @@ Updated: 2026-12-01
 - Added the Redis Python client dependency because production shared-cache configuration uses Django's Redis backend when `REDIS_URL` is supplied.
 - Added a GitHub Actions workflow to run Django system checks, migration consistency, disposable-database migrations and the test suite on the work branch.
 - Consolidated seller trust review counts into one aggregate query and selected review users to avoid repeated lookups.
+- Optimized cart and saved-items relationship loading, seller shop/dashboard listing loading, and buyer/seller order dashboard relationship loading.
 - Forced a warm light palette on mobile even when Android requests dark mode; desktop theme behavior remains unchanged.
 - Added WebSite SearchAction structured data, fixed Organization structured-data URLs to the canonical domain, enriched Product JSON-LD and social preview image URLs, and published `/llms.txt` for AI discovery.
 - Updated listing sitemap last-modified metadata to use the listing update timestamp.
