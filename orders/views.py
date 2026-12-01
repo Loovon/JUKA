@@ -90,7 +90,7 @@ def create_order(request, advert_id):
 
 @login_required
 def order_detail(request, order_id):
-    order = get_object_or_404(Order.objects.select_related('buyer', 'seller', 'advert'), id=order_id)
+    order = get_object_or_404(Order.objects.select_related('buyer', 'seller', 'advert', 'advert__shop').prefetch_related('evidences'), id=order_id)
     if request.user not in (order.buyer, order.seller) and not request.user.is_staff:
         return redirect('home')
 
@@ -122,8 +122,8 @@ def order_detail(request, order_id):
 @login_required
 def my_orders(request):
     now = timezone.now()
-    bought = Order.objects.filter(buyer=request.user).select_related('advert', 'seller').order_by('-created_at')
-    sold   = Order.objects.filter(seller=request.user).select_related('advert', 'buyer').order_by('-created_at')
+    bought = Order.objects.filter(buyer=request.user).select_related('advert', 'advert__shop', 'seller').order_by('-created_at')
+    sold   = Order.objects.filter(seller=request.user).select_related('advert', 'advert__shop', 'buyer').order_by('-created_at')
 
     # Mark all unseen orders as seen for this user when they open the list.
     # Uses bulk update; does not trigger the post_save signal (queryset update).
