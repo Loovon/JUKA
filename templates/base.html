@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}JUKA – Kenya's Artisan Marketplace{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}Buy and sell on JUKA.{% endblock %}">
-  <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}https://juka.co.ke{% static 'logo.png' %}{% endblock %}">
 
   <title>{% block title %}JUKA – Kenya's Artisan Marketplace{% endblock %}</title>
 
@@ -58,11 +58,16 @@
   <!-- JSON-LD Organization -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Organization","name":"JUKA Marketplace",
-   "url":"{{ request.scheme }}://{{ request.get_host }}",
-   "logo":"{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}",
+   "url":"https://juka.co.ke",
+   "logo":"https://juka.co.ke{% static 'logo.png' %}",
    "description":"Kenya's artisan marketplace.","address":{"@type":"PostalAddress","addressCountry":"KE"}}
   </script>
-  {% block json_ld %}{% endblock %}
+  <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"JUKA","url":"https://juka.co.ke/",
+ "potentialAction":{"@type":"SearchAction","target":"https://juka.co.ke/search/?q={search_term_string}",
+ "query-input":"required name=search_term_string"}}
+</script>
+{% block json_ld %}{% endblock %}
 </head>
 <body>
 
