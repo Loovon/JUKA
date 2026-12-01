@@ -67,6 +67,9 @@ urlpatterns = [
     path('robots.txt',
          TemplateView.as_view(template_name='robots.txt', content_type='text/plain'),
          name='robots_txt'),
+    path('llms.txt',
+         TemplateView.as_view(template_name='llms.txt', content_type='text/plain'),
+         name='llms_txt'),
 ]
 
 if settings.DEBUG:
