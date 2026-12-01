@@ -289,7 +289,16 @@ FLUTTERWAVE_SECRET_HASH = os.getenv('FLUTTERWAVE_SECRET_HASH', '')
 FLUTTERWAVE_API_BASE_URL = os.getenv('FLUTTERWAVE_API_BASE_URL', 'https://api.flutterwave.com/v3')
 PESAPAL_CONSUMER_KEY = os.getenv('PESAPAL_CONSUMER_KEY', '')
 PESAPAL_CONSUMER_SECRET = os.getenv('PESAPAL_CONSUMER_SECRET', '')
-PESAPAL_API_BASE_URL = os.getenv('PESAPAL_API_BASE_URL', 'https://cybqa.pesapal.com/pesapalv3')
+PESAPAL_ENVIRONMENT = os.getenv('PESAPAL_ENVIRONMENT', 'sandbox').strip().lower()
+PESAPAL_API_BASE_URL = os.getenv(
+    'PESAPAL_API_BASE_URL',
+    'https://pay.pesapal.com/v3' if PESAPAL_ENVIRONMENT == 'production'
+    else 'https://cybqa.pesapal.com/pesapalv3',
+).rstrip('/')
+if PESAPAL_ENVIRONMENT not in {'sandbox', 'production'}:
+    raise ImproperlyConfigured("PESAPAL_ENVIRONMENT must be 'sandbox' or 'production'.")
+if PESAPAL_ENVIRONMENT == 'production' and 'cybqa.pesapal.com' in PESAPAL_API_BASE_URL:
+    raise ImproperlyConfigured('Production PesaPal mode cannot use the sandbox API endpoint.')
 PESAPAL_IPN_ID = os.getenv('PESAPAL_IPN_ID', '')
 PESAPAL_CALLBACK_URL = os.getenv('PESAPAL_CALLBACK_URL', '')
 ESCROW_PAYOUT_MODE = os.getenv('ESCROW_PAYOUT_MODE', 'disabled')
@@ -324,13 +333,13 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp-relay.brevo.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "979006001@smtp-brevo.com"  # this must be literally the word "apikey"
-EMAIL_HOST_PASSWORD = "9asShB8vrNY5C0PK"  # paste your real API key here
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() == "true"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 
-DEFAULT_FROM_EMAIL = "tumaininjuki@gmail.com"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@juka.co.ke")
 
 from django.contrib.messages import constants as message_constants
 MESSAGE_TAGS = {
