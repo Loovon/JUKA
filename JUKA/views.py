@@ -36,7 +36,7 @@ def home(request):
         adverts_qs = (
             Advert.objects.filter(active=True)
             .select_related('shop', 'seller')
-            .prefetch_related('images', 'saveditem_set', 'likes')
+            .prefetch_related('images')
             .order_by('-created_at', '-pk')
         )
         page_obj = Paginator(adverts_qs, 24).get_page(page_num)
@@ -79,7 +79,7 @@ def search_results(request):
     query = request.GET.get("q", "").strip()
 
     # Build optimised queryset
-    results = Advert.objects.filter(active=True).select_related('shop', 'seller').prefetch_related('images', 'saveditem_set', 'likes')
+    results = Advert.objects.filter(active=True).select_related('shop', 'seller', 'subcategory', 'parent_category').prefetch_related('images')
 
     if query:
         # Split query into tokens for broader matching
@@ -135,7 +135,7 @@ def search_results(request):
         except ValueError: pass
 
     # Order by save count (most popular first) then newest
-    results = results.annotate(save_count=Count('saveditem')).order_by('-save_count', '-created_at')
+    results = results.annotate(save_count=Count('saveditem', distinct=True)).order_by('-save_count', '-created_at', '-pk')
 
     # Pagination
     from django.core.paginator import Paginator
