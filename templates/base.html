@@ -6,17 +6,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e8471d">
+  <link rel="icon" type="image/png" href="{% static 'logo.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'logo.png' %}">
   <meta name="description" content="{% block meta_description %}JUKA – Kenya's artisan marketplace. Buy and sell hardware, farm supplies, crafts and more from verified local sellers.{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}marketplace, Kenya, JUKA, artisan, hardware, iron sheets, buy, sell{% endblock %}">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <link rel="canonical" href="https://juka.co.ke{{ request.path }}">
 
   <!-- Open Graph -->
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:url" content="https://juka.co.ke{{ request.path }}">
   <meta property="og:title" content="{% block og_title %}JUKA – Kenya's Artisan Marketplace{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Buy and sell anything on JUKA.{% endblock %}">
-  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}https://juka.co.ke{% static 'logo.png' %}{% endblock %}">
   <meta property="og:site_name" content="JUKA Marketplace">
 
   <!-- Twitter Cards -->
@@ -526,7 +528,9 @@
       });
     }).catch(()=>{});
   }
-  poll(); setInterval(poll,10000);
+  poll();
+  setInterval(() => { if (!document.hidden) poll(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 })();
 </script>
 {% endif %}
