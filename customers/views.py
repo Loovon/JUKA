@@ -44,7 +44,7 @@ def add_to_cart(request, advert_id):
 
 @login_required
 def cart_detail(request):
-    cart_items = CartItem.objects.filter(user=request.user).select_related('advert')
+    cart_items = CartItem.objects.filter(user=request.user).select_related('advert', 'advert__shop', 'advert__seller').prefetch_related('advert__images')
     for item in cart_items:
         item.subtotal = item.advert.price * item.quantity
     total = sum(item.subtotal for item in cart_items)
@@ -123,7 +123,7 @@ def like_item(request, advert_id):
 
 @login_required
 def saved_items(request):
-    items = SavedItem.objects.filter(user=request.user).select_related('advert__shop').prefetch_related('advert__images')
+    items = SavedItem.objects.filter(user=request.user).select_related('advert', 'advert__shop', 'advert__seller').prefetch_related('advert__images')
     return render(request, "saved_items.html", {"items": items})
 
 
