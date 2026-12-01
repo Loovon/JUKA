@@ -11,8 +11,6 @@ class StaticViewSitemap(Sitemap):
     def items(self):
         return [
             "home",
-            "search",
-            "map",
             "hottest_deals",
             "how_to_sell",
         ]
@@ -26,7 +24,7 @@ class AdvertSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Advert.objects.filter(active=True)
+        return Advert.objects.filter(active=True).select_related("shop", "seller").order_by("-updated_at", "-pk")
 
     def lastmod(self, obj):
         return obj.created_at
@@ -40,7 +38,7 @@ class ShopSitemap(Sitemap):
     priority = 0.7
 
     def items(self):
-        return Shop.objects.filter(active=True)
+        return Shop.objects.filter(active=True).order_by("-created_at", "-pk")
 
     def lastmod(self, obj):
         return obj.created_at
@@ -54,7 +52,7 @@ class CategorySitemap(Sitemap):
     priority = 0.6
 
     def items(self):
-        return Category.objects.all()
+        return Category.objects.all().order_by("name", "pk")
 
     def location(self, obj):
         return obj.get_absolute_url()
