@@ -26,10 +26,10 @@ def get_payout_gateway():
 
 
 def _record_event(escrow, event_type, payload=None):
-    EscrowTransaction.objects.get_or_create(
+    EscrowTransaction.objects.create(
         escrow=escrow,
         event_type=event_type,
-        defaults={'payload': payload},
+        payload=payload,
     )
 
 
