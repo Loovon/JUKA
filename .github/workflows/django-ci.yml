@@ -3,6 +3,7 @@ name: JUKA Django CI
 on:
   push:
     branches:
+      - main
       - production-readiness-performance-seo
   pull_request:
     branches:
