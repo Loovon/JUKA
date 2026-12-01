@@ -47,10 +47,5 @@ class PaymentEvent(models.Model):
     payload = models.JSONField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['payment', 'event_type'], name='unique_payment_event_type'),
-        ]
-
     def __str__(self):
         return f'{self.payment_id}::{self.event_type}'
