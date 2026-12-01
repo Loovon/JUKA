@@ -347,6 +347,37 @@ class ReleaseWithCommissionTests(TestCase):
                          self.escrow.commission_amount + self.escrow.payout_amount)
 
 
+    def test_release_synchronizes_order_financial_state(self):
+        payout = Mock()
+        payout.release.return_value = {'reference': 'sync-ref', 'status': 'accepted'}
+        request_escrow_release(self.escrow.pk, self.buyer)
+        release_escrow(self.escrow.pk, payout)
+
+        self.order.refresh_from_db()
+        self.escrow.refresh_from_db()
+        self.assertEqual(self.escrow.status, Escrow.Status.RELEASED)
+        self.assertFalse(self.order.funds_held)
+        self.assertTrue(self.order.funds_released)
+        self.assertEqual(self.order.status, 'completed')
+        self.assertEqual(self.order.released_at, self.escrow.released_at)
+
+    def test_each_failed_payout_attempt_is_preserved_in_ledger(self):
+        request_escrow_release(self.escrow.pk, self.buyer)
+        payout = Mock()
+        payout.release.side_effect = RuntimeError('temporary provider outage')
+
+        for _ in range(2):
+            with self.assertRaises(PayoutError):
+                release_escrow(self.escrow.pk, payout)
+
+        self.assertEqual(
+            self.escrow.transactions.filter(
+                event_type=EscrowTransaction.EventType.PAYOUT_FAILED
+            ).count(),
+            2,
+        )
+
+
 # ---------------------------------------------------------------------------
 # StaffReleaseTests -- Phase 4
 # ---------------------------------------------------------------------------
