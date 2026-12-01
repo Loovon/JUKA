@@ -124,7 +124,7 @@ def my_shop(request, seller_id):
     seller_profile = get_object_or_404(SellerProfile, id=seller_id)
     shop = get_object_or_404(Shop, seller=seller_profile.user)
 
-    adverts = Advert.objects.filter(shop=shop)
+    adverts = Advert.objects.filter(shop=shop).select_related('shop', 'seller').prefetch_related('images')
     reviews = Review.objects.filter(advert__shop=shop).select_related("advert", "user")
     total_listings = adverts.count()
     active_ads = adverts.filter(active=True).count()
@@ -152,7 +152,7 @@ def my_shop(request, seller_id):
 
 def my_adverts(request):
     status = request.GET.get("status")
-    adverts = Advert.objects.filter(seller=request.user)
+    adverts = Advert.objects.filter(seller=request.user).select_related('shop', 'seller').prefetch_related('images')
 
     if status == "active":
         adverts = adverts.filter(active=True)
