@@ -14,7 +14,7 @@ from products.models import Offer
 def index(request):
     adverts = (Advert.objects.filter(active=True)
                .select_related('shop', 'seller')
-               .prefetch_related('images', 'saveditem_set', 'likes')
+               .prefetch_related('images')
                .order_by('-created_at')[:100])
     return render(request, "index.html", {
         "adverts": adverts,
@@ -151,8 +151,12 @@ def product_detail(request, advert_slug=None, advert_id=None):
 
     # ── Seller trust data ─────────────────────────────────────────────────────
     seller = advert.seller
-    seller_pos = SellerReview.objects.filter(seller=seller, sentiment='positive').count()
-    seller_neg = SellerReview.objects.filter(seller=seller, sentiment='negative').count()
+    seller_review_counts = SellerReview.objects.filter(seller=seller).aggregate(
+        positive=Count('id', filter=Q(sentiment='positive')),
+        negative=Count('id', filter=Q(sentiment='negative')),
+    )
+    seller_pos = seller_review_counts['positive'] or 0
+    seller_neg = seller_review_counts['negative'] or 0
     seller_reports = ScamReport.objects.filter(reported_user=seller, status__in=['submitted', 'reviewing']).count()
     total_trust_reviews = seller_pos + seller_neg
     trust_score = round((seller_pos / total_trust_reviews) * 100) if total_trust_reviews > 0 else None
@@ -183,7 +187,7 @@ def product_detail(request, advert_slug=None, advert_id=None):
                    .select_related('shop').prefetch_related('images')
                    .exclude(id=advert.id)[:6])
 
-    reviews = advert.reviews.all()
+    reviews = advert.reviews.select_related('user').all()
     avg_rating = reviews.aggregate(a=Avg('rating'))['a'] or 0
 
     return render(request, "product_detail.html", {
