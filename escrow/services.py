@@ -133,31 +133,6 @@ def release_escrow(escrow_id, payout_gateway=None):
                 'commission_amount', 'payout_amount', 'updated_at',
             ])
 
-            # Commission calculation (plan-based, Decimal only, ROUND_HALF_UP).
-            # escrow.amount is the gross buyer payment. The commission is
-            # deducted from it to determine the seller net payout amount.
-            # Zero commission on refunds: release_escrow is never called for
-            # REFUNDED escrows because the status gate above rejects them.
-            # The calculation and save happen inside the same atomic block as
-            # the gateway call, so if the payout fails the entire block rolls
-            # back and no misleading commission records survive.
-            _rate = get_commission_rate(escrow.order.seller)
-            _commission = calculate_commission(escrow.amount, _rate)
-            _net = calculate_seller_net(escrow.amount, _rate)
-
-            # Guard: commission cannot exceed the escrow amount.
-            if _commission > escrow.amount:
-                raise PayoutError('Commission exceeds escrow amount; refusing payout.')
-
-            escrow.gross_amount = escrow.amount
-            escrow.commission_rate = _rate
-            escrow.commission_amount = _commission
-            escrow.payout_amount = _net
-            escrow.save(update_fields=[
-                'gross_amount', 'commission_rate',
-                'commission_amount', 'payout_amount', 'updated_at',
-            ])
-
             idempotency_key = f'escrow-release-{escrow.pk}'
             try:
                 result = payout_gateway.release(escrow, idempotency_key=idempotency_key)
@@ -170,6 +145,20 @@ def release_escrow(escrow_id, payout_gateway=None):
             escrow.released_at = timezone.now()
             escrow.payout_reference = str(result['reference'])
             escrow.save(update_fields=['status', 'released_at', 'payout_reference', 'gross_amount', 'commission_rate', 'commission_amount', 'payout_amount', 'updated_at'])
+
+            # Keep the order's financial state aligned with the escrow even
+            # when a staff release (rather than the buyer view) initiates payout.
+            order = escrow.order
+            order.status = 'completed'
+            order.funds_held = False
+            order.funds_released = True
+            order.completed_at = escrow.released_at
+            order.released_at = escrow.released_at
+            order.save(update_fields=[
+                'status', 'funds_held', 'funds_released',
+                'completed_at', 'released_at', 'updated_at',
+            ])
+
             _record_event(escrow, EscrowTransaction.EventType.ESCROW_RELEASED, result)
             return escrow
     except PayoutError as exc:
