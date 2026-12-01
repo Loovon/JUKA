@@ -18,7 +18,7 @@
   "description":"{{ advert.description|truncatewords:45|escapejs }}",
   {% if advert.image %}"image":["https://juka.co.ke{{ advert.image.url }}"],{% endif %}
   "category":"{{ advert.subcategory.name|default:'Marketplace listing'|escapejs }}",
-  "offers":{"@type":"Offer","url":"https://juka.co.ke{{ advert.get_absolute_url }}","priceCurrency":"KES","price":"{{ advert.price }}","availability":"https://schema.org/InStock"},
+  "offers":{"@type":"Offer","url":"https://juka.co.ke{{ advert.get_absolute_url }}","priceCurrency":"KES","price":"{{ advert.price }}"},
   "seller":{"@type":"Organization","name":"{{ advert.shop.shop_name|default:advert.seller.username|escapejs }}"}
 }
 </script>
