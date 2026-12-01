@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /search/
 Disallow: /map/
 Disallow: /admin/
 Disallow: /accounts/
