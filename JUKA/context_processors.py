@@ -1,5 +1,6 @@
 from categories.models import Category
 from django.conf import settings as dj_settings
+from django.core.cache import cache
 
 def categories_processor(request):
     # Expose whether Google OAuth credentials are configured so templates can
@@ -9,8 +10,12 @@ def categories_processor(request):
         getattr(dj_settings, '_GOOGLE_CLIENT_ID', '').strip()
         and getattr(dj_settings, '_GOOGLE_CLIENT_SECRET', '').strip()
     )
+    categories = cache.get('juka:global:categories:v1')
+    if categories is None:
+        categories = list(Category.objects.prefetch_related('children').order_by('parent_id', 'name'))
+        cache.set('juka:global:categories:v1', categories, 300)
     return {
-        "categories": Category.objects.prefetch_related('children').all(),
+        "categories": categories,
         "GOOGLE_MAPS_API_KEY": dj_settings.GOOGLE_MAPS_API_KEY,
         "google_login_available": _google_creds,
     }
@@ -36,6 +41,10 @@ _ctx_logger = _logging.getLogger(__name__)
 
 def unread_counts(request):
     if request.user.is_authenticated:
+        cache_key = f"juka:unread:v2:{request.user.pk}:{request.session.get('last_feedback_check', '')}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
         try:
             unread_messages = Message.objects.filter(receiver=request.user, is_read=False).count()
             unread_notifications = Notification.objects.filter(user=request.user, is_read=False).count()
@@ -88,9 +97,12 @@ def unread_counts(request):
         actionable_orders = 0
         unread_feedback = 0
 
-    return {
+    result = {
         'unread_messages': unread_messages,
         'unread_notifications': unread_notifications,
         'actionable_orders': actionable_orders,
         'unread_feedback': unread_feedback,
     }
+    if request.user.is_authenticated:
+        cache.set(cache_key, result, 20)
+    return result
