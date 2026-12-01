@@ -6,16 +6,20 @@
 {% block og_type %}product{% endblock %}
 {% block og_title %}{{ advert.title }} – KSh {{ advert.price }}{% endblock %}
 {% block og_description %}{{ advert.description|truncatewords:20 }}{% endblock %}
-{% block og_image %}{% if advert.image %}{{ request.scheme }}://{{ request.get_host }}{{ advert.image.url }}{% endif %}{% endblock %}
+{% block og_image %}{% if advert.image %}https://juka.co.ke{{ advert.image.url }}{% endif %}{% endblock %}
 
 {% block json_ld %}
 <script type="application/ld+json">
 {
   "@context":"https://schema.org","@type":"Product",
+  "@id":"https://juka.co.ke{{ advert.get_absolute_url }}#product",
+  "url":"https://juka.co.ke{{ advert.get_absolute_url }}",
   "name":"{{ advert.title|escapejs }}",
-  "description":"{{ advert.description|truncatewords:30|escapejs }}",
-  "offers":{"@type":"Offer","priceCurrency":"KES","price":"{{ advert.price }}","availability":"https://schema.org/InStock"},
-  "seller":{"@type":"Organization","name":"{{ advert.seller.shop.shop_name|escapejs }}"}
+  "description":"{{ advert.description|truncatewords:45|escapejs }}",
+  {% if advert.image %}"image":["https://juka.co.ke{{ advert.image.url }}"],{% endif %}
+  "category":"{{ advert.subcategory.name|default:'Marketplace listing'|escapejs }}",
+  "offers":{"@type":"Offer","url":"https://juka.co.ke{{ advert.get_absolute_url }}","priceCurrency":"KES","price":"{{ advert.price }}","availability":"https://schema.org/InStock"},
+  "seller":{"@type":"Organization","name":"{{ advert.shop.shop_name|default:advert.seller.username|escapejs }}"}
 }
 </script>
 {% endblock %}
