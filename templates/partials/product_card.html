@@ -38,7 +38,7 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
        title="Save">
       <i class="fas fa-heart heart-icon {% if advert.id in user_saved_ids %}saved{% endif %}"></i>
       <span class="action-label">
-        <span class="save-count-{{ advert.id }}">{{ advert.saveditem_set.count }}</span>
+        <span class="save-count-{{ advert.id }}">{{ advert.saved_count|default:0 }}</span>
       </span>
     </a>
 
@@ -48,7 +48,7 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
        data-liked="{% if advert.id in user_liked_ids %}1{% else %}0{% endif %}"
        title="Like">
       <i class="fas fa-thumbs-up like-icon {% if advert.id in user_liked_ids %}liked{% endif %}"></i>
-      <span class="action-label like-label-{{ advert.id }}">{{ advert.likes.count }}</span>
+      <span class="action-label like-label-{{ advert.id }}">{{ advert.like_count|default:0 }}</span>
     </a>
 
     <a href="{% url 'conversation' advert.seller.id advert.id %}#chat-input"
