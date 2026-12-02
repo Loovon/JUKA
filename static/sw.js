@@ -1,77 +1,63 @@
-/**
- * JUKA Service Worker — v1
- * Cache-first for static assets, network-first for pages.
- */
-const CACHE = 'juka-v1';
-const STATIC = [
-  '/',
+/* JUKA service worker v2 — never cache personalized HTML or API responses. */
+const CACHE = 'juka-static-v2';
+const STATIC_ASSETS = [
   '/static/main.css',
   '/static/main.js',
-  '/static/logo.png',
-  '/static/slide1.png',
-  '/static/slide2.png',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  '/static/logo.png'
 ];
 
-// Install — pre-cache key assets
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(STATIC)).then(() => self.skipWaiting())
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(STATIC_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-// Activate — clean old caches
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('juka-') && key !== CACHE).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch — cache-first for static, network-first for pages/API
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Skip non-GET and cross-origin requests (except CDNs)
-  if (e.request.method !== 'GET') return;
-  if (url.origin !== location.origin &&
-      !url.hostname.includes('jsdelivr') &&
-      !url.hostname.includes('cloudflare') &&
-      !url.hostname.includes('fonts.googleapis') &&
-      !url.hostname.includes('fonts.gstatic')) return;
+  // HTML, account pages, forms and APIs always go to the server.
+  if (request.mode === 'navigate' || url.pathname.startsWith('/api/') ||
+      url.pathname.startsWith('/accounts/') || url.pathname.startsWith('/payments/') ||
+      url.pathname.startsWith('/orders/') || url.pathname.startsWith('/messages/')) return;
 
-  // Cache-first for static files and media
-  if (url.pathname.startsWith('/static/') ||
-      url.pathname.startsWith('/media/') ||
-      url.hostname !== location.hostname) {
-    e.respondWith(
-      caches.match(e.request).then(cached => {
-        if (cached) return cached;
-        return fetch(e.request).then(resp => {
-          if (resp && resp.status === 200) {
-            const clone = resp.clone();
-            caches.open(CACHE).then(c => c.put(e.request, clone));
-          }
-          return resp;
-        }).catch(() => cached);
-      })
+  if (!url.pathname.startsWith('/static/') && !url.pathname.startsWith('/media/')) return;
+
+  // Static code/styles are network-first so releases appear immediately;
+  // cached copies are only an offline fallback.
+  if (url.pathname.endsWith('.css') || url.pathname.endsWith('.js')) {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(request))
     );
     return;
   }
 
-  // Network-first for pages and API
-  e.respondWith(
-    fetch(e.request)
-      .then(resp => {
-        if (resp && resp.status === 200 && e.request.headers.get('accept')?.includes('text/html')) {
-          const clone = resp.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone));
-        }
-        return resp;
-      })
-      .catch(() => caches.match(e.request))
+  // Images/media are cache-first after first successful request.
+  event.respondWith(
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response.ok && response.type === 'basic') {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }))
   );
 });
