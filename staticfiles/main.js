@@ -197,3 +197,44 @@ if ('IntersectionObserver' in window) {
     });
   });
 }
+
+
+// JUKA delegated share controls: one listener serves every product card.
+document.addEventListener('click', async function (event) {
+  const shareButton = event.target.closest('.share-trigger');
+  if (shareButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    const title = shareButton.dataset.title || 'JUKA listing';
+    const url = shareButton.dataset.url || window.location.href;
+    const text = shareButton.dataset.text || '';
+    if (navigator.share) {
+      try { await navigator.share({ title, text, url }); }
+      catch (error) { if (error.name !== 'AbortError') console.warn('Share failed:', error); }
+      return;
+    }
+    const wrap = shareButton.closest('[class*="share-wrap-"]');
+    const menu = wrap && wrap.querySelector('[class*="share-menu-"]');
+    document.querySelectorAll('[class*="share-menu-"]').forEach(item => { if (item !== menu) item.style.display = 'none'; });
+    if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    return;
+  }
+  const copyButton = event.target.closest('.share-copy');
+  if (copyButton) {
+    event.preventDefault();
+    try {
+      const url = copyButton.dataset.url || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(url);
+      else {
+        const field = document.createElement('textarea');
+        field.value = url; field.style.position = 'fixed'; field.style.opacity = '0';
+        document.body.appendChild(field); field.select(); document.execCommand('copy'); field.remove();
+      }
+      copyButton.textContent = 'Copied!';
+    } catch (_) { copyButton.textContent = 'Copy failed'; }
+    return;
+  }
+  if (!event.target.closest('[class*="share-wrap-"]')) {
+    document.querySelectorAll('.share-menu').forEach(menu => { menu.style.display = 'none'; });
+  }
+});

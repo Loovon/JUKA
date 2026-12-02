@@ -10254,3 +10254,123 @@ INFO 2026-10-24 22:34:44,126 basehttp 16948 16324 "GET /static/slide4.png HTTP/1
 INFO 2026-10-24 22:34:44,268 basehttp 16948 16604 "GET /listings/sufuria/ HTTP/1.1" 200 60141
 INFO 2026-10-24 22:34:55,618 basehttp 16948 16324 "GET / HTTP/1.1" 200 193692
 INFO 2026-10-24 22:35:29,107 basehttp 16948 16324 "GET /static/slide5.png HTTP/1.1" 200 555068
+WARNING 2026-12-01 17:03:35,449 log 6636 15676 Not Found: /orders/1/complete/
+WARNING 2026-12-01 17:03:45,057 log 6636 15676 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:04:05,024 log 16832 11552 Not Found: /orders/1/complete/
+WARNING 2026-12-01 17:04:16,148 log 16832 11552 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:04:19,279 log 6636 15676 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:04:28,708 log 6636 15676 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:04:46,390 log 16832 11552 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:05:03,230 log 16832 11552 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:06:55,235 log 17852 9640 Not Found: /orders/1/complete/
+WARNING 2026-12-01 17:07:15,257 log 17852 9640 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:08:10,305 log 17852 9640 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:08:29,723 log 17852 9640 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:09:59,096 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:10:07,892 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:10:17,883 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:10:32,224 log 12820 32 Not Found: /orders/1/complete/
+WARNING 2026-12-01 17:10:37,320 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:10:59,435 log 12820 32 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:11:01,946 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:11:22,883 log 6636 15676 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:11:24,893 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:11:45,165 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:11:53,635 log 6636 15676 Bad Request: /orders/2/pay/
+ERROR 2026-12-01 17:12:18,480 log 6636 15676 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:12:20,657 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+ERROR 2026-12-01 17:12:56,476 log 6636 15676 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:13:06,016 log 12820 32 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:13:17,920 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:13:20,394 log 16832 11552 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:13:42,515 log 12820 32 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:13:45,716 log 16832 11552 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:13:52,696 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+ERROR 2026-12-01 17:14:31,345 log 16832 11552 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:14:50,162 log 6636 15676 Bad Request: /payments/webhooks/pesapal/
+ERROR 2026-12-01 17:15:08,075 log 16832 11552 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:15:33,849 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:16:24,466 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:17:08,600 log 16832 11552 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:20:49,367 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:21:08,166 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:21:25,306 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:21:59,462 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:22:37,781 log 17852 9640 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:22:55,514 log 17852 9640 Bad Request: /orders/2/pay/
+ERROR 2026-12-01 17:23:17,942 log 17852 9640 Service Unavailable: /orders/2/pay/
+ERROR 2026-12-01 17:23:42,889 log 17852 9640 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:23:59,013 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:24:27,289 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:24:44,596 log 17852 9640 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:25:39,196 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:25:46,573 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:25:56,191 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:26:11,694 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:26:33,684 log 12820 32 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:26:46,074 log 12820 32 Bad Request: /orders/2/pay/
+ERROR 2026-12-01 17:27:00,263 log 12820 32 Service Unavailable: /orders/2/pay/
+ERROR 2026-12-01 17:27:14,851 log 12820 32 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:27:31,026 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:28:00,715 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:28:31,188 log 12820 32 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:21,356 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:26,712 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:32,316 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:33,340 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:38,674 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:42,969 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:43,709 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:55,258 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:46:56,918 log 3732 17468 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:47:05,680 log 3732 17468 Bad Request: /orders/2/pay/
+WARNING 2026-12-01 17:47:09,822 log 18572 18624 Bad Request: /orders/2/pay/
+ERROR 2026-12-01 17:47:15,089 log 3732 17468 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:47:19,721 log 18572 18624 Bad Request: /orders/2/pay/
+ERROR 2026-12-01 17:47:24,838 log 3732 17468 Service Unavailable: /orders/2/pay/
+ERROR 2026-12-01 17:47:28,524 log 18572 18624 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:47:30,220 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+ERROR 2026-12-01 17:47:36,006 log 18572 18624 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-01 17:47:40,585 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:47:41,058 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:47:50,962 log 3732 17468 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:47:51,220 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:48:02,645 log 18572 18624 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-01 17:49:24,735 log 3732 17468 Not Found: /orders/1/complete/
+WARNING 2026-12-01 17:49:35,034 log 3732 17468 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:49:35,158 log 18572 18624 Not Found: /orders/1/complete/
+WARNING 2026-12-01 17:49:45,242 log 18572 18624 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:50:06,511 log 3732 17468 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:50:18,362 log 3732 17468 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:50:18,991 log 18572 18624 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-01 17:50:29,283 log 18572 18624 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:13:24,019 log 11580 2440 Not Found: /orders/1/complete/
+WARNING 2026-12-02 18:13:28,746 log 11580 2440 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:13:42,938 log 11580 2440 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:13:47,668 log 11580 2440 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:16:14,171 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:16:21,434 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:16:24,738 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:16:30,310 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:16:37,000 log 11580 2440 Bad Request: /orders/2/pay/
+WARNING 2026-12-02 18:16:41,675 log 11580 2440 Bad Request: /orders/2/pay/
+ERROR 2026-12-02 18:16:49,518 log 11580 2440 Service Unavailable: /orders/2/pay/
+ERROR 2026-12-02 18:16:53,749 log 11580 2440 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-02 18:16:57,939 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:17:04,614 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:17:10,517 log 11580 2440 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:19:09,686 log 9448 5668 Not Found: /orders/1/complete/
+WARNING 2026-12-02 18:19:15,765 log 9448 5668 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:19:31,470 log 9448 5668 Bad Request: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:19:37,347 log 9448 5668 Conflict: /orders/admin/disputes/1/resolve/
+WARNING 2026-12-02 18:21:41,778 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:21:44,342 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:21:47,373 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:21:53,068 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:22:25,109 log 9448 5668 Bad Request: /orders/2/pay/
+WARNING 2026-12-02 18:22:45,444 log 9448 5668 Bad Request: /orders/2/pay/
+ERROR 2026-12-02 18:23:03,295 log 9448 5668 Service Unavailable: /orders/2/pay/
+ERROR 2026-12-02 18:23:23,658 log 9448 5668 Service Unavailable: /orders/2/pay/
+WARNING 2026-12-02 18:23:38,599 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:24:07,042 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
+WARNING 2026-12-02 18:24:23,516 log 9448 5668 Bad Request: /payments/webhooks/pesapal/
