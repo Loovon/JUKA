@@ -45,9 +45,6 @@
   <!-- JUKA CSS -->
   <link rel="stylesheet" href="{% static 'main.css' %}">
 
-  <!-- Preload first 2 carousel images -->
-  <link rel="preload" as="image" href="{% static 'slide1.png' %}">
-  <link rel="preload" as="image" href="{% static 'slide2.png' %}">
 
   <!-- PWA -->
   <link rel="manifest" href="{% static 'manifest.json' %}">
@@ -551,33 +548,38 @@ function toggleCategory(id){
 }
 </script>
 
-<!-- Cookie Consent -->
-<div id="cookieConsent" class="fixed-bottom p-3 shadow-lg" style="display:none;z-index:9999;border-top:3px solid var(--brand,#e8471d);background:#3d1c00;">
-  <div class="container-fluid">
-    <div class="row align-items-center g-2">
-      <div class="col-md-8">
-        <p class="mb-0 small text-white">
-          <strong><i class="fas fa-shield-alt me-1" style="color:var(--amber,#f5a623)"></i>Privacy & Cookies:</strong>
-          We use cookies to improve your experience.
-          <a href="{% url 'privacy_policy' %}" style="color:var(--amber,#f5a623)">Learn more</a>
-        </p>
-      </div>
-      <div class="col-md-4 d-flex gap-2 justify-content-md-end flex-wrap">
-        <button id="rejectCookies" class="btn btn-sm btn-outline-light">Reject</button>
-        <button id="acceptCookies" class="btn btn-sm fw-bold" style="background:#f5a623;color:#3d1c00;">Accept All</button>
-      </div>
-    </div>
+<!-- Accessible cookie notice -->
+<section id="cookieConsent" class="cookie-consent" role="region" aria-label="Cookie preferences" aria-live="polite" hidden>
+  <div class="cookie-consent__copy">
+    <strong><i class="fas fa-shield-alt me-1" aria-hidden="true"></i> Your privacy matters</strong>
+    <p>JUKA uses essential cookies to keep your account and marketplace secure. Optional cookies help us improve your experience.</p>
+    <a href="{% url 'privacy_policy' %}">Read our privacy policy</a>
   </div>
-</div>
+  <div class="cookie-consent__actions">
+    <button id="rejectCookies" type="button" class="cookie-btn cookie-btn--secondary">Essential only</button>
+    <button id="acceptCookies" type="button" class="cookie-btn cookie-btn--primary">Accept all</button>
+  </div>
+</section>
 
 <script>
 (function(){
-  const K='juka_cc';
-  function get(){try{const m=document.cookie.split(';').find(c=>c.trim().startsWith(K+'='));return m?JSON.parse(decodeURIComponent(m.split('=')[1])):null;}catch{return null;}}
-  function set(v){const e=new Date();e.setFullYear(e.getFullYear()+1);document.cookie=K+'='+encodeURIComponent(JSON.stringify(v))+';expires='+e.toUTCString()+';path=/;SameSite=Lax';document.getElementById('cookieConsent').style.display='none';}
-  if(!get()) document.getElementById('cookieConsent').style.display='block';
-  document.getElementById('acceptCookies')?.addEventListener('click',()=>set({e:1,a:1,m:1}));
-  document.getElementById('rejectCookies')?.addEventListener('click',()=>set({e:1,a:0,m:0}));
+  const key='juka_cc';
+  const panel=document.getElementById('cookieConsent');
+  if(!panel) return;
+  function read(){
+    try {
+      const entry=document.cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith(key+'='));
+      return entry ? JSON.parse(decodeURIComponent(entry.slice(key.length+1))) : null;
+    } catch (_) { return null; }
+  }
+  function save(value){
+    const expiry=new Date(); expiry.setFullYear(expiry.getFullYear()+1);
+    document.cookie=key+'='+encodeURIComponent(JSON.stringify(value))+';expires='+expiry.toUTCString()+';path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'');
+    panel.hidden=true;
+  }
+  if(!read()) panel.hidden=false;
+  document.getElementById('acceptCookies')?.addEventListener('click',()=>save({e:1,a:1,m:1}));
+  document.getElementById('rejectCookies')?.addEventListener('click',()=>save({e:1,a:0,m:0}));
 })();
 </script>
 
