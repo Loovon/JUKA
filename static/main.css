@@ -1508,3 +1508,77 @@ img[loading="lazy"].loaded { opacity: 1; }
   .border-bottom, .border-top { border-color: #e8dfd5 !important; }
   .dropdown-item:hover { background: #f7f4ef !important; color: #e8471d !important; }
 }
+
+
+/* ==========================================================
+   JUKA UI polish — December 2026
+   ========================================================== */
+.cookie-consent[hidden] { display: none !important; }
+.cookie-consent {
+  position: fixed; z-index: 1100; inset: auto 16px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; max-width: 980px; margin-inline: auto;
+  padding: 18px 20px; background: #fff; color: #24211e;
+  border: 1px solid #e3d9ce; border-top: 4px solid #e8471d;
+  border-radius: 16px; box-shadow: 0 12px 40px rgba(34,25,18,.20);
+}
+.cookie-consent__copy { min-width: 0; }
+.cookie-consent__copy strong { display:block; color:#24211e; font-size:1rem; margin-bottom:4px; }
+.cookie-consent__copy p { color:#514940; font-size:.9rem; line-height:1.5; margin:0 0 4px; }
+.cookie-consent__copy a { color:#a83216; font-weight:650; text-decoration:underline; }
+.cookie-consent__actions { display:flex; gap:10px; flex:0 0 auto; }
+.cookie-btn { min-height:44px; padding:9px 16px; border-radius:9px; font-weight:700; border:1px solid transparent; cursor:pointer; }
+.cookie-btn--secondary { color:#302820; background:#fff; border-color:#cfc4b8; }
+.cookie-btn--primary { color:#fff; background:#c83d1b; border-color:#c83d1b; }
+.cookie-btn:focus-visible { outline:3px solid #e8a23b; outline-offset:3px; }
+
+.product-breadcrumb { display:flex; flex-wrap:wrap; gap:2px 0; padding:8px 0 12px; line-height:1.45; }
+.product-breadcrumb .breadcrumb-item { max-width:100%; }
+.product-breadcrumb__current { color:#514940; overflow-wrap:anywhere; }
+.product-hero { background:#fff !important; border:1px solid #e8e1d8; border-radius:16px; overflow:hidden; }
+.product-hero .carousel-inner { background:#fff !important; }
+.product-hero .carousel-item img {
+  width:100%; height:clamp(260px, 52vw, 520px) !important;
+  object-fit:contain; background:#fff !important;
+}
+.product-hero__summary {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:16px 18px; text-align:left; background:#fff; color:#24211e;
+  border-top:1px solid #eee7df;
+}
+.product-hero__heading { min-width:0; }
+.product-hero__heading h1 {
+  margin:0; color:#24211e; font-family:'Sora',sans-serif;
+  font-size:clamp(1.15rem, 2.6vw, 1.65rem); font-weight:750;
+  line-height:1.25; overflow-wrap:anywhere;
+}
+.product-hero__price { margin:5px 0 0; color:#b93618; font-size:clamp(1.15rem, 3vw, 1.55rem); font-weight:800; }
+.product-hero__actions { display:flex; flex:0 0 auto; align-items:center; gap:9px; }
+.product-hero__actions .btn {
+  min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+  border:1px solid #cfc4b8 !important; color:#302820 !important; background:#fff !important;
+}
+.product-hero__actions .btn:hover { background:#fff4ee !important; border-color:#e8471d !important; }
+#thumb-strip { padding:10px 12px 14px; overflow-x:auto; flex-wrap:nowrap !important; justify-content:flex-start !important; }
+#thumb-strip img { flex:0 0 auto; width:64px !important; height:52px !important; }
+.product-detail-right { min-width:0; }
+
+@media (max-width:767.98px) {
+  .cookie-consent { inset:auto 10px calc(76px + env(safe-area-inset-bottom)); display:block; padding:15px; border-radius:14px; }
+  .cookie-consent__copy p { font-size:.86rem; }
+  .cookie-consent__actions { display:grid; grid-template-columns:1fr 1fr; margin-top:12px; }
+  .cookie-btn { width:100%; padding:9px 8px; font-size:.88rem; }
+  .product-breadcrumb { font-size:.82rem; padding:8px 2px 12px; }
+  .product-hero { margin:0 0 18px !important; border-radius:12px; }
+  .product-hero .carousel-item img { height:clamp(230px, 72vw, 360px) !important; }
+  .product-hero__summary { align-items:flex-start; flex-direction:column; padding:14px; gap:12px; }
+  .product-hero__heading h1 { font-size:1.2rem; line-height:1.3; }
+  .product-hero__price { font-size:1.35rem; }
+  .product-hero__actions { width:100%; }
+  .product-hero__actions .btn { flex:1; }
+  #thumb-strip { gap:8px !important; }
+}
+@media (prefers-color-scheme: dark) and (min-width:768px) {
+  .cookie-consent { background:#fff !important; color:#24211e !important; }
+  .cookie-consent__copy strong, .cookie-consent__copy p { color:#24211e !important; }
+}
