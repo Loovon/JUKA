@@ -29,7 +29,7 @@
 
 <!-- ── Breadcrumb ── -->
 <nav aria-label="breadcrumb" class="mt-2 mb-0">
-  <ol class="breadcrumb small mb-0">
+  <ol class="breadcrumb small mb-0 product-breadcrumb">
     <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color:var(--brand)">Home</a></li>
     {% if advert.parent_category %}
     <li class="breadcrumb-item"><a href="{% url 'product_list_by_category' advert.parent_category.slug %}" style="color:var(--brand)">{{ advert.parent_category.name }}</a></li>
@@ -37,7 +37,7 @@
     {% if advert.subcategory %}
     <li class="breadcrumb-item"><a href="{% url 'product_list_by_category' advert.subcategory.slug %}" style="color:var(--brand)">{{ advert.subcategory.name }}</a></li>
     {% endif %}
-    <li class="breadcrumb-item active text-truncate" style="max-width:200px">{{ advert.title }}</li>
+    <li class="breadcrumb-item active product-breadcrumb__current" aria-current="page">{{ advert.title }}</li>
   </ol>
 </nav>
 
@@ -125,19 +125,13 @@
     </button>
   </div><!-- /carousel -->
 
-  <!-- Hero overlay: title + price + actions -->
-  <div class="position-absolute bottom-0 start-0 end-0 text-white px-3 py-3"
-       style="background:linear-gradient(to top,rgba(26,10,0,.88) 0%,rgba(26,10,0,.4) 60%,transparent 100%);border-radius:0;">
-    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
-      <div class="text-start">
-        <h2 class="fw-bold mb-0" style="font-family:'Sora',sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.5);">
-          {{ advert.title }}
-        </h2>
-        <h3 id="advert-price" class="mb-0 fw-bold" style="color:var(--amber,#f5a623);">
-          KSh {{ advert.price }}
-        </h3>
-      </div>
-      <div class="d-flex gap-2 align-items-center">
+  <!-- Listing title and actions sit below the image: no text over photos -->
+  <div class="product-hero__summary">
+    <div class="product-hero__heading">
+      <h1>{{ advert.title }}</h1>
+      <p id="advert-price" class="product-hero__price">KSh {{ advert.price }}</p>
+    </div>
+    <div class="product-hero__actions">
         {% if user.is_authenticated %}
         <button id="save-btn"
                 class="btn btn-sm btn-outline-light"
@@ -160,7 +154,6 @@
                 data-bs-toggle="modal" data-bs-target="#reportModal" title="Report listing">
           <i class="fas fa-flag"></i>
         </button>
-      </div>
     </div>
   </div>
 
