@@ -1,8 +1,8 @@
-/* JUKA service worker v3.
- * Never cache HTML, authenticated pages, APIs, offers, messages or payments.
- * Hashed static files are immutable; uploaded media is stale-while-revalidate.
+/* JUKA service worker v4.
+ * HTML, personalised pages, APIs, uploaded media, messages and payments always
+ * use the network. Static files with manifest hashes are immutable and safe.
  */
-const CACHE = 'juka-runtime-v3';
+const CACHE = 'juka-static-v4';
 const PREFIX = 'juka-';
 
 self.addEventListener('install', event => {
@@ -20,47 +20,19 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || request.mode === 'navigate') return;
+  if (!url.pathname.startsWith('/static/')) return;
+  if (!/\\.[a-f0-9]{12}\\./i.test(url.pathname)) return;
 
-  const path = url.pathname;
-  if (request.mode === 'navigate' ||
-      path.startsWith('/api/') ||
-      path.startsWith('/accounts/') ||
-      path.startsWith('/payments/') ||
-      path.startsWith('/orders/') ||
-      path.startsWith('/messages/') ||
-      path.startsWith('/seller/') ||
-      path.startsWith('/customers/')) return;
-
-  const isStatic = path.startsWith('/static/');
-  const isMedia = path.startsWith('/media/');
-  if (!isStatic && !isMedia) return;
-
-  const isHashedAsset = isStatic && /\.[a-f0-9]{8,}\./i.test(path);
-  if (isHashedAsset) {
-    event.respondWith(
-      caches.open(CACHE).then(async cache => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
-        return response;
-      })
-    );
-    return;
-  }
-
-  if (isMedia) {
-    event.respondWith(
-      caches.open(CACHE).then(async cache => {
-        const cached = await cache.match(request);
-        const refresh = fetch(request).then(response => {
-          if (response.ok && response.type === 'basic') cache.put(request, response.clone());
-          return response;
-        });
-        return cached || refresh;
-      })
-    );
-  }
+  event.respondWith(
+    caches.open(CACHE).then(async cache => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+      return response;
+    })
+  );
 });
