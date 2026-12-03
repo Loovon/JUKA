@@ -90,16 +90,18 @@ def conversation(request, user_id, advert_id):
 
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
-        post_variant_id = request.POST.get("variant_id")
-        post_variant = None
-        if post_variant_id:
-            try:
-                post_variant = AdvertVariant.objects.get(id=post_variant_id, advert=advert)
-            except (AdvertVariant.DoesNotExist, ValueError, TypeError):
-                pass
-        # A selected variant may arrive via the query string when the form is
-        # submitted without its hidden field. Keep that exact selection.
-        if post_variant is None:
+        # The hidden field is always submitted. An empty value explicitly
+        # means the buyer selected the base listing, not the query-string variant.
+        if "variant_id" in request.POST:
+            post_variant_id = request.POST.get("variant_id", "").strip()
+            post_variant = None
+            if post_variant_id:
+                try:
+                    post_variant = AdvertVariant.objects.get(id=post_variant_id, advert=advert)
+                except (AdvertVariant.DoesNotExist, ValueError, TypeError):
+                    return redirect(reverse("conversation", kwargs={"user_id": other_user.id, "advert_id": advert.id}))
+        else:
+            # Backwards compatibility for older clients without the hidden field.
             post_variant = selected_variant
         message_price = post_variant.price if post_variant else advert.price
         if content:
@@ -120,7 +122,7 @@ def conversation(request, user_id, advert_id):
                     f'{request.user.first_name or request.user.username} sent you a message about '
                     f'"{advert.title}" (KSh {message_price}):\n\n'
                     f'"{content}"\n\n'
-                    f'Reply at: {dj_settings.ALLOWED_HOSTS[0] if dj_settings.ALLOWED_HOSTS else "juka.co.ke"}/messages/conversation/{request.user.id}/{advert.id}/\n\n'
+                    f'Reply at: https://juka.co.ke/messages/conversation/{request.user.id}/{advert.id}/' + (f'?variant={post_variant.id}' if post_variant else '') + '\n\n'
                     'The JUKA Team'
                 )
                 send_mail(subject, body, dj_settings.DEFAULT_FROM_EMAIL, [other_user.email], fail_silently=True)
