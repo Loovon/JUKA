@@ -415,7 +415,7 @@
   <!-- Price card (right column — read-only display, hero has the interactive save) -->
   <div class="card mb-3 juka-price-card">
     <div class="card-body">
-      <h3 class="fw-bold mb-1" style="color:var(--green)">KSh {{ advert.price }}</h3>
+      <h3 id="detail-price" class="fw-bold mb-1" style="color:var(--green)">KSh {{ advert.price }}</h3>
       <p class="juka-body-text mb-0">{{ advert.title }}</p>
     </div>
   </div>
@@ -816,6 +816,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const items = carouselEl.querySelectorAll('.carousel-item');
   const thumbs = document.querySelectorAll('.thumb-btn');
   const priceEl = document.getElementById('advert-price');
+  const detailPriceEl = document.getElementById('detail-price');
   const variantPills = document.querySelectorAll('.variant-pill');
   const chatBtn = document.getElementById('chat-btn');
   const ctxImg = document.getElementById('chat-context-img');
@@ -850,6 +851,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Always update hero price
     if (priceEl) priceEl.textContent = 'KSh ' + displayPrice;
+    if (detailPriceEl) detailPriceEl.textContent = 'KSh ' + displayPrice;
 
     // Update seller card context
     if (chatBtn) {
