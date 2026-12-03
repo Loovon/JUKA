@@ -51,7 +51,7 @@
       {% if advert.image and advert.image.name %}
       <div class="carousel-item active" data-variant-id="" data-price="{{ advert.price }}">
         <img src="{{ advert.image.url }}" class="d-block w-100" alt="{{ advert.title }}"
-             loading="eager" style="height:520px;object-fit:contain;background:#f8f5f1;">
+             loading="eager" fetchpriority="high" decoding="async" style="height:520px;object-fit:contain;background:#f8f5f1;">
       </div>
       {% endif %}
 
@@ -60,7 +60,7 @@
       <div class="carousel-item {% if forloop.first and not advert.image.name %}active{% endif %}"
            data-variant-id="" data-price="{{ advert.price }}">
         <img src="{{ img.image.url }}" class="d-block w-100"
-             alt="{{ img.alt_text|default:advert.title }}" loading="lazy"
+             alt="{{ img.alt_text|default:advert.title }}" loading="lazy" decoding="async"
              style="height:520px;object-fit:contain;background:#f8f5f1;">
       </div>
       {% endif %}
@@ -77,14 +77,14 @@
       {% if variant.image and variant.image.name %}
       <div class="carousel-item" data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}">
         <img src="{{ variant.image.url }}" class="d-block w-100"
-             alt="{{ advert.title }} – {{ variant.size }} {{ variant.color }}" loading="lazy"
+             alt="{{ advert.title }} – {{ variant.size }} {{ variant.color }}" loading="lazy" decoding="async"
              style="height:520px;object-fit:contain;background:#f8f5f1;">
       </div>
       {% endif %}
       {% for vi in variant.images.all %}
       {% if vi.image and vi.image.name %}
       <div class="carousel-item" data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}">
-        <img src="{{ vi.image.url }}" class="d-block w-100" alt="Variant" loading="lazy"
+        <img src="{{ vi.image.url }}" class="d-block w-100" alt="Variant" loading="lazy" decoding="async"
              style="height:520px;object-fit:contain;background:#f8f5f1;">
       </div>
       {% endif %}
@@ -344,7 +344,7 @@
             <a href="{{ p.get_absolute_url }}" class="card-img-link">
               {% with p.images.first as gf %}
               <img src="{% if p.image %}{{ p.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x280?text=No+Image{% endif %}"
-                   class="card-img-top" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'" alt="{{ p.title }}" loading="lazy">
+                   class="card-img-top" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'" alt="{{ p.title }}" loading="lazy" decoding="async">
               {% endwith %}
             </a>
           </div>
@@ -392,7 +392,7 @@
             <div class="card-img-wrapper">
               {% with p.images.first as gf %}
               <img src="{% if p.image %}{{ p.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x280?text=No+Image{% endif %}"
-                   class="card-img-top" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'" alt="{{ p.title }}" loading="lazy">
+                   class="card-img-top" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'" alt="{{ p.title }}" loading="lazy" decoding="async">
               {% endwith %}
             </div>
             <div class="card-body">
@@ -426,7 +426,7 @@
       <div class="d-flex align-items-center mb-3 gap-3">
         {% if advert.seller.shop.logo %}
         <img src="{{ advert.seller.shop.logo.url }}" class="rounded-circle"
-             width="52" height="52" style="object-fit:cover;border:2px solid var(--border);"
+             width="52" height="52" loading="lazy" decoding="async" style="object-fit:cover;border:2px solid var(--border);"
              alt="{{ advert.seller.shop.shop_name }}">
         {% else %}
         <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
@@ -458,7 +458,7 @@
            style="background:var(--bg);border:1px solid var(--border);">
         <img id="chat-context-img"
              src="{% if advert.image and advert.image.name %}{{ advert.image.url }}{% elif advert.images.first and advert.images.first.image.name %}{{ advert.images.first.image.url }}{% else %}https://placehold.co/48x48?text=?{% endif %}"
-             class="rounded flex-shrink-0" style="width:44px;height:44px;object-fit:cover;" alt="">
+             class="rounded flex-shrink-0" width="44" height="44" loading="lazy" decoding="async" style="width:44px;height:44px;object-fit:cover;" alt="">
         <div style="min-width:0;">
           <p class="mb-0 small fw-semibold text-truncate">{{ advert.title }}</p>
           <p id="chat-context-variant" class="mb-0 small text-muted"></p>
@@ -869,24 +869,39 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  let selectedVariantId = '';
+
   carouselEl.addEventListener('slid.bs.carousel', function (e) {
     const it = items[e.to];
-    // syncPills handles priceEl + ctxPrice + ctxImg
-    syncPills(it.dataset.variantId || '');
+    // Only a variant-specific image should change the selected variant.
+    // Ordinary gallery photos must not reset a buyer's chosen price to Base.
+    if (it && it.dataset.variantId) {
+      selectedVariantId = it.dataset.variantId;
+      syncPills(selectedVariantId);
+    }
     syncThumbs(e.to);
   });
 
   thumbs.forEach(t => t.addEventListener('click', () => bsCar.to(parseInt(t.dataset.index))));
   variantPills.forEach(p => p.addEventListener('click', function () {
-    const vid = this.dataset.variantId;
-    let ti = 0;
-    items.forEach((it, i) => { if (it.dataset.variantId === vid) ti = i; });
-    bsCar.to(ti);
-    syncPills(vid);
+    selectedVariantId = this.dataset.variantId || '';
+    syncPills(selectedVariantId);
+
+    // Move to a matching variant photo only when one exists. Never jump to
+    // the base photo just because the selected variant has no uploaded image.
+    if (selectedVariantId) {
+      const matchingIndex = Array.from(items).findIndex(it => it.dataset.variantId === selectedVariantId);
+      if (matchingIndex >= 0) bsCar.to(matchingIndex);
+    } else {
+      const baseIndex = Array.from(items).findIndex(it => !it.dataset.variantId);
+      if (baseIndex >= 0) bsCar.to(baseIndex);
+    }
   }));
-  // Keep the hero, detail card, seller context and offer URL aligned on first render.
+
+  // Keep hero, detail card, seller context and offer URL aligned on first render.
   const initialItem = carouselEl.querySelector('.carousel-item.active');
-  syncPills(initialItem ? (initialItem.dataset.variantId || '') : '');
+  selectedVariantId = initialItem ? (initialItem.dataset.variantId || '') : '';
+  syncPills(selectedVariantId);
   syncThumbs(initialItem ? Array.from(items).indexOf(initialItem) : 0);
 
   // ── Google Map for shop ───────────────────────────────────────
