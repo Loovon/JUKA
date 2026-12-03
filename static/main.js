@@ -280,11 +280,11 @@ document.addEventListener('click', async function (event) {
     window.addEventListener('beforeinstallprompt', function (event) {
       event.preventDefault();
       installPrompt = event;
-      showInstallPrompt();
+      actionButton.textContent = 'Install JUKA';
     });
     actionButton.addEventListener('click', async function () {
       if (!installPrompt) {
-        helpText.textContent = 'Use your browser menu and choose “Install app” or “Add to Home screen” if available.';
+        helpText.textContent = 'Open your browser menu and choose “Install app” or “Add to Home screen” if available.';
         actionButton.textContent = 'Got it';
         return;
       }
@@ -294,6 +294,9 @@ document.addEventListener('click', async function (event) {
       if (choice && choice.outcome === 'accepted') markSeen();
       if (modalInstance) modalInstance.hide();
     });
+    // Show helpful install instructions even on browsers that do not expose
+    // the native beforeinstallprompt event.
+    showInstallPrompt();
   }
   document.getElementById('jukaInstallLater')?.addEventListener('click', markSeen);
   modalElement.addEventListener('hidden.bs.modal', markSeen);
