@@ -33,8 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"></noscript></noscript>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 
   <!-- DNS prefetch for CDNs -->
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
@@ -69,6 +68,7 @@
  "query-input":"required name=search_term_string"}}
 </script>
 {% block json_ld %}{% endblock %}
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
 
@@ -593,7 +593,7 @@ function toggleCategory(id){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/static/sw.js')
+    navigator.serviceWorker.register('/static/sw.js?v=4')
       .catch(() => {}); // Fail silently
   });
 }
