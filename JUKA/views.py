@@ -56,7 +56,8 @@ def home(request):
 def show_map(request):
     return render(request, 'map.html', {
         'GOOGLE_MAPS_API_KEY': settings.GOOGLE_MAPS_API_KEY,
-        "show_sidebar": True
+        "show_sidebar": True,
+        "meta_robots": "noindex, follow",
     })
 
 
