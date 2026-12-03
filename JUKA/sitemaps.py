@@ -13,6 +13,8 @@ class StaticViewSitemap(Sitemap):
             "home",
             "hottest_deals",
             "how_to_sell",
+            "privacy_policy",
+            "terms",
         ]
 
     def location(self, item):
