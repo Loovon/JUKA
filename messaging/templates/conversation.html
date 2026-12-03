@@ -178,7 +178,7 @@
   </div>
 
   <!-- Advert context strip -->
-  <div class="advert-strip">
+  <div class="advert-strip" data-listing-price="{{ display_price }}">
     {% if display_image %}
     <img src="{{ display_image }}" alt="{{ advert.title }}" loading="lazy" decoding="async">
     {% else %}
@@ -251,9 +251,7 @@
   <!-- Input bar -->
   <form method="post" class="chat-inputbar" id="chat-form">
     {% csrf_token %}
-    {% if selected_variant %}
-    <input type="hidden" name="variant_id" value="{{ selected_variant.id }}">
-    {% endif %}
+    <input type="hidden" name="variant_id" value="{% if selected_variant %}{{ selected_variant.id }}{% endif %}">
     <textarea name="content" id="chat-input" rows="1"
               placeholder="Message…" autofocus></textarea>
     <button type="submit" class="send-btn">
