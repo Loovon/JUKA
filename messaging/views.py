@@ -95,8 +95,13 @@ def conversation(request, user_id, advert_id):
         if post_variant_id:
             try:
                 post_variant = AdvertVariant.objects.get(id=post_variant_id, advert=advert)
-            except AdvertVariant.DoesNotExist:
+            except (AdvertVariant.DoesNotExist, ValueError, TypeError):
                 pass
+        # A selected variant may arrive via the query string when the form is
+        # submitted without its hidden field. Keep that exact selection.
+        if post_variant is None:
+            post_variant = selected_variant
+        message_price = post_variant.price if post_variant else advert.price
         if content:
             msg_obj = Message.objects.create(
                 sender=request.user,
@@ -113,7 +118,7 @@ def conversation(request, user_id, advert_id):
                 body = (
                     f'Hi {other_user.first_name or other_user.username},\n\n'
                     f'{request.user.first_name or request.user.username} sent you a message about '
-                    f'"{advert.title}" (KSh {display_price}):\n\n'
+                    f'"{advert.title}" (KSh {message_price}):\n\n'
                     f'"{content}"\n\n'
                     f'Reply at: {dj_settings.ALLOWED_HOSTS[0] if dj_settings.ALLOWED_HOSTS else "juka.co.ke"}/messages/conversation/{request.user.id}/{advert.id}/\n\n'
                     'The JUKA Team'
