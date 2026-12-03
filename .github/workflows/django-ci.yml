@@ -60,5 +60,8 @@ jobs:
       - name: Apply migrations to disposable SQLite database
         run: python manage.py migrate --noinput
 
+      - name: Collect static files for manifest-backed template rendering
+        run: python manage.py collectstatic --noinput
+
       - name: Run Django test suite
         run: python manage.py test --verbosity 2
