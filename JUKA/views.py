@@ -189,7 +189,7 @@ def hottest_deals(request):
         .select_related('shop', 'seller')
         .prefetch_related('images', 'saveditem_set', 'likes')
         .annotate(
-            save_count=Count('saveditem', distinct=True),
+            saved_count=Count('saveditem', distinct=True),
             like_count=Count('likes', distinct=True),
             order_count=Count('orders', distinct=True),
             view_count=Count('page_views', distinct=True),
@@ -205,7 +205,7 @@ def hottest_deals(request):
     adverts_list = list(adverts_qs[:200])
     for a in adverts_list:
         a._score = (
-            (a.save_count * 3) +
+            (a.saved_count * 3) +
             (a.like_count * 2) +
             (a.order_count * 5) +
             (a.view_count * 1)
@@ -233,7 +233,11 @@ def hottest_deals(request):
     recent = (
         Advert.objects.filter(active=True)
         .select_related('shop', 'seller')
-        .prefetch_related('images', 'saveditem_set', 'likes')
+        .prefetch_related('images')
+        .annotate(
+            saved_count=Count('saveditem', distinct=True),
+            like_count=Count('likes', distinct=True),
+        )
         .order_by('-created_at')[:8]
     )
 
