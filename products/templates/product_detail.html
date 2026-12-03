@@ -884,7 +884,10 @@ document.addEventListener("DOMContentLoaded", function () {
     bsCar.to(ti);
     syncPills(vid);
   }));
-  syncThumbs(0);
+  // Keep the hero, detail card, seller context and offer URL aligned on first render.
+  const initialItem = carouselEl.querySelector('.carousel-item.active');
+  syncPills(initialItem ? (initialItem.dataset.variantId || '') : '');
+  syncThumbs(initialItem ? Array.from(items).indexOf(initialItem) : 0);
 
   // ── Google Map for shop ───────────────────────────────────────
   {% if advert.seller.shop.latitude and advert.seller.shop.longitude %}
