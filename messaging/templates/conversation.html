@@ -180,7 +180,7 @@
   <!-- Advert context strip -->
   <div class="advert-strip">
     {% if display_image %}
-    <img src="{{ display_image }}" alt="{{ advert.title }}">
+    <img src="{{ display_image }}" alt="{{ advert.title }}" loading="lazy" decoding="async">
     {% else %}
     <div class="no-img"><i class="fas fa-image text-muted"></i></div>
     {% endif %}
