@@ -11,8 +11,7 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
       <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA{% endif %}"
            class="card-img-top"
            width="400" height="300"
-           {% if forloop.counter == 1 %}loading="eager" fetchpriority="high"{% elif forloop.counter <= 4 %}loading="eager" fetchpriority="auto"{% else %}loading="lazy" fetchpriority="low"{% endif %}
-           decoding="async"
+           loading="lazy" decoding="async" fetchpriority="low"
            onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'"
            alt="{{ advert.title }}">
       {% endwith %}
@@ -64,11 +63,11 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
 
     <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#loginModal" title="Save">
       <i class="fas fa-heart heart-icon"></i>
-      <span class="action-label">{{ advert.saveditem_set.count }}</span>
+      <span class="action-label">{{ advert.saved_count|default:0 }}</span>
     </a>
     <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#loginModal" title="Like">
       <i class="fas fa-thumbs-up like-icon"></i>
-      <span class="action-label">{{ advert.likes.count }}</span>
+      <span class="action-label">{{ advert.like_count|default:0 }}</span>
     </a>
 
     {% endif %}
