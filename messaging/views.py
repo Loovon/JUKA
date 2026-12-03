@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.db import models
 from django.db.models import Q
@@ -112,7 +113,7 @@ def conversation(request, user_id, advert_id):
                 body = (
                     f'Hi {other_user.first_name or other_user.username},\n\n'
                     f'{request.user.first_name or request.user.username} sent you a message about '
-                    f'"{advert.title}" (KSh {advert.price}):\n\n'
+                    f'"{advert.title}" (KSh {display_price}):\n\n'
                     f'"{content}"\n\n'
                     f'Reply at: {dj_settings.ALLOWED_HOSTS[0] if dj_settings.ALLOWED_HOSTS else "juka.co.ke"}/messages/conversation/{request.user.id}/{advert.id}/\n\n'
                     'The JUKA Team'
@@ -120,7 +121,10 @@ def conversation(request, user_id, advert_id):
                 send_mail(subject, body, dj_settings.DEFAULT_FROM_EMAIL, [other_user.email], fail_silently=True)
             except Exception:
                 pass
-        return redirect("conversation", user_id=other_user.id, advert_id=advert.id)
+        conversation_url = reverse("conversation", kwargs={"user_id": other_user.id, "advert_id": advert.id})
+        if post_variant:
+            conversation_url = f"{conversation_url}?variant={post_variant.id}"
+        return redirect(conversation_url)
 
     return render(request, "conversation.html", {
         "other_user": other_user,
