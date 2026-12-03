@@ -5,9 +5,13 @@ on:
     branches:
       - main
       - production-readiness-performance-seo
+      - fix/sitewide-speed-and-offer-consistency
   pull_request:
     branches:
       - main
+
+permissions:
+  contents: write
 
 jobs:
   django:
@@ -33,6 +37,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Generate and pixel-verify lossless carousel WebP copies
+        run: python scripts/optimize_carousel.py
+
+      - name: Commit verified carousel delivery copies
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/slide1.webp static/slide2.webp static/slide3.webp static/slide4.webp static/slide5.webp
+          if ! git diff --cached --quiet; then
+            git commit -m "perf(images): add pixel-identical lossless carousel WebP assets"
+            git push
+          fi
 
       - name: Django system checks
         run: python manage.py check
