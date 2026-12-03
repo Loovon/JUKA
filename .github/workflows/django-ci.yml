@@ -6,6 +6,7 @@ on:
       - main
       - production-readiness-performance-seo
       - fix/sitewide-speed-and-offer-consistency
+      - perf/final-performance-sprint
   pull_request:
     branches:
       - main

@@ -419,7 +419,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # Session Security
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_AGE = 3600  # 1 hour
-SESSION_SAVE_EVERY_REQUEST = True
+# Persist sessions only when their contents change; avoid a database write on every page view.
+SESSION_SAVE_EVERY_REQUEST = False
 
 # Logging Configuration for Audit Trail
 # On read-only filesystems (Vercel) we fall back to console-only logging.

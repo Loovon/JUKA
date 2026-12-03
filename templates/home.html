@@ -3,7 +3,7 @@
 
 {% block title %}JUKA – Kenya's Artisan Marketplace{% endblock %}
 {% block meta_description %}Buy and sell hardware, farm supplies, crafts and more from Kenya's verified artisan sellers on JUKA.{% endblock %}
-{% block extra_head %}<link rel="preload" as="image" href="{% static 'slide1.png' %}" fetchpriority="high">{% endblock %}
+{% block extra_head %}<link rel="preload" as="image" href="{% static 'slide1.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 
 {% block content %}
 
@@ -19,7 +19,7 @@
   </div>
   <div class="carousel-inner hero-carousel-inner">
     <div class="carousel-item active">
-      <picture><source srcset="{% static 'slide1.webp' %}" type="image/webp"><img src="{% static 'slide1.png' %}" class="hero-slide-img" alt="JUKA Marketplace" fetchpriority="high" decoding="async"></picture>
+      <picture><source srcset="{% static 'slide1.webp' %}" type="image/webp"><img src="{% static 'slide1.png' %}" class="hero-slide-img" alt="JUKA Marketplace" loading="eager" fetchpriority="high" decoding="async"></picture>
       <div class="carousel-caption d-block hero-caption">
         <h2>Kenya's Artisan Marketplace</h2>
         <p class="d-none d-sm-block">Buy and sell with confidence from verified local sellers</p>

@@ -100,7 +100,11 @@ def product_list_by_category(request, category_slug):
         return (base_qs.exclude(**{f"{field}__isnull": True}).exclude(**{field: ""})
                 .values_list(field, flat=True).distinct().order_by(field))
 
-    paginator = Paginator(adverts.prefetch_related('images', 'saveditem_set', 'likes'), 24)
+    adverts = adverts.select_related('shop', 'seller').prefetch_related('images').annotate(
+        saved_count=Count('saveditem', distinct=True),
+        like_count=Count('likes', distinct=True),
+    )
+    paginator = Paginator(adverts, 24)
     page_obj = paginator.get_page(request.GET.get("page", 1))
 
     return render(request, "product_list.html", {
