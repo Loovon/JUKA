@@ -238,3 +238,67 @@ document.addEventListener('click', async function (event) {
     document.querySelectorAll('.share-menu').forEach(menu => { menu.style.display = 'none'; });
   }
 });
+
+
+// ── First-visit JUKA install prompt ──────────────────────────────────────────
+(function () {
+  const promptKey = 'juka_install_prompt_seen_v1';
+  const modalElement = document.getElementById('jukaInstallModal');
+  if (!modalElement) return;
+  let installPrompt = null;
+  let modalInstance = null;
+  const actionButton = document.getElementById('jukaInstallAction');
+  const helpText = document.getElementById('jukaInstallHelp');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+
+  function hasSeenPrompt() {
+    try { return window.localStorage.getItem(promptKey) === '1'; } catch (_) { return true; }
+  }
+  function markSeen() {
+    try { window.localStorage.setItem(promptKey, '1'); } catch (_) {}
+  }
+  function showInstallPrompt() {
+    if (isStandalone || hasSeenPrompt() || !window.bootstrap || !window.bootstrap.Modal) return;
+    window.setTimeout(function () {
+      if (!isStandalone && !hasSeenPrompt()) {
+        modalInstance = window.bootstrap.Modal.getOrCreateInstance(modalElement);
+        modalInstance.show();
+      }
+    }, 1800);
+  }
+
+  if (isIOS && !isStandalone) {
+    helpText.textContent = 'On your iPhone or iPad, tap the Share button in Safari, then choose “Add to Home Screen”.';
+    actionButton.textContent = 'Got it';
+    actionButton.addEventListener('click', function () {
+      markSeen();
+      if (modalInstance) modalInstance.hide();
+    });
+    showInstallPrompt();
+  } else {
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      showInstallPrompt();
+    });
+    actionButton.addEventListener('click', async function () {
+      if (!installPrompt) {
+        helpText.textContent = 'Use your browser menu and choose “Install app” or “Add to Home screen” if available.';
+        actionButton.textContent = 'Got it';
+        return;
+      }
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice && choice.outcome === 'accepted') markSeen();
+      if (modalInstance) modalInstance.hide();
+    });
+  }
+  document.getElementById('jukaInstallLater')?.addEventListener('click', markSeen);
+  modalElement.addEventListener('hidden.bs.modal', markSeen);
+  window.addEventListener('appinstalled', function () {
+    markSeen();
+    if (modalInstance) modalInstance.hide();
+  });
+})();
