@@ -824,6 +824,10 @@ document.addEventListener("DOMContentLoaded", function () {
     ? requestedVariantId
     : (initialItem ? (initialItem.dataset.variantId || '') : '');
   syncPills(selectedVariantId);
+  if (selectedVariantId) {
+    const requestedSlide = Array.from(items).findIndex(item => item.dataset.variantId === selectedVariantId);
+    if (requestedSlide >= 0) bsCar.to(requestedSlide);
+  }
   syncThumbs(initialItem ? Array.from(items).indexOf(initialItem) : 0);
 
   // ── Google Map for shop ───────────────────────────────────────
