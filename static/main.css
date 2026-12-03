@@ -13,7 +13,7 @@
      Muted:       #7a5c45
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap');
+/* Fonts are loaded once from templates/base.html; avoid a second blocking request. */
 
 :root {
   --brand:       #e8471d;
@@ -1581,4 +1581,111 @@ img[loading="lazy"].loaded { opacity: 1; }
 @media (prefers-color-scheme: dark) and (min-width:768px) {
   .cookie-consent { background:#fff !important; color:#24211e !important; }
   .cookie-consent__copy strong, .cookie-consent__copy p { color:#24211e !important; }
+}
+
+
+/* ================================================================
+   MOBILE FINISHING PASS — compact navigation and safe content area
+   ================================================================ */
+@media (max-width: 991.98px) {
+  .navbar-collapse.show,
+  .navbar-collapse.collapsing {
+    padding: 12px 0 16px;
+    border-top: 1px solid #eee8e1;
+    margin-top: 10px;
+  }
+  .navbar-collapse.show {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .navbar-collapse .navbar-nav.align-items-center {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch !important;
+    justify-items: stretch;
+    width: 100%;
+    margin: 0 !important;
+    gap: 4px;
+  }
+  .navbar-collapse .navbar-nav.align-items-center .nav-item {
+    min-width: 0;
+    margin: 0 !important;
+  }
+  .navbar-collapse .navbar-nav.align-items-center .nav-link {
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 10px;
+    background: #f7f4ef;
+    color: #493021 !important;
+  }
+  .navbar-collapse .navbar-nav.align-items-center .nav-link[title]::after {
+    content: attr(title);
+    display: block;
+    font-size: .68rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .navbar-collapse .navbar-search-form {
+    width: 100% !important;
+    margin: 0 !important;
+    order: initial;
+  }
+  .navbar-collapse .navbar-nav.ms-auto {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 !important;
+  }
+  .navbar-collapse .navbar-nav.ms-auto .nav-item {
+    margin: 0 !important;
+  }
+  .navbar-collapse .navbar-nav.ms-auto .dropdown-menu {
+    position: absolute;
+  }
+
+  .mobile-bottom-nav {
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mobile-bottom-nav .nav-items {
+    min-height: 64px;
+  }
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .mobile-bottom-nav { padding-left: 5px; padding-right: 5px; }
+  .mobile-bottom-nav .bn-item {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 6px 3px;
+    font-size: .64rem;
+  }
+  .mobile-bottom-nav .bn-sell {
+    flex: 0 0 46px;
+  }
+  .main-content { padding-left: 10px; padding-right: 10px; }
+  .product-hero .carousel-item img {
+    height: clamp(240px, 78vw, 390px) !important;
+    object-fit: contain !important;
+    background: #fff !important;
+  }
+}
+
+/* Keep selected variant pricing identical in every product summary. */
+#seller-card-price,
+#chat-context-price,
+#escrow-confirm-price {
+  font-variant-numeric: tabular-nums;
 }
