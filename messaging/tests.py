@@ -43,10 +43,8 @@ class MessageModelTest(TestCase):
         self.assertIn("receiver", value)
 
     def test_message_absolute_url(self):
-        self.assertEqual(
-            self.message.get_absolute_url(),
-            f"/messages/conversation/{self.sender.id}/"
-        )
+        # Messages without an advert intentionally fall back to the inbox.
+        self.assertEqual(self.message.get_absolute_url(), "/messages/inbox/")
 
 
 class ConversationModelTest(TestCase):
