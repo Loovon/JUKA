@@ -3,6 +3,7 @@
 
 {% block title %}JUKA – Kenya's Artisan Marketplace{% endblock %}
 {% block meta_description %}Buy and sell hardware, farm supplies, crafts and more from Kenya's verified artisan sellers on JUKA.{% endblock %}
+{% block extra_head %}<link rel="preload" as="image" href="{% static 'slide1.png' %}" fetchpriority="high">{% endblock %}
 
 {% block content %}
 
@@ -18,7 +19,7 @@
   </div>
   <div class="carousel-inner hero-carousel-inner">
     <div class="carousel-item active">
-      <img src="{% static 'slide1.png' %}" class="hero-slide-img" alt="JUKA Marketplace" fetchpriority="high">
+      <img src="{% static 'slide1.png' %}" class="hero-slide-img" alt="JUKA Marketplace" fetchpriority="high" decoding="async">
       <div class="carousel-caption d-block hero-caption">
         <h2>Kenya's Artisan Marketplace</h2>
         <p class="d-none d-sm-block">Buy and sell with confidence from verified local sellers</p>
@@ -26,16 +27,16 @@
       </div>
     </div>
     <div class="carousel-item">
-      <img src="{% static 'slide2.png' %}" class="hero-slide-img" alt="Quality Products" loading="lazy">
+      <img src="{% static 'slide2.png' %}" class="hero-slide-img" alt="Quality Products" loading="lazy" decoding="async">
     </div>
     <div class="carousel-item">
-      <img src="{% static 'slide3.png' %}" class="hero-slide-img" alt="Verified Sellers" loading="lazy">
+      <img src="{% static 'slide3.png' %}" class="hero-slide-img" alt="Verified Sellers" loading="lazy" decoding="async">
     </div>
     <div class="carousel-item">
-      <img src="{% static 'slide4.png' %}" class="hero-slide-img" alt="Best Deals" loading="lazy">
+      <img src="{% static 'slide4.png' %}" class="hero-slide-img" alt="Best Deals" loading="lazy" decoding="async">
     </div>
     <div class="carousel-item">
-      <img src="{% static 'slide5.png' %}" class="hero-slide-img" alt="Shop JUKA" loading="lazy">
+      <img src="{% static 'slide5.png' %}" class="hero-slide-img" alt="Shop JUKA" loading="lazy" decoding="async">
     </div>
   </div>
   <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
