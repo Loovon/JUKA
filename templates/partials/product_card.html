@@ -10,6 +10,7 @@ Requires context: user, user_saved_ids, user_liked_ids (from context processors)
       {% with advert.images.first as gf %}
       <img src="{% if advert.image %}{{ advert.image.url }}{% elif gf %}{{ gf.image.url }}{% else %}https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA{% endif %}"
            class="card-img-top"
+           loading="lazy" decoding="async" fetchpriority="low"
            onerror="this.onerror=null;this.src='https://placehold.co/400x300/f7f5f1/c8973a?text=JUKA'"
            alt="{{ advert.title }}" loading="lazy">
       {% endwith %}
