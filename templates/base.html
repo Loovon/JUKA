@@ -3,6 +3,40 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Google Tag Manager: consent defaults must be set before the tag loads. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      analytics_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      functionality_storage: 'granted',
+      security_storage: 'granted',
+      wait_for_update: 500
+    });
+    (function () {
+      try {
+        const entry = document.cookie.split(';').map(v => v.trim()).find(v => v.startsWith('juka_cc='));
+        if (!entry) return;
+        const consent = JSON.parse(decodeURIComponent(entry.slice('juka_cc='.length)));
+        if (consent && consent.e === 1 && consent.a === 1 && consent.m === 1) {
+          gtag('consent', 'update', {
+            ad_storage: 'granted',
+            analytics_storage: 'granted',
+            ad_user_data: 'granted',
+            ad_personalization: 'granted'
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL7DN3BC"></script>
+  <script>
+    gtag('js', new Date());
+  </script>
+  <!-- End Google Tag Manager -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e8471d">
@@ -603,6 +637,15 @@ function toggleCategory(id){
   function save(value){
     const expiry=new Date(); expiry.setFullYear(expiry.getFullYear()+1);
     document.cookie=key+'='+encodeURIComponent(JSON.stringify(value))+';expires='+expiry.toUTCString()+';path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'');
+    if (typeof window.gtag === 'function') {
+      const optionalGranted = value && value.e === 1 && value.a === 1 && value.m === 1;
+      window.gtag('consent', 'update', {
+        ad_storage: optionalGranted ? 'granted' : 'denied',
+        analytics_storage: optionalGranted ? 'granted' : 'denied',
+        ad_user_data: optionalGranted ? 'granted' : 'denied',
+        ad_personalization: optionalGranted ? 'granted' : 'denied'
+      });
+    }
     panel.hidden=true;
   }
   if(!read()) panel.hidden=false;
