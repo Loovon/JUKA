@@ -60,7 +60,7 @@ class Command(BaseCommand):
             try:
                 send_mail(
                     "This Week on JUKA — New Listings for You",
-                    "\\n".join(lines), settings.DEFAULT_FROM_EMAIL,
+                    "\n".join(lines), settings.DEFAULT_FROM_EMAIL,
                     [subscription.email], fail_silently=False,
                 )
                 sent += 1
