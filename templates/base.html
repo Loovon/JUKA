@@ -618,20 +618,35 @@ function toggleCategory(id){
 <section id="cookieConsent" class="cookie-consent" role="region" aria-label="Cookie preferences" aria-live="polite" hidden>
   <div class="cookie-consent__copy">
     <strong><i class="fas fa-shield-alt me-1" aria-hidden="true"></i> Your privacy matters</strong>
-    <p>JUKA uses essential cookies to keep your account and marketplace secure. Optional cookies help us improve your experience.</p>
+    <p>Essential cookies keep JUKA working. You can choose whether to allow optional analytics and marketing cookies. Email promotions require a separate opt-in.</p>
     <a href="{% url 'privacy_policy' %}">Read our privacy policy</a>
   </div>
-  <div class="cookie-consent__actions">
+  <div class="cookie-consent__actions d-flex flex-wrap gap-2">
     <button id="rejectCookies" type="button" class="cookie-btn cookie-btn--secondary">Essential only</button>
+    <button id="customizeCookies" type="button" class="cookie-btn cookie-btn--secondary">Customize</button>
     <button id="acceptCookies" type="button" class="cookie-btn cookie-btn--primary">Accept all</button>
   </div>
+  <div id="cookieCustomizePanel" class="w-100 mt-3" hidden>
+    <label class="d-block mb-2"><input type="checkbox" checked disabled> Essential cookies (always on)</label>
+    <label class="d-block mb-2"><input id="analyticsCookies" type="checkbox"> Analytics cookies</label>
+    <label class="d-block mb-2"><input id="marketingCookies" type="checkbox"> Marketing cookies</label>
+    <button id="saveCookieChoices" type="button" class="cookie-btn cookie-btn--primary">Save my choices</button>
+  </div>
 </section>
+
+<div class="text-center small my-2">
+  <button type="button" id="manageCookiePreferences" class="btn btn-link btn-sm text-muted">Manage cookie preferences</button>
+  <a class="text-muted ms-2" href="{% url 'marketing_subscribe' %}">Get JUKA updates by email</a>
+</div>
 
 <script>
 (function(){
   const key='juka_cc';
   const panel=document.getElementById('cookieConsent');
   if(!panel) return;
+  const customize=document.getElementById('cookieCustomizePanel');
+  const analytics=document.getElementById('analyticsCookies');
+  const marketing=document.getElementById('marketingCookies');
   function read(){
     try {
       const entry=document.cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith(key+'='));
@@ -641,20 +656,29 @@ function toggleCategory(id){
   function save(value){
     const expiry=new Date(); expiry.setFullYear(expiry.getFullYear()+1);
     document.cookie=key+'='+encodeURIComponent(JSON.stringify(value))+';expires='+expiry.toUTCString()+';path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'');
-    if (typeof window.gtag === 'function') {
-      const optionalGranted = value && value.e === 1 && value.a === 1 && value.m === 1;
-      window.gtag('consent', 'update', {
-        ad_storage: optionalGranted ? 'granted' : 'denied',
-        analytics_storage: optionalGranted ? 'granted' : 'denied',
-        ad_user_data: optionalGranted ? 'granted' : 'denied',
-        ad_personalization: optionalGranted ? 'granted' : 'denied'
+    if(typeof window.gtag==='function'){
+      window.gtag('consent','update',{
+        analytics_storage:value.a===1?'granted':'denied',
+        ad_storage:value.m===1?'granted':'denied',
+        ad_user_data:value.m===1?'granted':'denied',
+        ad_personalization:value.m===1?'granted':'denied'
       });
     }
     panel.hidden=true;
+    customize.hidden=true;
   }
-  if(!read()) panel.hidden=false;
+  const existing=read();
+  if(existing){
+    analytics.checked=existing.a===1;
+    marketing.checked=existing.m===1;
+  } else {
+    panel.hidden=false;
+  }
   document.getElementById('acceptCookies')?.addEventListener('click',()=>save({e:1,a:1,m:1}));
   document.getElementById('rejectCookies')?.addEventListener('click',()=>save({e:1,a:0,m:0}));
+  document.getElementById('customizeCookies')?.addEventListener('click',()=>{customize.hidden=!customize.hidden;});
+  document.getElementById('saveCookieChoices')?.addEventListener('click',()=>save({e:1,a:analytics.checked?1:0,m:marketing.checked?1:0}));
+  document.getElementById('manageCookiePreferences')?.addEventListener('click',()=>{panel.hidden=false;customize.hidden=false;});
 })();
 </script>
 
