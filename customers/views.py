@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.contrib import messages as django_messages
@@ -333,3 +334,83 @@ def activate_subscription(request):
         pass
 
     return redirect('my_adverts' if request.user.is_seller else 'setup_seller_profile')
+
+
+# ─── Email marketing preferences (double opt-in) ─────────────────────────────
+def marketing_subscribe(request):
+    """Collect an explicit marketing opt-in; never subscribe users automatically."""
+    from django.core import signing
+    from django.utils import timezone
+    from .models import MarketingSubscription
+
+    if request.method != "POST":
+        return render(request, "customers/marketing_preferences.html")
+
+    email = (request.POST.get("email") or "").strip().lower()
+    if not email or "@" not in email or len(email) > 254:
+        django_messages.error(request, "Enter a valid email address.")
+        return render(request, "customers/marketing_preferences.html", {"email": email}, status=400)
+
+    subscription, _ = MarketingSubscription.objects.update_or_create(
+        email=email,
+        defaults={
+            "user": request.user if request.user.is_authenticated else None,
+            "is_confirmed": False,
+            "is_active": True,
+            "consent_source": "JUKA website signup form",
+            "consent_at": timezone.now(),
+            "confirmed_at": None,
+            "unsubscribed_at": None,
+        },
+    )
+    token = signing.TimestampSigner(salt="juka-marketing-confirm").sign(email)
+    confirm_url = request.build_absolute_uri(
+        reverse("marketing_confirm", kwargs={"token": token})
+    )
+    try:
+        send_mail(
+            "Confirm your JUKA updates",
+            (
+                "Hello,\n\nPlease confirm that you want to receive JUKA product discoveries, "
+                "marketplace news and promotional emails.\n\n"
+                f"Confirm subscription: {confirm_url}\n\n"
+                "If you did not request this, you can ignore this email.\n\nThe JUKA Team"
+            ),
+            settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False,
+        )
+    except Exception:
+        django_messages.error(request, "We couldn't send the confirmation email. Please try again later.")
+        return render(request, "customers/marketing_preferences.html", {"email": email}, status=503)
+
+    return render(request, "customers/marketing_preferences.html", {"confirmation_sent": True, "email": email})
+
+
+def marketing_confirm(request, token):
+    from django.core import signing
+    from django.utils import timezone
+    from .models import MarketingSubscription
+    try:
+        email = signing.TimestampSigner(salt="juka-marketing-confirm").unsign(token, max_age=60 * 60 * 24 * 7)
+        subscription = MarketingSubscription.objects.get(email=email, is_active=True)
+    except (signing.BadSignature, signing.SignatureExpired, MarketingSubscription.DoesNotExist):
+        return render(request, "customers/marketing_preferences.html", {"invalid_link": True}, status=400)
+    subscription.is_confirmed = True
+    subscription.confirmed_at = timezone.now()
+    subscription.save(update_fields=["is_confirmed", "confirmed_at", "updated_at"])
+    return render(request, "customers/marketing_preferences.html", {"confirmed": True, "email": email})
+
+
+def marketing_unsubscribe(request, token):
+    from django.core import signing
+    from django.utils import timezone
+    from .models import MarketingSubscription
+    try:
+        email = signing.TimestampSigner(salt="juka-marketing-unsubscribe").unsign(token, max_age=60 * 60 * 24 * 365 * 2)
+        subscription = MarketingSubscription.objects.get(email=email)
+    except (signing.BadSignature, signing.SignatureExpired, MarketingSubscription.DoesNotExist):
+        return render(request, "customers/marketing_preferences.html", {"invalid_link": True}, status=400)
+    if subscription.is_active:
+        subscription.is_active = False
+        subscription.unsubscribed_at = timezone.now()
+        subscription.save(update_fields=["is_active", "unsubscribed_at", "updated_at"])
+    return render(request, "customers/marketing_preferences.html", {"unsubscribed": True, "email": email})
