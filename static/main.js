@@ -252,7 +252,7 @@ document.addEventListener('click', async function (event) {
   }
   const state = readState();
   // Returning visitors are not interrupted. Incognito/private sessions start clean.
-  if (state && (state.googleDone || state.installDone || state.dismissedUntil > Date.now())) return;
+  if (state && (state.installDone || state.dismissedUntil > Date.now())) return;
 
   const shell = document.getElementById('juka-engagement-prompt');
   const googlePanel = document.getElementById('juka-google-prompt');
@@ -261,7 +261,7 @@ document.addEventListener('click', async function (event) {
 
   const nextState = Object.assign({ googleDone: false, installDone: false, dismissedUntil: 0 }, state || {});
   const googleLink = document.getElementById('juka-google-prompt-link');
-  const googleAvailable = googleLink && googleLink.href && !googleLink.href.endsWith('/accounts/login/');
+  const googleAvailable = shell.dataset.googleAvailable === 'true' && !!googleLink;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
 
   window.addEventListener('beforeinstallprompt', function (event) {
