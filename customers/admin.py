@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import CustomerProfile, CartItem, SavedItem, Review, AdvertLike, ProductView
+from .models import CustomerProfile, CartItem, SavedItem, Review, AdvertLike, ProductView, MarketingSubscription
 
 
 @admin.register(CustomerProfile)
@@ -42,3 +42,12 @@ class ProductViewAdmin(admin.ModelAdmin):
     list_display = ('user', 'advert', 'viewed_at')
     list_filter = ('viewed_at',)
     readonly_fields = ('viewed_at',)
+
+
+@admin.register(MarketingSubscription)
+class MarketingSubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("email", "is_confirmed", "is_active", "consent_source", "consent_at", "confirmed_at")
+    list_filter = ("is_confirmed", "is_active", "consent_source", "consent_at")
+    search_fields = ("email", "user__username", "user__email")
+    readonly_fields = ("consent_at", "confirmed_at", "unsubscribed_at", "created_at", "updated_at")
+    actions = None
