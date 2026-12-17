@@ -277,7 +277,7 @@
 
 
 <!-- Timed, low-pressure first-visit prompts: Google first, then optional app install. -->
-<div id="juka-engagement-prompt" class="juka-engagement-prompt" role="dialog" aria-live="polite" aria-label="Discover JUKA">
+<div id="juka-engagement-prompt" data-google-available="{{ google_login_available|yesno:'true,false' }}" class="juka-engagement-prompt" role="dialog" aria-live="polite" aria-label="Discover JUKA">
   <button type="button" class="juka-prompt-close" data-juka-prompt-dismiss aria-label="Dismiss">×</button>
   <div id="juka-google-prompt" hidden>
     <div class="juka-prompt-eyebrow">MAKE JUKA YOURS</div>
