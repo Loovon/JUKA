@@ -108,7 +108,7 @@ class MarketingSubscription(models.Model):
         on_delete=models.SET_NULL, related_name="marketing_subscriptions",
     )
     is_confirmed = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     consent_source = models.CharField(max_length=120, blank=True, default="website")
     consent_at = models.DateTimeField()
     confirmed_at = models.DateTimeField(null=True, blank=True)
