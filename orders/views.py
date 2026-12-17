@@ -410,10 +410,10 @@ def complete_order(request, order_id):
             f'Hi {order.seller.first_name or order.seller.username},\n\n'
             f'The buyer has confirmed delivery of Order #{order.id}. '
             f'The payout provider has confirmed release of KSh {order.amount}.\n\nThank you for selling on JUKA!',
-            dj_settings.DEFAULT_FROM_EMAIL, [order.seller.email], fail_silently=True,
+            dj_settings.DEFAULT_FROM_EMAIL, [order.seller.email], fail_silently=False,
         )
     except Exception:
-        pass
+        logger.exception("Failed to send order-completed email for order_id=%s", order.pk)
 
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True, 'message': 'Order completed. Funds released to seller.'})
