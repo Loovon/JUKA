@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.contrib import messages as django_messages
 from django.views.decorators.http import require_POST, require_GET
-from django.core.mail import send_mail
+from JUKA.email import send_mail
 from django.conf import settings
 
 from .models import CartItem, SavedItem, CustomerProfile, Review, AdvertLike, ProductView
