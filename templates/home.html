@@ -114,24 +114,4 @@
 
 {% endblock %}
 
-{% block extra_scripts %}
-{% if not user.is_authenticated %}
-<div id="google-login-banner" class="position-fixed bottom-0 start-0 w-100 p-3 d-none"
-     style="background:var(--brown);z-index:9998;border-top:3px solid var(--brand);">
-  <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap gap-2">
-    <p class="mb-0 text-white small">
-      <strong>👋 Welcome to JUKA!</strong> Sign in to save listings, get deals and shop securely.
-    </p>
-    <div class="d-flex gap-2 flex-shrink-0">
-      <a href="{% url 'account_login' %}?next={{ request.path }}"
-         class="btn btn-sm fw-bold" style="background:var(--brand);color:#fff;border-radius:20px;">
-        <i class="fas fa-user me-1"></i>Sign In
-      </a>
-      <button id="dismiss-google-banner" class="btn btn-sm btn-outline-light" style="border-radius:20px;">
-        Not now
-      </button>
-    </div>
-  </div>
-</div>
-{% endif %}
-{% endblock %}
+{% block extra_scripts %}{% endblock %}
