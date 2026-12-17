@@ -376,7 +376,7 @@ def _mask_account(value):
 
 def _notify_payout_change(shop, actor, field_name):
     from messaging.models import Notification
-    from django.core.mail import send_mail
+    from JUKA.email import send_mail
     from django.conf import settings as _s
     owner = shop.seller
     label = 'M-Pesa number' if field_name == 'payment_number' else 'bank account'
