@@ -98,3 +98,26 @@ class ProductView(models.Model):
 
     def __str__(self):
         return f"View of {self.advert.title}"
+
+
+class MarketingSubscription(models.Model):
+    """A separately consented, double-opt-in subscription to JUKA marketing email."""
+    email = models.EmailField(unique=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="marketing_subscriptions",
+    )
+    is_confirmed = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    consent_source = models.CharField(max_length=120, blank=True, default="website")
+    consent_at = models.DateTimeField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    unsubscribed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.email} ({'active' if self.is_active and self.is_confirmed else 'not subscribed'})"
