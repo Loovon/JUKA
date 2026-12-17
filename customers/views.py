@@ -331,10 +331,11 @@ def activate_subscription(request):
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[request.user.email],
-            fail_silently=True,
+            fail_silently=False,
         )
     except Exception:
-        pass
+        import logging
+        logging.getLogger(__name__).exception("Failed to send seller subscription confirmation to user_id=%s", request.user.pk)
 
     return redirect('my_adverts' if request.user.is_seller else 'setup_seller_profile')
 
