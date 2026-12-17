@@ -275,6 +275,27 @@
   </div>
 </div>
 
+
+<!-- Timed, low-pressure first-visit prompts: Google first, then optional app install. -->
+<div id="juka-engagement-prompt" class="juka-engagement-prompt" role="dialog" aria-live="polite" aria-label="Discover JUKA">
+  <button type="button" class="juka-prompt-close" data-juka-prompt-dismiss aria-label="Dismiss">×</button>
+  <div id="juka-google-prompt" hidden>
+    <div class="juka-prompt-eyebrow">MAKE JUKA YOURS</div>
+    <h2>Find more of what you love.</h2>
+    <p>Continue with Google to save favourites, follow conversations and pick up where you left off.</p>
+    <a id="juka-google-prompt-link" class="juka-prompt-primary" href="{% if google_login_available %}{% provider_login_url 'google' %}?next={{ request.path|urlencode }}{% else %}{% url 'account_login' %}{% endif %}"> <i class="fab fa-google me-2"></i>Continue with Google</a>
+    <button type="button" class="juka-prompt-secondary" data-juka-prompt-next>Maybe later</button>
+  </div>
+  <div id="juka-install-prompt" hidden>
+    <div class="juka-prompt-eyebrow">JUKA, ONE TAP AWAY</div>
+    <h2>Take JUKA with you.</h2>
+    <p>Add JUKA to your home screen for a faster, app-like shopping experience. It is optional and free.</p>
+    <button type="button" id="juka-install-button" class="juka-prompt-primary"><i class="fas fa-download me-2"></i>Install JUKA</button>
+    <p id="juka-install-help" class="juka-install-help" hidden>On your browser, open the Share or menu button and choose <strong>Add to Home Screen</strong> or <strong>Install app</strong>.</p>
+    <button type="button" class="juka-prompt-secondary" data-juka-prompt-dismiss>Not now</button>
+  </div>
+</div>
+
 <!-- ═══════════ LOGOUT MODAL ═══════════ -->
 <div class="modal fade" id="logoutModal" tabindex="-1" aria-modal="true" role="dialog">
   <div class="modal-dialog modal-dialog-centered" style="max-width:340px;">
