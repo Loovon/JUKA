@@ -1,3 +1,4 @@
+import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
@@ -9,6 +10,7 @@ from django.contrib.auth import get_user_model
 from .models import Message, Notification
 from sellers.models import Advert, AdvertVariant
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -125,9 +127,9 @@ def conversation(request, user_id, advert_id):
                     f'Reply at: https://juka.co.ke/messages/conversation/{request.user.id}/{advert.id}/' + (f'?variant={post_variant.id}' if post_variant else '') + '\n\n'
                     'The JUKA Team'
                 )
-                send_mail(subject, body, dj_settings.DEFAULT_FROM_EMAIL, [other_user.email], fail_silently=True)
+                send_mail(subject, body, dj_settings.DEFAULT_FROM_EMAIL, [other_user.email], fail_silently=False)
             except Exception:
-                pass
+                logger.exception("Failed to send new-message email to user_id=%s", other_user.pk)
         conversation_url = reverse("conversation", kwargs={"user_id": other_user.id, "advert_id": advert.id})
         if post_variant:
             conversation_url = f"{conversation_url}?variant={post_variant.id}"
