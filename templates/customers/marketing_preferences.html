@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}JUKA Email Preferences{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:640px;">
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4 p-md-5">
+      <h1 class="h3 mb-3">JUKA email preferences</h1>
+      {% if confirmation_sent %}
+        <div class="alert alert-info">We've sent a confirmation link to <strong>{{ email }}</strong>. Please open it to confirm your subscription. You won't receive marketing emails until you confirm.</div>
+      {% elif confirmed %}
+        <div class="alert alert-success">Your subscription is confirmed. Welcome to JUKA updates!</div>
+      {% elif unsubscribed %}
+        <div class="alert alert-success">You have been unsubscribed from JUKA marketing emails. You will still receive essential account, order and security messages.</div>
+      {% elif invalid_link %}
+        <div class="alert alert-warning">This link is invalid or has expired. You can request a fresh subscription confirmation below.</div>
+      {% else %}
+        <p class="text-muted">Choose whether you'd like occasional product discoveries, marketplace news and special offers from JUKA.</p>
+        <form method="post" action="{% url 'marketing_subscribe' %}">
+          {% csrf_token %}
+          <label class="form-label" for="marketing-email">Email address</label>
+          <input class="form-control mb-3" id="marketing-email" type="email" name="email" value="{{ email|default:'' }}" autocomplete="email" required maxlength="254">
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="marketing-consent" required>
+            <label class="form-check-label" for="marketing-consent">I agree to receive JUKA marketing emails. I understand I can unsubscribe at any time.</label>
+          </div>
+          <button class="btn btn-juka-primary w-100" type="submit">Subscribe to JUKA updates</button>
+        </form>
+      {% endif %}
+      <p class="small text-muted mt-4 mb-0">JUKA keeps essential service messages separate from marketing. We never subscribe visitors automatically.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
