@@ -405,8 +405,9 @@ def marketing_confirm(request, token):
     except (signing.BadSignature, signing.SignatureExpired, MarketingSubscription.DoesNotExist):
         return render(request, "marketing_preferences.html", {"invalid_link": True}, status=400)
     subscription.is_confirmed = True
+    subscription.is_active = True
     subscription.confirmed_at = timezone.now()
-    subscription.save(update_fields=["is_confirmed", "confirmed_at", "updated_at"])
+    subscription.save(update_fields=["is_confirmed", "is_active", "confirmed_at", "updated_at"])
     return render(request, "marketing_preferences.html", {"confirmed": True, "email": email})
 
 
