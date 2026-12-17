@@ -319,10 +319,13 @@ document.addEventListener('click', async function (event) {
 
   document.querySelectorAll('[data-juka-prompt-dismiss]').forEach(button => {
     button.addEventListener('click', function () {
-      dismissed = true;
-      nextState.dismissedUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      // Dismissing Google only closes that invitation; the later install
+      // invitation can still appear once the visitor reaches its own threshold.
       if (activePrompt === 'google') nextState.googleDone = true;
-      if (activePrompt === 'install') nextState.installDone = true;
+      if (activePrompt === 'install') {
+        nextState.installDone = true;
+        dismissed = true;
+      }
       saveState(nextState);
       hidePrompt();
     });
