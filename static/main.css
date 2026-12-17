@@ -1642,3 +1642,25 @@ img[loading="lazy"].loaded { opacity: 1; }
 @media (max-width: 380px) {
   #mainNav > .navbar-nav:first-of-type { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+
+/* Quiet, staggered first-visit invitations. */
+.juka-engagement-prompt {
+  position:fixed; z-index:1080; right:22px; bottom:22px; width:min(390px,calc(100vw - 28px));
+  padding:22px 22px 18px; border:1px solid #eee1d7; border-radius:18px; background:#fff;
+  color:#302820; box-shadow:0 16px 55px rgba(38,24,12,.2); opacity:0; visibility:hidden;
+  transform:translateY(18px); transition:opacity .25s ease,transform .25s ease,visibility .25s;
+}
+.juka-engagement-prompt.is-visible { opacity:1; visibility:visible; transform:translateY(0); }
+.juka-engagement-prompt [hidden] { display:none !important; }
+.juka-engagement-prompt h2 { margin:5px 24px 7px 0; font:700 1.22rem/1.25 'Sora',sans-serif; color:#241b16; }
+.juka-engagement-prompt p { margin:0 0 15px; color:#6b625c; font-size:.9rem; line-height:1.5; }
+.juka-engagement-prompt .juka-prompt-eyebrow { color:#e8471d; font-size:.68rem; font-weight:800; letter-spacing:.11em; }
+.juka-engagement-prompt .juka-prompt-close { position:absolute; right:12px; top:10px; border:0; background:transparent; color:#71675f; font-size:1.55rem; line-height:1; }
+.juka-engagement-prompt .juka-prompt-primary { display:block; width:100%; border:0; border-radius:10px; padding:12px 16px; background:#e8471d; color:#fff; text-align:center; text-decoration:none; font-weight:700; cursor:pointer; }
+.juka-engagement-prompt .juka-prompt-primary:hover { background:#c93814; color:#fff; }
+.juka-engagement-prompt .juka-prompt-secondary { display:block; margin:10px auto 0; border:0; background:transparent; color:#71675f; font-size:.82rem; cursor:pointer; }
+.juka-engagement-prompt .juka-install-help { margin:12px 0 0; font-size:.8rem; }
+@media(max-width:575.98px) {
+ .juka-engagement-prompt { right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); width:calc(100vw - 24px); padding:19px; }
+}
