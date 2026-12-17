@@ -228,3 +228,140 @@ document.addEventListener('click', async function (event) {
     document.querySelectorAll('.share-menu').forEach(menu => { menu.style.display = 'none'; });
   }
 });
+
+
+// ── First-visit engagement prompts: Google first, optional PWA install later ──
+(function () {
+  const KEY = 'juka_engagement_prompts_v1';
+  const GOOGLE_AFTER_MS = 45 * 1000;
+  const INSTALL_AFTER_MS = 120 * 1000;
+  const GOOGLE_SCROLL = 0.20;
+  const INSTALL_SCROLL = 0.45;
+  let deferredInstallPrompt = null;
+  let engagedMs = 0;
+  let maxScroll = 0;
+  let activePrompt = null;
+  let dismissed = false;
+
+  function readState() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); }
+    catch (_) { return null; }
+  }
+  function saveState(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  const state = readState();
+  // Returning visitors are not interrupted. Incognito/private sessions start clean.
+  if (state && (state.googleDone || state.installDone || state.dismissedUntil > Date.now())) return;
+
+  const shell = document.getElementById('juka-engagement-prompt');
+  const googlePanel = document.getElementById('juka-google-prompt');
+  const installPanel = document.getElementById('juka-install-prompt');
+  if (!shell || !googlePanel || !installPanel) return;
+
+  const nextState = Object.assign({ googleDone: false, installDone: false, dismissedUntil: 0 }, state || {});
+  const googleLink = document.getElementById('juka-google-prompt-link');
+  const googleAvailable = googleLink && googleLink.href && !googleLink.href.endsWith('/accounts/login/');
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+  });
+
+  function scrollProgress() {
+    const doc = document.documentElement;
+    const total = Math.max(1, doc.scrollHeight - window.innerHeight);
+    maxScroll = Math.max(maxScroll, Math.min(1, window.scrollY / total));
+  }
+  function hidePrompt() {
+    shell.classList.remove('is-visible');
+    activePrompt = null;
+  }
+  function finishGoogle() {
+    nextState.googleDone = true;
+    saveState(nextState);
+    hidePrompt();
+  }
+  function showGoogle() {
+    if (!googleAvailable || nextState.googleDone || dismissed) {
+      nextState.googleDone = true;
+      saveState(nextState);
+      return false;
+    }
+    googlePanel.hidden = false;
+    installPanel.hidden = true;
+    shell.classList.add('is-visible');
+    activePrompt = 'google';
+    nextState.googleDone = true;
+    saveState(nextState);
+    return true;
+  }
+  function showInstall() {
+    if (nextState.installDone || dismissed) return;
+    // On desktop/mobile Chromium show only when installability has been signalled.
+    // iOS uses a short manual Add to Home Screen instruction instead.
+    if (!deferredInstallPrompt && !isIOS) return;
+    googlePanel.hidden = true;
+    installPanel.hidden = false;
+    const help = document.getElementById('juka-install-help');
+    const installButton = document.getElementById('juka-install-button');
+    if (isIOS) {
+      installButton.hidden = true;
+      help.hidden = false;
+    } else {
+      installButton.hidden = false;
+      help.hidden = true;
+    }
+    shell.classList.add('is-visible');
+    activePrompt = 'install';
+  }
+
+  document.querySelectorAll('[data-juka-prompt-dismiss]').forEach(button => {
+    button.addEventListener('click', function () {
+      dismissed = true;
+      nextState.dismissedUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      if (activePrompt === 'google') nextState.googleDone = true;
+      if (activePrompt === 'install') nextState.installDone = true;
+      saveState(nextState);
+      hidePrompt();
+    });
+  });
+  document.querySelectorAll('[data-juka-prompt-next]').forEach(button => {
+    button.addEventListener('click', function () {
+      finishGoogle();
+      // The install invitation still has its own later engagement threshold.
+    });
+  });
+  const installButton = document.getElementById('juka-install-button');
+  if (installButton) installButton.addEventListener('click', async function () {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    deferredInstallPrompt = null;
+    nextState.installDone = true;
+    saveState(nextState);
+    hidePrompt();
+  });
+  window.addEventListener('appinstalled', function () {
+    nextState.installDone = true;
+    saveState(nextState);
+    hidePrompt();
+  });
+  window.addEventListener('scroll', scrollProgress, { passive: true });
+  scrollProgress();
+
+  // Count only time the visitor is actively viewing the page, not background time.
+  window.setInterval(function () {
+    if (document.visibilityState !== 'visible' || dismissed || activePrompt) return;
+    engagedMs += 1000;
+    if (!nextState.googleDone && engagedMs >= GOOGLE_AFTER_MS && maxScroll >= GOOGLE_SCROLL) {
+      showGoogle();
+      return;
+    }
+    if (nextState.googleDone && !nextState.installDone &&
+        engagedMs >= INSTALL_AFTER_MS && maxScroll >= INSTALL_SCROLL) {
+      showInstall();
+    }
+  }, 1000);
+})();
