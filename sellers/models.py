@@ -1,9 +1,12 @@
+import logging
 # sellers/models.py
 from django.db import models
 from django.conf import settings
 from django.urls import reverse
 from django.utils.text import slugify
 from categories.models import Category
+
+logger = logging.getLogger(__name__)
 
 
 class SellerProfile(models.Model):
@@ -392,10 +395,10 @@ def _notify_payout_change(shop, actor, field_name):
                 msg,
                 _s.DEFAULT_FROM_EMAIL,
                 [owner.email],
-                fail_silently=True,
+                fail_silently=False,
             )
         except Exception:
-            pass
+            logger.exception("Failed to send payout-account-change email to user_id=%s", owner.pk)
 
 
 class PayoutAccountChange(models.Model):
