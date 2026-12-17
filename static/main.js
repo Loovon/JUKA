@@ -159,16 +159,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ── Google login banner ───────────────────────────────────────────────────
-  const banner = document.getElementById('google-login-banner');
-  if (banner && !localStorage.getItem('glb_dismissed')) {
-    setTimeout(() => banner.classList.remove('d-none'), 2000);
-  }
-  document.getElementById('dismiss-google-banner')?.addEventListener('click', function () {
-    banner && banner.classList.add('d-none');
-    localStorage.setItem('glb_dismissed', '1');
-  });
-
 });
 
 // ── Lazy image fade-in ───────────────────────────────────────────────────────
