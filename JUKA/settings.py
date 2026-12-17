@@ -366,6 +366,7 @@ DEFAULT_FROM_EMAIL = os.getenv(
     "JUKA <no-reply@notifications.juka.co.ke>",
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+JUKA_REPLY_TO_EMAIL = os.getenv("JUKA_REPLY_TO_EMAIL", "support@juka.co.ke").strip()
 
 from django.contrib.messages import constants as message_constants
 MESSAGE_TAGS = {
