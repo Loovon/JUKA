@@ -347,19 +347,22 @@ def marketing_subscribe(request):
     from .models import MarketingSubscription
 
     if request.method != "POST":
-        return render(request, "customers/marketing_preferences.html")
+        return render(request, "marketing_preferences.html")
 
     email = (request.POST.get("email") or "").strip().lower()
+    if request.POST.get("marketing_consent") != "yes":
+        django_messages.error(request, "Please confirm that you want to receive JUKA promotional emails.")
+        return render(request, "marketing_preferences.html", {"email": email}, status=400)
     if not email or "@" not in email or len(email) > 254:
         django_messages.error(request, "Enter a valid email address.")
-        return render(request, "customers/marketing_preferences.html", {"email": email}, status=400)
+        return render(request, "marketing_preferences.html", {"email": email}, status=400)
 
     subscription, _ = MarketingSubscription.objects.update_or_create(
         email=email,
         defaults={
             "user": request.user if request.user.is_authenticated else None,
             "is_confirmed": False,
-            "is_active": True,
+            "is_active": False,
             "consent_source": "JUKA website signup form",
             "consent_at": timezone.now(),
             "confirmed_at": None,
@@ -387,9 +390,9 @@ def marketing_subscribe(request):
         )
     except Exception:
         django_messages.error(request, "We couldn't send the confirmation email. Please try again later.")
-        return render(request, "customers/marketing_preferences.html", {"email": email}, status=503)
+        return render(request, "marketing_preferences.html", {"email": email}, status=503)
 
-    return render(request, "customers/marketing_preferences.html", {"confirmation_sent": True, "email": email})
+    return render(request, "marketing_preferences.html", {"confirmation_sent": True, "email": email})
 
 
 def marketing_confirm(request, token):
@@ -398,13 +401,13 @@ def marketing_confirm(request, token):
     from .models import MarketingSubscription
     try:
         email = signing.TimestampSigner(salt="juka-marketing-confirm").unsign(token, max_age=60 * 60 * 24 * 7)
-        subscription = MarketingSubscription.objects.get(email=email, is_active=True)
+        subscription = MarketingSubscription.objects.get(email=email, is_active=False, is_confirmed=False)
     except (signing.BadSignature, signing.SignatureExpired, MarketingSubscription.DoesNotExist):
-        return render(request, "customers/marketing_preferences.html", {"invalid_link": True}, status=400)
+        return render(request, "marketing_preferences.html", {"invalid_link": True}, status=400)
     subscription.is_confirmed = True
     subscription.confirmed_at = timezone.now()
     subscription.save(update_fields=["is_confirmed", "confirmed_at", "updated_at"])
-    return render(request, "customers/marketing_preferences.html", {"confirmed": True, "email": email})
+    return render(request, "marketing_preferences.html", {"confirmed": True, "email": email})
 
 
 def marketing_unsubscribe(request, token):
@@ -415,9 +418,9 @@ def marketing_unsubscribe(request, token):
         email = signing.TimestampSigner(salt="juka-marketing-unsubscribe").unsign(token, max_age=60 * 60 * 24 * 365 * 2)
         subscription = MarketingSubscription.objects.get(email=email)
     except (signing.BadSignature, signing.SignatureExpired, MarketingSubscription.DoesNotExist):
-        return render(request, "customers/marketing_preferences.html", {"invalid_link": True}, status=400)
+        return render(request, "marketing_preferences.html", {"invalid_link": True}, status=400)
     if subscription.is_active:
         subscription.is_active = False
         subscription.unsubscribed_at = timezone.now()
         subscription.save(update_fields=["is_active", "unsubscribed_at", "updated_at"])
-    return render(request, "customers/marketing_preferences.html", {"unsubscribed": True, "email": email})
+    return render(request, "marketing_preferences.html", {"unsubscribed": True, "email": email})
