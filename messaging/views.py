@@ -113,7 +113,7 @@ def conversation(request, user_id, advert_id):
                 variant=post_variant
             )
             # Send email notification to receiver
-            from django.core.mail import send_mail
+            from JUKA.email import send_mail
             from django.conf import settings as dj_settings
             try:
                 subject = f'New message on JUKA – {advert.title}'
