@@ -139,15 +139,17 @@ def product_detail(request, advert_slug=None, advert_id=None):
             id=advert_id
         )
 
+    # Keep request identity available to the page even when analytics consent is absent.
     # Optional browsing analytics are recorded only after explicit consent.
+    user = request.user if request.user.is_authenticated else None
+    session_key = request.session.session_key or ''
     from JUKA.consent import analytics_consent_granted
     if analytics_consent_granted(request):
         from django.utils import timezone
         from datetime import timedelta
-        user = request.user if request.user.is_authenticated else None
-        if not request.session.session_key:
+        if not session_key:
             request.session.create()
-        session_key = request.session.session_key or ''
+            session_key = request.session.session_key or ''
         one_hour_ago = timezone.now() - timedelta(hours=1)
         qs = ProductView.objects.filter(advert=advert, viewed_at__gte=one_hour_ago)
         qs = qs.filter(user=user) if user else qs.filter(session_key=session_key)
