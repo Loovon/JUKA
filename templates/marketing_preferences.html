@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}JUKA Email Preferences{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:620px;">
+  <div class="card border-0 shadow-sm"><div class="card-body p-4 p-md-5">
+    <h1 class="h3 mb-3">Stay in the loop with JUKA</h1>
+    {% if confirmation_sent %}
+      <div class="alert alert-success">We've sent a confirmation link to <strong>{{ email }}</strong>. Please confirm before we send marketing updates.</div>
+    {% elif confirmed %}
+      <div class="alert alert-success">Your email address is confirmed. You're subscribed to JUKA updates.</div>
+    {% elif unsubscribed %}
+      <div class="alert alert-success">You've been unsubscribed from JUKA marketing emails. Essential account and order messages may still arrive.</div>
+    {% elif invalid_link %}
+      <div class="alert alert-warning">This link is invalid or expired. Please request a new confirmation.</div>
+    {% else %}
+      <p class="text-muted">Get selected marketplace discoveries, new listings and JUKA news. Promotional emails require a confirmed subscription.</p>
+      <form method="post">{% csrf_token %}
+        <label for="marketingEmail" class="form-label">Email address</label>
+        <input id="marketingEmail" class="form-control mb-3" type="email" name="email" value="{{ email|default:'' }}" autocomplete="email" required maxlength="254">
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="marketingConsent" required>
+          <label class="form-check-label small" for="marketingConsent">I agree to receive JUKA promotional emails. I can unsubscribe at any time. This is optional and separate from essential service emails.</label>
+        </div>
+        <button class="btn btn-juka-primary w-100" type="submit">Subscribe to JUKA updates</button>
+      </form>
+    {% endif %}
+    <p class="small text-muted mt-4 mb-0">Questions? Email <a href="mailto:support@juka.co.ke">support@juka.co.ke</a>. See our <a href="{% url 'privacy_policy' %}">Privacy Policy</a>.</p>
+  </div></div>
+</div>
+{% endblock %}
