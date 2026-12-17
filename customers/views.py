@@ -229,6 +229,9 @@ def review_seller(request, seller_id):
 
 def track_product_view(request, advert_id):
     """Record a product page view for recommendations."""
+    from JUKA.consent import analytics_consent_granted
+    if not analytics_consent_granted(request):
+        return JsonResponse({'ok': True, 'tracked': False})
     try:
         advert = Advert.objects.get(id=advert_id, active=True)
         user = request.user if request.user.is_authenticated else None
@@ -366,6 +369,10 @@ def marketing_subscribe(request):
     token = signing.TimestampSigner(salt="juka-marketing-confirm").sign(email)
     confirm_url = request.build_absolute_uri(
         reverse("marketing_confirm", kwargs={"token": token})
+    )
+    unsubscribe_token = signing.TimestampSigner(salt="juka-marketing-unsubscribe").sign(email)
+    unsubscribe_url = request.build_absolute_uri(
+        reverse("marketing_unsubscribe", kwargs={"token": unsubscribe_token})
     )
     try:
         send_mail(
