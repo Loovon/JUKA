@@ -17,6 +17,8 @@ def categories_processor(request):
     return {
         "categories": categories,
         "GOOGLE_MAPS_API_KEY": dj_settings.GOOGLE_MAPS_API_KEY,
+        "GOOGLE_ADS_CONVERSION_ID": dj_settings.GOOGLE_ADS_CONVERSION_ID,
+        "GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL": dj_settings.GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL,
         "google_login_available": _google_creds,
     }
 
