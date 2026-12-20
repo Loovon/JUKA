@@ -45,11 +45,13 @@
   </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL7DN3BC"></script>
   {% if GOOGLE_ADS_CONVERSION_ID %}
-  <!-- Google Ads: account-level tag config; reuses the existing dataLayer/GTM bootstrap. -->
+  <!-- Google Ads tag: loads only when its ID is configured in the environment. -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ADS_CONVERSION_ID|urlencode }}"></script>
   <script>
+    gtag('js', new Date());
     gtag('config', '{{ GOOGLE_ADS_CONVERSION_ID|escapejs }}');
     {% if GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL %}
-    // Page-view conversion: intentionally fires once on each rendered page.
+    // This action is explicitly configured as a page-view conversion.
     gtag('event', 'conversion', {
       'send_to': '{{ GOOGLE_ADS_CONVERSION_ID|escapejs }}/{{ GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL|escapejs }}'
     });
