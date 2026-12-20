@@ -44,6 +44,18 @@
     });
   </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL7DN3BC"></script>
+  {% if GOOGLE_ADS_CONVERSION_ID %}
+  <!-- Google Ads: account-level tag config; reuses the existing dataLayer/GTM bootstrap. -->
+  <script>
+    gtag('config', '{{ GOOGLE_ADS_CONVERSION_ID|escapejs }}');
+    {% if GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL %}
+    // Page-view conversion: intentionally fires once on each rendered page.
+    gtag('event', 'conversion', {
+      'send_to': '{{ GOOGLE_ADS_CONVERSION_ID|escapejs }}/{{ GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL|escapejs }}'
+    });
+    {% endif %}
+  </script>
+  {% endif %}
   <!-- End Google Tag Manager -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
