@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Categories | JUKA{% endblock %}
+{% block meta_description %}Explore JUKA categories and discover products, services and solutions from local Kenyan sellers.{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <header class="mb-4">
+    <p class="text-uppercase small fw-semibold mb-2" style="color:var(--brand);letter-spacing:.08em;">Explore JUKA</p>
+    <h1 class="h2 fw-bold mb-2">Browse Categories</h1>
+    <p class="text-muted mb-0">Find what you need from products and solutions offered by local sellers.</p>
+  </header>
+
+  {% if categories %}
+  <div class="row g-3">
+    {% for category in categories %}
+    <div class="col-12 col-sm-6 col-lg-4">
+      <section class="h-100 border rounded-3 p-3">
+        <h2 class="h5 fw-bold mb-2">
+          <a class="text-decoration-none" href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+        </h2>
+        {% with children=category.children.all %}
+          {% if children %}
+          <ul class="list-unstyled mb-0">
+            {% for child in children %}
+            <li class="py-1"><a class="text-decoration-none" href="{{ child.get_absolute_url }}">{{ child.name }}</a></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <a class="small text-decoration-none" href="{{ category.get_absolute_url }}">Explore listings <span aria-hidden="true">→</span></a>
+          {% endif %}
+        {% endwith %}
+      </section>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <h2 class="h5">Categories are being updated</h2>
+    <p class="text-muted">You can still explore all available listings.</p>
+    <a class="btn btn-juka-primary" href="{% url 'product_list' %}">Browse all listings</a>
+  </div>
+  {% endif %}
+
+  <div class="mt-4">
+    <a class="btn btn-juka-outline" href="{% url 'product_list' %}">View all listings</a>
+  </div>
+</div>
+{% endblock %}
