@@ -32,6 +32,7 @@ urlpatterns = [
 
     # ── Public listings (adverts) — canonical /listings/ prefix ──────────
     path('listings/', include('products.urls')),
+    path('categories/', __import__('categories.views', fromlist=['category_index']).category_index, name='category_index'),
 
     # ── Old /products/... patterns — 301 redirects, no competing URL names ──
     path('products/', include('products.legacy_urls')),
