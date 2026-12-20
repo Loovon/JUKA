@@ -274,6 +274,11 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 GOOGLE_MAPS_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY', '').strip()
+# Google Ads website conversion tracking. Configure only after copying the IDs
+# from the exact Page view conversion action in Google Ads.
+GOOGLE_ADS_CONVERSION_ID = os.getenv('GOOGLE_ADS_CONVERSION_ID', '').strip()
+GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL = os.getenv('GOOGLE_ADS_PAGE_VIEW_CONVERSION_LABEL', '').strip()
+
 
 # M-Pesa Daraja API (Lipa na M-Pesa STK Push)
 # Set these in your .env file for production
