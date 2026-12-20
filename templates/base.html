@@ -36,10 +36,14 @@
   <script async
     src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5680868944737241"
     crossorigin="anonymous"></script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL7DN3BC"></script>
   <script>
-    gtag('js', new Date());
+    // Start the GTM container after consent defaults have been established.
+    window.dataLayer.push({
+      'gtm.start': new Date().getTime(),
+      event: 'gtm.js'
+    });
   </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL7DN3BC"></script>
   <!-- End Google Tag Manager -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -109,6 +113,10 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KL7DN3BC"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 
 <!-- ═══════════ NAVBAR ═══════════ -->
 <nav class="navbar navbar-expand-lg" role="navigation" aria-label="Main navigation">
