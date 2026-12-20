@@ -26,3 +26,16 @@ media/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Sensitive local exports, databases, and credential files
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+/juka_data*.json
+/JUKA/db.sqlite3
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
