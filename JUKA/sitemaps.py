@@ -24,10 +24,10 @@ class AdvertSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Advert.objects.filter(active=True).select_related("shop", "seller").order_by("-updated_at", "-pk")
+        return Advert.objects.filter(active=True).select_related("shop", "seller").order_by("-created_at", "-pk")
 
     def lastmod(self, obj):
-        return obj.updated_at
+        return obj.created_at
 
     def location(self, obj):
         return obj.get_absolute_url()
