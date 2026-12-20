@@ -11,6 +11,7 @@ from django.views.static import serve
 from django.contrib.sitemaps.views import sitemap
 from django.views.generic import TemplateView, RedirectView
 from .sitemaps import StaticViewSitemap, AdvertSitemap, ShopSitemap, CategorySitemap
+from categories.views import category_index
 
 sitemaps = {
     'static': StaticViewSitemap,
@@ -32,7 +33,7 @@ urlpatterns = [
 
     # ── Public listings (adverts) — canonical /listings/ prefix ──────────
     path('listings/', include('products.urls')),
-    path('categories/', __import__('categories.views', fromlist=['category_index']).category_index, name='category_index'),
+    path('categories/', category_index, name='category_index'),
 
     # ── Old /products/... patterns — 301 redirects, no competing URL names ──
     path('products/', include('products.legacy_urls')),
