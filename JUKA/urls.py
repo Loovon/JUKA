@@ -46,7 +46,8 @@ urlpatterns = [
     path('map/', show_map, name='map'),
     path('profile/', views.profile_page, name='profile'),
     path('search/', views.search_results, name='search'),
-    path('privacy/', views.privacy_policy, name='privacy_policy'),
+    path('privacy-policy/', views.privacy_policy, name='privacy_policy'),
+    path('privacy/', RedirectView.as_view(pattern_name='privacy_policy', permanent=True)),  # legacy URL → canonical policy
     path('terms/', views.terms, name='terms'),
     path('deals/', views.hottest_deals, name='hottest_deals'),
     path('how-to-sell/', views.how_to_sell, name='how_to_sell'),
