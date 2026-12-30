@@ -38,6 +38,11 @@
                         <div class="mb-3">
                             {{ form.description.label_tag }}
                             {{ form.description }}
+                            {% if form.description.help_text %}
+                            <small class="form-text text-muted d-block mt-1">
+                                {{ form.description.help_text }}
+                            </small>
+                            {% endif %}
                         </div>
 
                         <div class="row">
