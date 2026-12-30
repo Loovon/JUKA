@@ -73,9 +73,24 @@ class AdvertForm(forms.ModelForm):
         ]
 
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 3}),
+            "description": forms.Textarea(attrs={
+                "rows": 5,
+                "placeholder": (
+                    "Describe the product clearly. Include its material, "
+                    "size, intended use, features and condition where applicable."
+                ),
+            }),
             "attributes": forms.Textarea(attrs={"rows": 2}),
             "image": forms.ClearableFileInput(attrs={"required": False}),
+        }
+
+        help_texts = {
+            "description": (
+                "Help buyers understand exactly what you are selling. "
+                "Include accurate product details such as material, dimensions, "
+                "features, intended use and condition. Only include details "
+                "that you can confirm."
+            ),
         }
 
     def __init__(self, *args, **kwargs):
