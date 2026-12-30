@@ -32,7 +32,15 @@
 
         <!-- All fields except categories -->
         <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
-        <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
+        <div class="mb-3">
+          {{ form.description.label_tag }}
+          {{ form.description }}
+          {% if form.description.help_text %}
+          <small class="form-text text-muted d-block mt-1">
+            {{ form.description.help_text }}
+          </small>
+          {% endif %}
+        </div>
         <div class="row mb-3">
           <div class="col-md-4">{{ form.price.label_tag }}{{ form.price }}</div>
           <div class="col-md-4">{{ form.type.label_tag }}{{ form.type }}</div>
